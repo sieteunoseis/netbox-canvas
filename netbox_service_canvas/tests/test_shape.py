@@ -88,6 +88,9 @@ class ShapeTest(APITestCase):
             "netbox_service_canvas.add_canvasgroup",
             "netbox_service_canvas.change_canvasgroup",
             "netbox_service_canvas.delete_canvasgroup",
+            "netbox_service_canvas.add_canvasnote",
+            "netbox_service_canvas.change_canvasnote",
+            "netbox_service_canvas.delete_canvasnote",
         )
         canvas = self.canvas_with(self.cloud)
         text = self.client.get(

@@ -388,6 +388,7 @@ class NavigationMenuTest(TestCase):
             [item.link for item in navigation.menu_items],
             [
                 'plugins:netbox_service_canvas:canvas_list', 'plugins:netbox_service_canvas:application_list',
+                'plugins:netbox_service_canvas:shape_list',
                 'plugins:netbox_service_canvas:serviceconnection_list',
                 'plugins:netbox_service_canvas:connectionhop_list',
             ],
