@@ -5,6 +5,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.17.0] – 2026-12-04
+
+### Added
+- Automatic revisions (plugin setting `auto_revisions`, off by default): a revision is saved just before a box is
+  added, removed or replaced or a connection is added or deleted, on every canvas it affects, whether the change
+  comes from the editor, the API, NetBox forms, a YAML import or the deletion of the NetBox object. Moving boxes or
+  editing text does not count. One per author and canvas within `auto_revision_window` minutes (default 30), noted
+  "Automatic, before: …".
+- Full window button under the zoom controls of the canvas page preview.
+- Share box: copy the image link as plain link, Markdown, HTML or wiki markup; general instructions instead of
+  Confluence/Jira only.
+
+### Fixed
+- Share image and list tiles: large-icon shapes are drawn as a big icon with a caption (were plain cards), and 50
+  shape icons that fell back to a generic outline are drawn as themselves.
+- Shape icons missing from NetBox's icon font (blank in the shape dialog): Pager now uses `mdi-message-badge-outline`,
+  VMware removed.
+- Full window uses arrow icons, no longer alike the fit view icon.
+- A rebuilt editor bundle is picked up without restarting NetBox (the cache-busting stamp no longer caches the file
+  time).
+
 ## [0.16.0] – 2026-12-04
 
 ### Added

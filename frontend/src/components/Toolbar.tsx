@@ -211,7 +211,7 @@ export function Toolbar(p: Props) {
         <ToggleButton
           active={p.fullWindow}
           onClick={p.onToggleFullWindow}
-          icon={p.fullWindow ? 'mdi-fullscreen-exit' : 'mdi-fullscreen'}
+          icon={p.fullWindow ? 'mdi-arrow-collapse' : 'mdi-arrow-expand'}
           title={p.fullWindow ? t('Exit full window (Esc)') : t('Full window')}
         />
         <button type="button" className="btn btn-sm btn-outline-secondary" onClick={p.onFitView} title={t('Fit view')}>

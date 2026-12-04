@@ -156,11 +156,19 @@ PLUGINS_CONFIG = {
         "edge_line_style": "curved",   # default shape of connection lines: "curved", "straight" or "step"
         "top_level_menu": True,        # False: list the items under NetBox's shared "Plugins" menu
         "role_icons": {},              # device icons by role slug, e.g. {"core-switch": "mdi-switch"}
+        "auto_revisions": False,       # True: save a revision just before a structural change (see below)
+        "auto_revision_window": 30,    # minutes: one automatic revision per author and canvas for a series of changes
     },
 }
 ```
 
 Single lines can still pick their own shape in the editor.
+
+**Automatic revisions.** With `auto_revisions`, a revision ("Automatic, before: …") is saved just before a box is
+added, removed or replaced or a connection is added or deleted, on every canvas the change affects. It works however
+the change is made: editor, REST API, NetBox forms, YAML import or deleting the NetBox object. Moving boxes and
+editing text never create one. Within `auto_revision_window` minutes the same author gets one restore point, taken
+before the first change of the series.
 
 **More connection protocols.** The built-in list is TCP, UDP, HTTP, HTTPS, MQTT, gRPC, SMB, NFS, SIP, MGCP and Other.
 Add your own in NetBox's `configuration.py` with NetBox's standard

@@ -25,23 +25,40 @@
             <option value="">{% trans "Light" %}</option>
             <option value="dark">{% trans "Dark" %}</option>
           </select>
+          <select class="form-select flex-grow-0 w-auto" id="nsc-share-format" aria-label="{% trans 'Copy as' %}">
+            <option value="url">{% trans "Link" %}</option>
+            <option value="markdown">Markdown</option>
+            <option value="html">HTML</option>
+            <option value="wiki">{% trans "Wiki markup" %}</option>
+          </select>
           <button type="button" class="btn btn-primary" id="nsc-share-copy"><i class="mdi mdi-content-copy"></i> {% trans "Copy" %}</button>
         </div>
-        <div class="form-text">{% trans "Confluence: Insert → Image → From the web. Jira: !link! in wiki markup." %}</div>
+        <div class="form-text">{% trans "Works anywhere that shows an image from a web address. Link: paste it where an image URL is asked for (e.g. Confluence: Insert → Image → From the web). Markdown: GitHub, GitLab, wikis, chat tools. HTML: web pages, email signatures. Wiki markup: Jira, Confluence wiki editor." %}</div>
       </div>
       <script>
         (function () {
           var input = document.getElementById('nsc-share-url');
           var width = document.getElementById('nsc-share-width');
           var theme = document.getElementById('nsc-share-theme');
+          var format = document.getElementById('nsc-share-format');
+          var name = '{{ object.name|escapejs }}';
+          var html = function (v) { return v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); };
           var update = function () {
             var params = [];
             if (width.value) params.push('width=' + width.value);
             if (theme.value) params.push('theme=' + theme.value);
-            input.value = input.dataset.base + (params.length ? '?' + params.join('&') : '');
+            var url = input.dataset.base + (params.length ? '?' + params.join('&') : '');
+            var alt = name.replace(/[\[\]]/g, '');
+            input.value = {
+              url: url,
+              markdown: '![' + alt + '](' + url + ')',
+              html: '<img src="' + html(url) + '" alt="' + html(name) + '">',
+              wiki: '!' + url + '!'
+            }[format.value] || url;
           };
           width.addEventListener('change', update);
           theme.addEventListener('change', update);
+          format.addEventListener('change', update);
           update();
         })();
         document.getElementById('nsc-share-copy').addEventListener('click', function () {

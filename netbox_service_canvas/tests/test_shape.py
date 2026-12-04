@@ -112,3 +112,23 @@ class ShapeTest(APITestCase):
         perms = editor_config(request, self.canvas_with())["perms"]
         self.assertTrue(perms["add_shape"])
         self.assertFalse(perms["change_shape"])
+
+
+class ShapeImageTest(APITestCase):
+    """The server-drawn canvas image (share link, list tiles) draws large-icon shapes like the editor does."""
+
+    def test_large_icon_shape(self):
+        from .. import thumbnail
+        from ..mdi_paths import PATHS
+
+        pager = Shape.objects.create(name="Pager", icon="mdi-message-badge-outline", color="ff0000", style="icon")
+        card = Shape.objects.create(name="Cloud", icon="mdi-cloud-outline")
+        canvas = Canvas.objects.create(name="Image")
+        CanvasNode.objects.create(canvas=canvas, object=pager, x=0, y=0)
+        CanvasNode.objects.create(canvas=canvas, object=card, x=300, y=0)
+        svg = thumbnail.canvas_svg(canvas, None)
+        self.assertIn(PATHS["mdi-message-badge-outline"], svg)  # its own icon, not the generic fallback
+        self.assertIn('fill="#ff0000"', svg)
+        self.assertIn('text-anchor="middle" fill="#1d273b">Pager</text>', svg)  # caption under the icon
+        self.assertEqual(svg.count('<rect x="0" y="0"'), 0)  # no card box behind the large icon
+        self.assertIn('<rect x="300" y="0"', svg)

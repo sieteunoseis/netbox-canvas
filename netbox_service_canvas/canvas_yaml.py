@@ -227,7 +227,7 @@ def export_canvas(canvas, user):
     by_label = graph.parse_keys(keys)
     if by_label:
         qs = (
-            ServiceConnection.objects.restrict(user, "view")
+            (ServiceConnection.objects.all() if user is None else ServiceConnection.objects.restrict(user, "view"))
             .filter(
                 graph._endpoint_filter(by_label, "source")
                 & graph._endpoint_filter(by_label, "target")

@@ -11,9 +11,16 @@ register = template.Library()
 
 
 @lru_cache(maxsize=None)
+def _find(path):
+    return finders.find(path)
+
+
 def _stamp(path):
-    """Plugin version plus file time, so browsers load a rebuilt bundle (same file name) instead of a cached one."""
-    found = finders.find(path)
+    """
+    Plugin version plus file time, so browsers load a rebuilt bundle (same file name) instead of a cached one. The
+    time is read on every call (one stat), so a rebuild is picked up without restarting NetBox.
+    """
+    found = _find(path)
     mtime = int(os.path.getmtime(found)) if found else 0
     return f"{__version__}-{mtime}"
 

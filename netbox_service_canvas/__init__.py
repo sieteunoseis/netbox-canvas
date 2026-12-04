@@ -1,6 +1,6 @@
 from netbox.plugins import PluginConfig
 
-__version__ = '0.16.0'
+__version__ = '0.17.0'
 
 
 class ServiceCanvasConfig(PluginConfig):
@@ -24,6 +24,12 @@ class ServiceCanvasConfig(PluginConfig):
         "top_level_menu": True,
         # Device node icons by role slug, e.g. {"core-switch": "mdi-switch"}; other roles are guessed
         "role_icons": {},
+        # True: save a revision automatically just before a structural change of a canvas (a box added, removed or
+        # replaced, a connection added or deleted; also through the API, NetBox forms, imports, object deletion).
+        # Moving boxes or editing text does not count.
+        "auto_revisions": False,
+        # Minutes during which further changes by the same author need no new automatic revision (0: every change)
+        "auto_revision_window": 30,
     }
 
     def ready(self):

@@ -15,7 +15,7 @@ export const GENERIC_SHAPE_ICONS: Array<[string, string]> = [
   ['mdi-deskphone', 'Desk phone'],
   ['mdi-phone-voip', 'VoIP'],
   ['mdi-headset', 'Headset'],
-  ['mdi-pager', 'Pager'],
+  ['mdi-message-badge-outline', 'Pager'],
   ['mdi-cctv', 'Camera'],
   ['mdi-webcam', 'Webcam'],
   ['mdi-printer', 'Printer'],
@@ -90,6 +90,5 @@ export const MDI_BRAND_ICONS: Array<[string, string]> = [
   ['mdi-github', 'GitHub'],
   ['mdi-docker', 'Docker'],
   ['mdi-kubernetes', 'Kubernetes'],
-  ['mdi-vmware', 'VMware'],
   ['mdi-dropbox', 'Dropbox'],
 ];

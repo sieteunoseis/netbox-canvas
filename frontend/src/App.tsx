@@ -4,6 +4,7 @@ import {
   ConnectionMode,
   Panel,
   Controls,
+  ControlButton,
   MiniMap,
   ReactFlow,
   ReactFlowProvider,
@@ -436,6 +437,18 @@ function Editor({ config }: { config: EditorConfig }) {
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
   }, [stepActive]);
+
+  // The preview fits the drawing again when it grows to the full window or back
+  const firstFullWindow = useRef(true);
+  useEffect(() => {
+    if (firstFullWindow.current) {
+      firstFullWindow.current = false;
+      return undefined;
+    }
+    if (!preview) return undefined;
+    const id = window.setTimeout(() => void fitView({ padding: 0.1, duration: 300 }), 50);
+    return () => window.clearTimeout(id);
+  }, [fullWindow, preview, fitView]);
 
   // Full window: the editor covers the NetBox page; Esc leaves it unless a dialog or text field has the key
   useEffect(() => {
@@ -1397,8 +1410,8 @@ function Editor({ config }: { config: EditorConfig }) {
               maxZoom={2.5}
               onlyRenderVisibleElements={nodes.length > 300}
               // In the preview the mouse wheel scrolls the NetBox page, not the canvas
-              zoomOnScroll={!preview}
-              preventScrolling={!preview}
+              zoomOnScroll={!preview || fullWindow}
+              preventScrolling={!preview || fullWindow}
             >
               <Background variant={BackgroundVariant.Dots} gap={grid * 2} size={1} />
               {(guides.vertical !== null || guides.horizontal !== null) && (
@@ -1412,7 +1425,17 @@ function Editor({ config }: { config: EditorConfig }) {
                 </ViewportPortal>
               )}
               {footer && drawingBounds && <Footer footer={footer} bounds={drawingBounds} />}
-              <Controls showInteractive={false} />
+              <Controls showInteractive={false}>
+                {preview && (
+                  <ControlButton
+                    onClick={() => setFullWindow((f) => !f)}
+                    title={fullWindow ? t('Exit full window (Esc)') : t('Full window')}
+                    aria-label={fullWindow ? t('Exit full window (Esc)') : t('Full window')}
+                  >
+                    <i className={`mdi ${fullWindow ? 'mdi-arrow-collapse' : 'mdi-arrow-expand'}`} />
+                  </ControlButton>
+                )}
+              </Controls>
               {stepCount > 0 && (
                 <Panel position="bottom-center">
                   <button

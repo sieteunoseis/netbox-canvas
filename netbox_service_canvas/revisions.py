@@ -5,7 +5,10 @@ canvas and `add` on revisions; restoring one is a YAML import of its content, wi
 import yaml
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.conf import settings
 from django.db.models import Max
+from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from . import canvas_yaml
 from .models import Canvas, CanvasRevision
@@ -51,3 +54,46 @@ def revision_yaml(revision):
 def restore_revision(revision, user, dry_run=False):
     """Put the revision's layout back on its canvas (an import of its content); returns the import summary."""
     return canvas_yaml.import_canvas(revision.canvas, user, revision.content, dry_run=dry_run)
+
+
+AUTO_PREFIX = 'Automatic'
+SYSTEM_AUTHOR = 'NetBox'
+
+
+def _settings():
+    return settings.PLUGINS_CONFIG.get('netbox_service_canvas', {})
+
+
+def auto_revisions_enabled():
+    return bool(_settings().get('auto_revisions'))
+
+
+def auto_revision(canvas, user, change):
+    """
+    With the plugin setting `auto_revisions`, save the canvas as a revision just before a structural change (a box
+    added, removed or replaced, a connection added or deleted), so it can be restored. One per author and canvas
+    within `auto_revision_window` minutes: a series of changes gets one restore point from before the first of them.
+    No permission check: the change itself was allowed, the revision only keeps the state before it. Returns the
+    revision or None.
+    """
+    if not auto_revisions_enabled() or canvas is None or canvas.pk is None:
+        return None
+    if not canvas.nodes.exists():  # nothing to keep
+        return None
+    author = author_name(user) if user is not None and user.is_authenticated else SYSTEM_AUTHOR
+    window = timezone.timedelta(minutes=int(_settings().get('auto_revision_window', 30) or 0))
+    latest = canvas.revisions.order_by('-number').first()
+    if (latest and latest.note.startswith(AUTO_PREFIX) and latest.author == author
+            and latest.created and latest.created >= timezone.now() - window):
+        return None
+    with transaction.atomic():
+        Canvas.objects.select_for_update().filter(pk=canvas.pk).first()
+        number = (canvas.revisions.aggregate(n=Max('number'))['n'] or 0) + 1
+        revision = CanvasRevision(
+            canvas=canvas, number=number, author=author,
+            note=(_('{prefix}, before: {change}').format(prefix=AUTO_PREFIX, change=change))[:200],
+            content=canvas_yaml.export_canvas(canvas, user if author != SYSTEM_AUTHOR else None),
+        )
+        revision._changelog_message = CHANGELOG_MESSAGE
+        revision.save()
+    return revision

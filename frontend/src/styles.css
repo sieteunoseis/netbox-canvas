@@ -1568,3 +1568,7 @@
 .nsc-root .nsc-step-mode .react-flow__node:not(.react-flow__node-marker) {
   cursor: crosshair;
 }
+.nsc-root .react-flow__controls-button .mdi {
+  font-size: 16px;
+  line-height: 1;
+}

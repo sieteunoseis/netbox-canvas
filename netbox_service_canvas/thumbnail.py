@@ -12,6 +12,7 @@ from .mdi_paths import PATHS
 
 NODE_W = 220
 NODE_MIN_H = 56
+ICON_W, ICON_H = 140, 90  # shape drawn as a large icon (editor: .nsc-node-icononly)
 PADDING = 40
 FONT = "Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
 MONO = "'JetBrains Mono', Menlo, Consolas, monospace"
@@ -154,6 +155,36 @@ def _icon(name, x, y, size, color):
     d = PATHS.get(name) or PATHS["mdi-shape-outline"]
     k = size / 24
     return f'<path transform="translate({x:.1f},{y:.1f}) scale({k:.3f})" d="{d}" fill="{color}"/>'
+
+
+def _is_icon_shape(desc):
+    return bool(desc) and desc.get("type") == "shape" and (desc.get("shape") or {}).get("style") == "icon"
+
+
+def _icon_shape(desc, x, y, w, h, pal):
+    """A shape in the large icon style: no box, a big icon filling the space above a centred caption."""
+    color = _color((desc.get("shape") or {}).get("color"), pal["fg"])
+    docker = desc.get("docker")
+    caption_h = 16 + (14 if docker else 0)
+    size = max(16, min(w - 8, h - caption_h - 6))
+    cx = x + w / 2
+    parts = [
+        f"<g><title>{_attr(desc['name'])}</title>",
+        _icon(_node_icon(desc), cx - size / 2, y + 4, size, color),
+        f'<text x="{cx:.0f}" y="{y + 4 + size + 13:.0f}" font-size="11.5" text-anchor="middle" fill="{pal['fg']}">'
+        f"{_text(desc['name'], max(8, int(w / 6.3)))}</text>",
+    ]
+    if docker:
+        status = _color((desc.get("status") or {}).get("color"), STATUS_COLORS["disabled"])
+        label = f"{docker.get('running', 0)}/{docker.get('total', 0)}"
+        ty = y + 4 + size + 27
+        parts.append(
+            f'<circle cx="{cx - 4 * len(label) / 2 - 6:.0f}" cy="{ty - 4:.0f}" r="3.5" fill="{status}"/>'
+            f'<text x="{cx + 4:.0f}" y="{ty:.0f}" font-size="10.5" text-anchor="middle" fill="{pal['muted']}">'
+            f"{label}</text>"
+        )
+    parts.append("</g>")
+    return "".join(parts)
 
 
 def _node_style(desc, pal):
@@ -351,7 +382,11 @@ def canvas_svg(canvas, user, theme="light"):
         group = groups.get(node.group_id)
         if group is not None:  # grouped node positions are relative to the group
             x, y = x + group.x, y + group.y
-        lines = len(_details(descriptors.get(key)))
+        desc = descriptors.get(key)
+        if _is_icon_shape(desc):
+            boxes[key] = (x, y, node.width or ICON_W, node.height or ICON_H)
+            continue
+        lines = len(_details(desc))
         height = max(node.height or 0, NODE_MIN_H, 30 + 15 * max(lines, 1) + 8)
         boxes[key] = (x, y, node.width or NODE_W, height)
     notes = list(canvas.notes.all())
@@ -566,6 +601,9 @@ def canvas_svg(canvas, user, theme="light"):
 
     for key, (x, y, w, h) in boxes.items():
         desc = descriptors.get(key)
+        if _is_icon_shape(desc):
+            out.append(_icon_shape(desc, x, y, w, h, pal))
+            continue
         fill, status, radius, top_accent, accent = _node_style(desc, pal)
         name = desc["name"] if desc else "Not available"
         ip_role = ((desc or {}).get("ip") or {}).get("role")

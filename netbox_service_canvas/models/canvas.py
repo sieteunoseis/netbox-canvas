@@ -1,4 +1,5 @@
 import re
+from contextvars import ContextVar
 
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.core.exceptions import ValidationError
@@ -10,6 +11,9 @@ from utilities.fields import ColorField
 
 from ..constants import CANVAS_NODE_MODELS
 from .connections import _validate_object_type
+
+# Canvases being deleted right now: their boxes go with them, which is no reason for an automatic revision
+CANVASES_BEING_DELETED = ContextVar("netbox_service_canvas_deleting", default=frozenset())
 
 __all__ = (
     "Canvas",
@@ -102,6 +106,13 @@ class Canvas(PrimaryModel):
 
     def __str__(self):
         return self.name
+
+    def delete(self, *args, **kwargs):
+        token = CANVASES_BEING_DELETED.set(CANVASES_BEING_DELETED.get() | {self.pk})
+        try:
+            return super().delete(*args, **kwargs)
+        finally:
+            CANVASES_BEING_DELETED.reset(token)
 
     def get_absolute_url(self):
         return reverse("plugins:netbox_service_canvas:canvas", args=[self.pk])
