@@ -137,6 +137,7 @@ function ShapeEditor({ desc, onChanged }: { desc: ObjectDescriptor; onChanged: (
     name: desc.name,
     icon: desc.shape?.icon ?? '',
     color: desc.shape?.color ?? '',
+    style: desc.shape?.style ?? 'card',
     web_url: desc.shape?.web_url ?? '',
     description: desc.shape?.description ?? '',
   });
@@ -161,7 +162,7 @@ function ShapeEditor({ desc, onChanged }: { desc: ObjectDescriptor; onChanged: (
   };
 
   return (
-    <div className="nsc-editor">
+    <div className="nsc-shape-editor">
       <ShapeFields value={shape} onChange={(v) => { setShape(v); setSaved(false); }} disabled={busy} />
       {error && <div className="alert alert-danger py-2 mt-2 mb-0 small">{error}</div>}
       <div className="d-flex gap-2 align-items-center mt-3">

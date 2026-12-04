@@ -113,6 +113,8 @@ export interface ShapeData {
   name?: string;
   icon?: string;
   color?: string;
+  /** "card" (default) or "icon": a large icon with a small label */
+  style?: string;
   web_url?: string;
   description?: string;
 }

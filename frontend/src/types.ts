@@ -83,7 +83,7 @@ export interface ObjectDescriptor {
   /** Endpoints (netbox-endpoints): MAC address, wired/wireless and the switch port of a wired one. */
   endpoint?: { mac_address: string; connection_type: string; interface: string };
   /** Shapes: generic boxes with a generic or brand icon ("si-<slug>"), optional color (hex) and URL. */
-  shape?: { icon: string; color: string; web_url: string; description: string };
+  shape?: { icon: string; color: string; style?: string; web_url: string; description: string };
   /** VMs and IP addresses: key of the device/VM they run on (VM pinned to a device, IP on an interface), if any. */
   host_key?: string | null;
 }

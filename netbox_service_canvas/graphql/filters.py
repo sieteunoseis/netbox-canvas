@@ -106,4 +106,5 @@ class ShapeFilter(PrimaryModelFilter):
     name: StrFilterLookup[str] | None = strawberry_django.filter_field()
     icon: StrFilterLookup[str] | None = strawberry_django.filter_field()
     color: StrFilterLookup[str] | None = strawberry_django.filter_field()
+    style: StrFilterLookup[str] | None = strawberry_django.filter_field()
     web_url: StrFilterLookup[str] | None = strawberry_django.filter_field()

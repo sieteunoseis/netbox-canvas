@@ -165,4 +165,4 @@ class ShapeImportForm(PrimaryModelImportForm):
 
     class Meta:
         model = Shape
-        fields = ('name', 'icon', 'color', 'web_url', 'description', 'owner', 'comments', 'tags')
+        fields = ('name', 'icon', 'color', 'style', 'web_url', 'description', 'owner', 'comments', 'tags')

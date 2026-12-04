@@ -19,7 +19,7 @@ from ..choices import (
 )
 from ..constants import PORT_MAX, PORT_MIN
 from ..models import Application, Canvas, ConnectionHop, ServiceConnection, Shape
-from ..models.shapes import SHAPE_ICON_VALIDATOR
+from ..models.shapes import SHAPE_ICON_VALIDATOR, ShapeStyleChoices
 
 __all__ = (
     'ApplicationBulkEditForm',
@@ -154,8 +154,14 @@ class ShapeBulkEditForm(PrimaryModelBulkEditForm):
         required=False,
     )
 
+    style = forms.ChoiceField(
+        label=_('Style'),
+        choices=add_blank_choice(ShapeStyleChoices.choices),
+        required=False,
+    )
+
     model = Shape
     fieldsets = (
-        FieldSet('icon', 'color', 'description'),
+        FieldSet('icon', 'color', 'style', 'description'),
     )
     nullable_fields = ('icon', 'color', 'description', 'comments')

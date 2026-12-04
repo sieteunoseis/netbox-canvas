@@ -30,7 +30,7 @@ class ShapeTest(APITestCase):
         cls.cloud = Shape.objects.create(
             name="Internet", icon="mdi-cloud-outline", web_url="https://status.example.com", description="ISP"
         )
-        cls.vendor = Shape.objects.create(name="Cisco Webex", icon="si-webex", color="00bceb")
+        cls.vendor = Shape.objects.create(name="Cisco Webex", icon="si-webex", color="00bceb", style="icon")
         cls.key = f"{graph.SHAPE}:{cls.cloud.pk}"
 
     def grant(self, *extra):
@@ -62,6 +62,7 @@ class ShapeTest(APITestCase):
         self.assertEqual(desc["shape"]["web_url"], "https://status.example.com")
         vendor = data["objects"][f"{graph.SHAPE}:{self.vendor.pk}"]
         self.assertEqual((vendor["shape"]["icon"], vendor["shape"]["color"]), ("si-webex", "00bceb"))
+        self.assertEqual((desc["shape"]["style"], vendor["shape"]["style"]), ("card", "icon"))
 
     def test_connection_to_shape(self):
         conn = ServiceConnection(source=self.server, target=self.cloud, protocol="tcp", port=443)

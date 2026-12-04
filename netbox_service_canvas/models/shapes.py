@@ -9,6 +9,7 @@ from utilities.fields import ColorField
 __all__ = (
     'Shape',
     'SHAPE_ICON_VALIDATOR',
+    'ShapeStyleChoices',
 )
 
 # "mdi-<name>" (Material Design Icons, bundled with NetBox) or "si-<slug>" (Simple Icons brand logos, bundled with the
@@ -17,6 +18,11 @@ SHAPE_ICON_VALIDATOR = RegexValidator(
     regex=r'^(mdi|si)-[a-z0-9-]+$',
     message=_('Use "mdi-<name>" (Material Design Icons) or "si-<slug>" (Simple Icons brand logo).'),
 )
+
+
+class ShapeStyleChoices(models.TextChoices):
+    CARD = 'card', _('Card')
+    ICON = 'icon', _('Large icon')
 
 
 class Shape(PrimaryModel):
@@ -41,13 +47,20 @@ class Shape(PrimaryModel):
         blank=True,
         help_text=_('Icon color; empty uses the brand color or the theme color'),
     )
+    style = models.CharField(
+        verbose_name=_('style'),
+        max_length=10,
+        choices=ShapeStyleChoices.choices,
+        default=ShapeStyleChoices.CARD,
+        help_text=_('Card: a box like other objects. Large icon: a big icon with a small label under it.'),
+    )
     web_url = models.URLField(
         verbose_name=_('URL'),
         max_length=200,
         blank=True,
     )
 
-    clone_fields = ('icon', 'color')
+    clone_fields = ('icon', 'color', 'style')
 
     class Meta:
         ordering = ('name', 'pk')

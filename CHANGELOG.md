@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.15.0] – 2026-12-04
+
+### Added
+- Spotlight in view-only mode and in the canvas preview: selecting a node or a group keeps it, its direct neighbours
+  and the lines between them lit and dims everything else. Click the empty canvas to clear it. Off while the impact
+  analysis is shown, which has its own highlighting.
+- Shape style "Large icon": a big icon with a small label under it instead of a card (shape form, node panel, bulk
+  edit, API field `style`). Migration 0014.
+
 ## [0.14.0] – 2026-12-04
 
 ### Added

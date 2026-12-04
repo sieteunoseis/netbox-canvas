@@ -200,6 +200,9 @@ class ShapeTable(PrimaryModelTable):
     color = columns.ColorColumn(
         verbose_name=_('Color'),
     )
+    style = columns.ChoiceFieldColumn(
+        verbose_name=_('Style'),
+    )
     web_url = tables.TemplateColumn(
         template_code='{% if value %}<a href="{{ value }}" target="_blank" rel="noopener">{{ value }}</a>{% endif %}',
         verbose_name=_('URL'),
@@ -211,7 +214,7 @@ class ShapeTable(PrimaryModelTable):
     class Meta(PrimaryModelTable.Meta):
         model = Shape
         fields = (
-            'pk', 'id', 'name', 'icon', 'color', 'web_url', 'description', 'comments', 'tags', 'created',
+            'pk', 'id', 'name', 'icon', 'color', 'style', 'web_url', 'description', 'comments', 'tags', 'created',
             'last_updated',
         )
-        default_columns = ('pk', 'name', 'icon', 'color', 'web_url', 'description')
+        default_columns = ('pk', 'name', 'icon', 'color', 'style', 'web_url', 'description')

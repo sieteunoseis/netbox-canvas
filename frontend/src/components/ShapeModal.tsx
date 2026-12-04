@@ -40,6 +40,24 @@ export function ShapeFields({ value, onChange, disabled }: FieldsProps) {
         <ShapeIconPicker value={value.icon ?? ''} color={value.color} disabled={disabled} onChange={(icon) => set({ icon })} />
       </div>
       <div className="mb-3">
+        <span className="form-label d-block">{t('Style')}</span>
+        <div className="btn-group btn-group-sm" role="radiogroup">
+          {([['card', 'Card', 'mdi-card-outline'], ['icon', 'Large icon', 'mdi-image-outline']] as const).map(([v, label, icon]) => (
+            <button
+              key={v}
+              type="button"
+              role="radio"
+              aria-checked={(value.style || 'card') === v}
+              className={`btn btn-outline-secondary${(value.style || 'card') === v ? ' active' : ''}`}
+              disabled={disabled}
+              onClick={() => set({ style: v })}
+            >
+              <i className={`mdi ${icon}`} /> {t(label)}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="mb-3">
         <span className="form-label d-block">{t('Color')} <span className="text-muted">({t('optional')})</span></span>
         <div className="d-flex align-items-center gap-2">
           <input
@@ -92,6 +110,7 @@ export function cleanShape(value: ShapeData): ShapeData {
     name: (value.name ?? '').trim(),
     icon: value.icon ?? '',
     color: value.color ?? '',
+    style: value.style || 'card',
     web_url: (value.web_url ?? '').trim(),
     description: (value.description ?? '').trim(),
   };
@@ -104,7 +123,7 @@ interface Props {
 
 export function NewShapeModal({ onClose, onCreated }: Props) {
   const { api } = useEditor();
-  const [shape, setShape] = useState<ShapeData>({ name: '', icon: '', color: '', web_url: '', description: '' });
+  const [shape, setShape] = useState<ShapeData>({ name: '', icon: '', color: '', style: 'card', web_url: '', description: '' });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const valid = (shape.name ?? '').trim() !== '' && shapeUrlValid(shape.web_url);

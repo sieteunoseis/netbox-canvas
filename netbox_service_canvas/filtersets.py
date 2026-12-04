@@ -300,7 +300,7 @@ class ShapeFilterSet(PrimaryModelFilterSet):
 
     class Meta:
         model = Shape
-        fields = ('id', 'name', 'icon', 'color', 'web_url', 'description')
+        fields = ('id', 'name', 'icon', 'color', 'style', 'web_url', 'description')
 
     def search(self, queryset, name, value):
         if not value.strip():

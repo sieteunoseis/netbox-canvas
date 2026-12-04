@@ -57,6 +57,7 @@ import {
   buildEdges,
   buildNodes,
   computeImpact,
+  computeSpotlight,
   diffLayout,
   findGroupAt,
   groupNodeId,
@@ -406,8 +407,22 @@ function Editor({ config }: { config: EditorConfig }) {
     [impactRoots, graphEdges],
   );
 
+  const baseEdges = useMemo(
+    () => buildEdges(graphEdges, placedKeys, { showRunsOn, showCables }, edgeStyles),
+    [graphEdges, placedKeys, showRunsOn, showCables, edgeStyles],
+  );
+
+  /**
+   * Spotlight (view-only and preview): selecting nodes or groups keeps them, their direct neighbours and the lines
+   * between them lit and dims the rest. Not while the impact analysis has its own highlighting.
+   */
+  const spotlight = useMemo(
+    () => (readOnly && !impact ? computeSpotlight(nodes, baseEdges) : null),
+    [readOnly, impact, nodes, baseEdges],
+  );
+
   const edges = useMemo(() => {
-    const list = buildEdges(graphEdges, placedKeys, { showRunsOn, showCables }, edgeStyles);
+    const list = baseEdges;
     const failed = impact ? new Set([...impact.roots, ...impact.direct]) : null;
     return list.map((e) => {
       let edge = e;
@@ -425,13 +440,16 @@ function Editor({ config }: { config: EditorConfig }) {
             : failed.has(e.source) && failed.has(e.target);
         edge = { ...edge, className: `${edge.className ?? ''} ${hit ? 'nsc-edge-impact' : 'nsc-edge-dim'}` };
       }
+      if (spotlight) {
+        edge = { ...edge, className: `${edge.className ?? ''} ${spotlight.edges.has(e.id) ? 'nsc-edge-spot' : 'nsc-edge-spot-dim'}` };
+      }
       return edge;
     });
-  }, [graphEdges, placedKeys, showRunsOn, showCables, selectedFlowId, impact, edgeStyles]);
+  }, [baseEdges, selectedFlowId, impact, spotlight]);
 
   /** Nodes as rendered: impact highlight and per-type draggability are derived, not stored. */
   const displayNodes = useMemo(() => {
-    if (!impact && layoutEditable === notesEditable) return nodes;
+    if (!impact && !spotlight && layoutEditable === notesEditable) return nodes;
     return nodes.map((n) => {
       let next = n;
       if (isNoteNode(n)) {
@@ -442,9 +460,12 @@ function Editor({ config }: { config: EditorConfig }) {
       if (impact && isObjectNode(next)) {
         next = { ...next, data: { ...next.data, impact: impactRole(impact, next.data.key) } };
       }
+      if (spotlight && !spotlight.nodes.has(next.id)) {
+        next = { ...next, className: `${next.className ?? ''} nsc-spot-dim` };
+      }
       return next;
     });
-  }, [nodes, impact, layoutEditable, notesEditable]);
+  }, [nodes, impact, spotlight, layoutEditable, notesEditable]);
 
   const viewportCenter = useCallback(() => {
     const rect = wrapperRef.current?.getBoundingClientRect();

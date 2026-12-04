@@ -471,4 +471,7 @@ export const DE: Record<string, string> = {
   "Shape": "Form",
   "Shapes": "Formen",
   "Generic box for something that is not in NetBox (cloud, PCs, camera, SaaS vendor). Reusable on other canvases; can be a connection source or target.": "Allgemeiner Kasten für etwas, das nicht in NetBox steht (Cloud, PCs, Kamera, SaaS-Anbieter). Auf anderen Canvases wiederverwendbar; kann Quelle oder Ziel einer Verbindung sein.",
+  "Style": "Stil",
+  "Card": "Karte",
+  "Large icon": "Großes Icon",
 };

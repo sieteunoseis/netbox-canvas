@@ -323,7 +323,7 @@ class ShapeSerializer(PrimaryModelSerializer):
     class Meta:
         model = Shape
         fields = (
-            'id', 'url', 'display_url', 'display', 'name', 'icon', 'color', 'web_url', 'description', 'owner',
+            'id', 'url', 'display_url', 'display', 'name', 'icon', 'color', 'style', 'web_url', 'description', 'owner',
             'comments', 'tags', 'custom_fields', 'created', 'last_updated',
         )
-        brief_fields = ('id', 'url', 'display', 'name', 'icon', 'color', 'description')
+        brief_fields = ('id', 'url', 'display', 'name', 'icon', 'color', 'style', 'description')

@@ -898,3 +898,43 @@ export function rankSpof(candidates: string[], edges: GraphEdges, limit = 10): S
   out.sort((a, b) => b.total - a.total || b.direct - a.direct || a.key.localeCompare(b.key));
   return out.slice(0, limit);
 }
+
+/** Nodes and lines that stay lit in the spotlight (view-only / preview selection). */
+export interface Spotlight {
+  nodes: Set<string>;
+  edges: Set<string>;
+}
+
+/**
+ * The selected nodes, the members of selected groups, their direct neighbours and the lines touching them. Groups that
+ * hold a lit node stay lit as well. Null when nothing is selected.
+ */
+export function computeSpotlight(nodes: CanvasNode[], edges: CanvasEdge[]): Spotlight | null {
+  const selected = nodes.filter((n) => n.selected);
+  if (!selected.length) return null;
+  const seeds = new Set<string>();
+  const lit = new Set<string>();
+  for (const n of selected) {
+    lit.add(n.id);
+    if (isGroupNode(n)) {
+      for (const child of nodes) {
+        if (child.parentId === n.id) {
+          seeds.add(child.id);
+          lit.add(child.id);
+        }
+      }
+    } else {
+      seeds.add(n.id);
+    }
+  }
+  const litEdges = new Set<string>();
+  for (const e of edges) {
+    if (seeds.has(e.source) || seeds.has(e.target)) {
+      litEdges.add(e.id);
+      lit.add(e.source);
+      lit.add(e.target);
+    }
+  }
+  for (const n of nodes) if (n.parentId && lit.has(n.id)) lit.add(n.parentId);
+  return { nodes: lit, edges: litEdges };
+}

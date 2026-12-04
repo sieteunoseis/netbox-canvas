@@ -211,9 +211,9 @@ class ApplicationForm(PrimaryModelForm):
 
 class ShapeForm(PrimaryModelForm):
     fieldsets = (
-        FieldSet('name', 'icon', 'color', 'web_url', 'description', 'tags', name=_('Shape')),
+        FieldSet('name', 'icon', 'color', 'style', 'web_url', 'description', 'tags', name=_('Shape')),
     )
 
     class Meta:
         model = Shape
-        fields = ('name', 'icon', 'color', 'web_url', 'description', 'owner', 'comments', 'tags')
+        fields = ('name', 'icon', 'color', 'style', 'web_url', 'description', 'owner', 'comments', 'tags')

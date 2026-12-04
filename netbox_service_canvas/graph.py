@@ -201,6 +201,7 @@ def describe(obj, label=None):
         data["shape"] = {
             "icon": obj.icon,
             "color": obj.color,
+            "style": obj.style,
             "web_url": obj.web_url,
             "description": obj.description,
         }

@@ -107,6 +107,23 @@ function ObjectNodeComponent({ id, data, selected }: NodeProps<ObjectNodeType>) 
     );
   }
 
+  if (desc.shape?.style === 'icon') {
+    return (
+      <div
+        className={`nsc-node nsc-node-shape nsc-node-icononly${selected ? ' selected' : ''}${data.focused ? ' focused' : ''}${impactClass}${sized ? ' nsc-node-sized' : ''}`}
+        title={desc.subtitle || desc.name}
+      >
+        {toolbar}
+        {resizer}
+        <Handle type="target" position={Position.Left} isConnectable={connectable} />
+        <div className="nsc-node-bigicon"><Icon name={nodeIcon(desc)} color={desc.shape.color} /></div>
+        <div className="nsc-node-caption" title={desc.name}>{desc.name}</div>
+        {data.impact === 'root' && <span className="nsc-impact-badge"><i className="mdi mdi-lightning-bolt" /> {t('Failure')}</span>}
+        <Handle type="source" position={Position.Right} isConnectable={connectable} />
+      </div>
+    );
+  }
+
   const ports = desc.service?.ports?.length
     ? desc.service.ports_label || `${desc.service.protocol_label} ${desc.service.ports.join(', ')}`
     : null;
