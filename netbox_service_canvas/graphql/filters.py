@@ -14,6 +14,7 @@ if TYPE_CHECKING:
 
 __all__ = (
     'ApplicationFilter',
+    'ShapeFilter',
     'CanvasFilter',
     'CanvasGroupFilter',
     'CanvasNodeFilter',
@@ -98,3 +99,11 @@ class CanvasRevisionFilter(ChangeLoggedModelFilter):
     )
     note: StrFilterLookup[str] | None = strawberry_django.filter_field()
     author: StrFilterLookup[str] | None = strawberry_django.filter_field()
+
+
+@strawberry_django.filter_type(models.Shape, lookups=True)
+class ShapeFilter(PrimaryModelFilter):
+    name: StrFilterLookup[str] | None = strawberry_django.filter_field()
+    icon: StrFilterLookup[str] | None = strawberry_django.filter_field()
+    color: StrFilterLookup[str] | None = strawberry_django.filter_field()
+    web_url: StrFilterLookup[str] | None = strawberry_django.filter_field()

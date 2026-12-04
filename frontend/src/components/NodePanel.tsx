@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ApiError } from '../api';
+import { ApiError, type ShapeData } from '../api';
 import { APPLICATION_STATUSES, SERVICE_TRANSPORTS } from '../choices';
 import { useEditor } from '../context';
 import { flowLabel } from '../graph';
@@ -8,6 +8,8 @@ import { parsePorts } from '../util';
 import { MultiObjectPicker } from './ObjectPicker';
 import { nodeIcon, nodeTypeLabel, statusColorVar } from './ObjectNode';
 import { IconPicker } from './IconPicker';
+import { Icon } from './Icon';
+import { ShapeFields, cleanShape, shapeUrlValid } from './ShapeModal';
 import { t } from '../i18n';
 
 interface Props {
@@ -51,6 +53,7 @@ const TYPE_HINTS: Record<string, string> = {
   circuit: 'Circuit from NetBox (provider, type and circuit ID). Draw connections to it or use it as a hop.',
   dnsrecord: 'DNS record (netbox-vitalqip, synced from QIP), e.g. a CNAME for a GSLB name. Linked to the IP addresses (VIPs) it resolves to; unreachable once all of them are down.',
   endpoint: 'Endpoint (netbox-endpoints), e.g. a badge, phone or operator PC. Can be a connection source or target; a wired endpoint is drawn on the switch it is plugged into and fails with it.',
+  shape: 'Generic box for something that is not in NetBox (cloud, PCs, camera, SaaS vendor). Reusable on other canvases; can be a connection source or target.',
   canvas: 'Link to another canvas. Double-click to open it. Connections to objects that are only on that canvas are drawn to this node.',
 };
 
@@ -125,6 +128,49 @@ function ServiceEditor({ desc, onChanged }: { desc: ObjectDescriptor; onChanged:
         <i className="mdi mdi-content-save-outline" /> {t('Save')}
       </button>
     </fieldset>
+  );
+}
+
+function ShapeEditor({ desc, onChanged }: { desc: ObjectDescriptor; onChanged: () => void }) {
+  const { api } = useEditor();
+  const [shape, setShape] = useState<ShapeData>({
+    name: desc.name,
+    icon: desc.shape?.icon ?? '',
+    color: desc.shape?.color ?? '',
+    web_url: desc.shape?.web_url ?? '',
+    description: desc.shape?.description ?? '',
+  });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const valid = (shape.name ?? '').trim() !== '' && shapeUrlValid(shape.web_url);
+
+  const save = async () => {
+    setBusy(true);
+    setError(null);
+    setSaved(false);
+    try {
+      await api.updateShape(desc.id, cleanShape(shape));
+      setSaved(true);
+      onChanged();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="nsc-editor">
+      <ShapeFields value={shape} onChange={(v) => { setShape(v); setSaved(false); }} disabled={busy} />
+      {error && <div className="alert alert-danger py-2 mt-2 mb-0 small">{error}</div>}
+      <div className="d-flex gap-2 align-items-center mt-3">
+        <button type="button" className="btn btn-primary btn-sm" disabled={!valid || busy} onClick={save}>
+          <i className="mdi mdi-content-save" /> {busy ? t('Saving…') : t('Save')}
+        </button>
+        {saved && <span className="text-success small"><i className="mdi mdi-check" /> {t('Saved')}</span>}
+      </div>
+    </div>
   );
 }
 
@@ -249,6 +295,7 @@ export function NodePanel({
   const canEditObject = !readOnly && (
     (desc.type === 'service' && perms.change_service)
     || (desc.type === 'application' && perms.change_application)
+    || (desc.type === 'shape' && !!perms.change_shape)
   );
   const isHost = desc.type === 'device' || desc.type === 'virtualmachine';
 
@@ -288,7 +335,7 @@ export function NodePanel({
   return (
     <aside className="nsc-panel" aria-label={t('Details of {name}', { name: desc.name })}>
       <div className="nsc-panel-head nsc-node-panel-head" style={{ ['--nsc-status' as string]: statusColorVar(desc.status?.color) }}>
-        <span className="nsc-panel-icon"><i className={`mdi ${nodeIcon(desc)}`} /></span>
+        <span className="nsc-panel-icon"><Icon name={nodeIcon(desc)} color={desc.shape?.color} /></span>
         <div className="flex-grow-1 min-w-0">
           <div className="small text-muted text-uppercase" title={t(TYPE_HINTS[desc.type])}>{nodeTypeLabel(desc)}</div>
           <h6 className="mb-0 text-truncate" title={desc.name}>{desc.name}</h6>
@@ -309,7 +356,9 @@ export function NodePanel({
         {tab === 'edit' && canEditObject ? (
           desc.type === 'service'
             ? <ServiceEditor desc={desc} onChanged={onChanged} />
-            : <ApplicationEditor desc={desc} onChanged={onChanged} />
+            : desc.type === 'shape'
+              ? <ShapeEditor desc={desc} onChanged={onChanged} />
+              : <ApplicationEditor desc={desc} onChanged={onChanged} />
         ) : (
           <>
             <div className="nsc-type-hint">{t(TYPE_HINTS[desc.type])}</div>
@@ -326,6 +375,14 @@ export function NodePanel({
                   <dd>{desc.service.ports_label || `${desc.service.protocol_label} ${desc.service.ports.join(', ')}`}</dd>
                   <dt>{t('Runs on')}</dt>
                   <dd>{desc.service.parent_name || '–'}</dd>
+                </>
+              )}
+              {desc.shape?.web_url && (
+                <>
+                  <dt>URL</dt>
+                  <dd className="text-truncate">
+                    <a href={desc.shape.web_url} target="_blank" rel="noreferrer">{desc.shape.web_url}</a>
+                  </dd>
                 </>
               )}
               {desc.application && (

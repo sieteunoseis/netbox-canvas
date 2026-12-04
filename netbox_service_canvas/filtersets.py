@@ -27,6 +27,7 @@ from .models import (
     CanvasRevision,
     ConnectionHop,
     ServiceConnection,
+    Shape,
 )
 
 __all__ = (
@@ -38,6 +39,7 @@ __all__ = (
     'CanvasRevisionFilterSet',
     'ConnectionHopFilterSet',
     'ServiceConnectionFilterSet',
+    'ShapeFilterSet',
 )
 
 
@@ -291,3 +293,19 @@ class CanvasRevisionFilterSet(ChangeLoggedModelFilterSet):
         if not value.strip():
             return queryset
         return queryset.filter(Q(note__icontains=value) | Q(author__icontains=value))
+
+
+@register_filterset
+class ShapeFilterSet(PrimaryModelFilterSet):
+
+    class Meta:
+        model = Shape
+        fields = ('id', 'name', 'icon', 'color', 'web_url', 'description')
+
+    def search(self, queryset, name, value):
+        if not value.strip():
+            return queryset
+        return queryset.filter(
+            Q(name__icontains=value) | Q(description__icontains=value) | Q(icon__icontains=value)
+            | Q(comments__icontains=value)
+        )

@@ -14,13 +14,14 @@ from utilities.templatetags.builtins.filters import bettertitle
 from virtualization.models import Cluster
 
 from ..constants import CONNECTION_ENDPOINT_MODELS, HOP_OBJECT_MODELS
-from ..models import Application, Canvas, ConnectionHop, ServiceConnection
+from ..models import Application, Canvas, ConnectionHop, ServiceConnection, Shape
 
 __all__ = (
     'ApplicationForm',
     'CanvasForm',
     'ConnectionHopForm',
     'ServiceConnectionForm',
+    'ShapeForm',
 )
 
 
@@ -206,3 +207,13 @@ class ApplicationForm(PrimaryModelForm):
         fields = (
             'name', 'status', 'version', 'icon', 'web_url', 'services', 'description', 'owner', 'comments', 'tags',
         )
+
+
+class ShapeForm(PrimaryModelForm):
+    fieldsets = (
+        FieldSet('name', 'icon', 'color', 'web_url', 'description', 'tags', name=_('Shape')),
+    )
+
+    class Meta:
+        model = Shape
+        fields = ('name', 'icon', 'color', 'web_url', 'description', 'owner', 'comments', 'tags')

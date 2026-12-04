@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { Icon } from './Icon';
 import { rankSpof, type Impact } from '../graph';
 import { t } from '../i18n';
 import { affectedUrls, impactCsv, impactMarkdown, impactRows, type ReportRole } from '../report';
@@ -160,7 +161,7 @@ export function AnalysisPanel(p: Props) {
                           <li key={r.key}>
                             <button type="button" className="btn btn-link btn-sm p-0 text-start text-truncate mw-100"
                               onClick={() => p.onSelectObject(r.key)}>
-                              {d && <i className={`mdi ${nodeIcon(d)} me-1`} />}{r.name}
+                              {d && <Icon name={nodeIcon(d)} color={d.shape?.color} className="me-1" />}{r.name}
                             </button>
                           </li>
                         );
@@ -193,7 +194,7 @@ export function AnalysisPanel(p: Props) {
                         p.onSetRoots([s.key]);
                         p.onTab('impact');
                       }}>
-                      {d && <i className={`mdi ${nodeIcon(d)} me-1`} />}{d?.name ?? s.key}
+                      {d && <Icon name={nodeIcon(d)} color={d.shape?.color} className="me-1" />}{d?.name ?? s.key}
                     </button>
                     <div className="nsc-spof-bar" title={t('{direct} fail with it, {indirect} affected, {unreachable} unreachable', {
                       direct: s.direct, indirect: s.indirect, unreachable: s.unreachable,

@@ -23,6 +23,7 @@ import { toPng, toSvg } from 'html-to-image';
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { Api, ApiError } from './api';
 import { NewApplicationModal } from './components/ApplicationModal';
+import { NewShapeModal } from './components/ShapeModal';
 import { AnalysisPanel, type AnalysisTab } from './components/AnalysisPanel';
 import { ConnectDialog } from './components/ConnectDialog';
 import { EdgePanel } from './components/EdgePanel';
@@ -218,6 +219,7 @@ function Editor({ config }: { config: EditorConfig }) {
   const [analysis, setAnalysis] = useState<AnalysisTab | null>(null);
   const [proxyWizard, setProxyWizard] = useState<ObjectDescriptor | null>(null);
   const [canvasWizard, setCanvasWizard] = useState(false);
+  const [newShape, setNewShape] = useState(false);
   const [newApplication, setNewApplication] = useState<{ services: Array<{ id: number; display: string }> } | null>(null);
   const [pendingConnect, setPendingConnect] = useState<{ source: ObjectDescriptor; target: ObjectDescriptor } | null>(null);
   const [newService, setNewService] = useState<{ parent: { label: string; id: number; name?: string } | null } | null>(null);
@@ -869,6 +871,12 @@ function Editor({ config }: { config: EditorConfig }) {
     }
   }, [addAtCenter, addNodes, layoutEditable, notify, refreshGraph]);
 
+  const onShapeCreated = useCallback((shapeKey: string) => {
+    setNewShape(false);
+    notify(t('Shape created.'), 'success');
+    if (layoutEditable) addAtCenter(shapeKey);
+  }, [addAtCenter, layoutEditable, notify]);
+
   const onServiceCreated = useCallback((serviceKey: string, parentKey: string, appKey: string | null) => {
     setNewService(null);
     notify(appKey ? t('Service and application saved.') : t('Service created.'), 'success');
@@ -1193,6 +1201,7 @@ function Editor({ config }: { config: EditorConfig }) {
               onAdd={addAtCenter}
               onNewService={onNewService}
               onNewApplication={onNewApplication}
+              onNewShape={() => setNewShape(true)}
               onAddNote={addNote}
               canEdit={layoutEditable}
             />
@@ -1489,6 +1498,7 @@ function Editor({ config }: { config: EditorConfig }) {
             }}
           />
         )}
+        {newShape && <NewShapeModal onClose={() => setNewShape(false)} onCreated={onShapeCreated} />}
         {newApplication && (
           <NewApplicationModal
             initialServices={newApplication.services}

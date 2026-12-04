@@ -4,6 +4,7 @@ import type { ObjectNode as ObjectNodeType } from '../graph';
 import { useEditor } from '../context';
 import { NO_CONNECTION_TYPES, type ObjectDescriptor } from '../types';
 import { t } from '../i18n';
+import { Icon } from './Icon';
 
 export const NODE_ICONS: Record<string, string> = {
   device: 'mdi-server',
@@ -17,6 +18,7 @@ export const NODE_ICONS: Record<string, string> = {
   canvas: 'mdi-open-in-app',
   dnsrecord: 'mdi-dns',
   endpoint: 'mdi-cellphone-link',
+  shape: 'mdi-shape-outline',
 };
 
 /** Icon of a node: the application's own icon, a load balancer for VIPs, otherwise the icon of its type. */
@@ -45,6 +47,7 @@ export const NODE_TYPE_LABELS: Record<string, string> = {
   canvas: 'Canvas',
   dnsrecord: 'DNS',
   endpoint: 'Endpoint',
+  shape: 'Shape',
 };
 
 /** NetBox color names (ColorChoices) used by status choices, mapped to Tabler CSS variables. */
@@ -108,6 +111,7 @@ function ObjectNodeComponent({ id, data, selected }: NodeProps<ObjectNodeType>) 
     ? desc.service.ports_label || `${desc.service.protocol_label} ${desc.service.ports.join(', ')}`
     : null;
   const app = desc.application;
+  const webUrl = app?.web_url || desc.shape?.web_url;
 
   return (
     <div
@@ -119,16 +123,16 @@ function ObjectNodeComponent({ id, data, selected }: NodeProps<ObjectNodeType>) 
       {resizer}
       <Handle type="target" position={Position.Left} isConnectable={connectable} />
       <div className="nsc-node-head">
-        <i className={`mdi ${nodeIcon(desc)}`} />
+        <Icon name={nodeIcon(desc)} color={desc.shape?.color} />
         <span className="nsc-node-name" title={desc.name}>{desc.name}</span>
         <span className="nsc-node-type">{nodeTypeLabel(desc)}</span>
       </div>
       <div className="nsc-node-sub">
         {ports && <span className="nsc-node-ports">{ports}</span>}
         {app?.version && <span>v{app.version}</span>}
-        {app?.web_url && (
-          <a className="nodrag text-truncate" href={app.web_url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
-            <i className="mdi mdi-open-in-new" /> {app.web_url.replace(/^https?:\/\//i, '')}
+        {webUrl && (
+          <a className="nodrag text-truncate" href={webUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+            <i className="mdi mdi-open-in-new" /> {webUrl.replace(/^https?:\/\//i, '')}
           </a>
         )}
         {desc.primary_ip && <span className="font-monospace">{desc.primary_ip}</span>}

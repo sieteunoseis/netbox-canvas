@@ -5,6 +5,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.14.0] – 2026-12-04
+
+### Added
+- Shapes: a new object for boxes that are not in NetBox (internet, cloud, PCs, camera, SaaS vendor). Name, icon, color,
+  URL and description; reusable across canvases and usable as a connection source or target (impact analysis
+  included). New *Shapes* tab in the sidebar and a *Shape* button under *Create new*; edit in the node panel.
+- Icon picker for shapes with generic icons and searchable brand logos: about 3,500 from Simple Icons (CC0, loaded as a
+  separate chunk only when needed) plus brand icons of NetBox's icon font that Simple Icons no longer carries
+  (Microsoft, AWS, Azure, Slack, Salesforce, …). Any `mdi-…` name can be typed in.
+- Shapes list, detail, import, bulk edit, REST API (`/api/plugins/service-canvas/shapes/`), GraphQL and global
+  search. Migration 0013.
+
 ## [0.13.0] – 2026-12-04
 
 Merges [NetBox Service Canvas](https://github.com/Jasper-Claus/netbox-service-canvas) 0.8.0 by Jasper Claus.

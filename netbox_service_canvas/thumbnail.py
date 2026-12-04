@@ -62,6 +62,7 @@ TYPE_LABELS = {
     "canvas": "Canvas",
     "dnsrecord": "DNS",
     "endpoint": "Endpoint",
+    "shape": "Shape",
 }
 TYPE_ICONS = {
     "device": "mdi-server",
@@ -75,6 +76,7 @@ TYPE_ICONS = {
     "canvas": "mdi-open-in-app",
     "dnsrecord": "mdi-dns",
     "endpoint": "mdi-cellphone-link",
+    "shape": "mdi-shape-outline",
 }
 # NetBox ColorChoices names used by status choices (Tabler palette)
 # Title block below the drawing (Canvas.show_footer); same layout as the editor's footer
@@ -168,6 +170,9 @@ def _node_style(desc, pal):
         return pal["net"], "#0d9488", 6, True, "#0d9488"
     if kind == "dnsrecord":
         return pal["card"], "#e8590c", 6, True, "#e8590c"
+    if kind == "shape":
+        color = _color((desc.get("shape") or {}).get("color"), "#607d8b")
+        return pal["card"], color, 10, False, color
     if kind in ("ipaddress", "circuit"):
         return pal["card"], status, 14 if kind == "circuit" else 6, False, "#e8590c"
     return pal["card"], status, 6, False, status
@@ -203,11 +208,13 @@ def _node_icon(desc):
         return "mdi-help-circle-outline"
     if (desc.get("ip") or {}).get("role") == "vip":
         return "mdi-scale-balance"
-    return (
+    icon = (
         (desc.get("application") or {}).get("icon")
         or desc.get("icon")
         or TYPE_ICONS.get(desc.get("type"), "mdi-shape-outline")
     )
+    # Brand logos (Simple Icons) exist only in the editor bundle; the share image falls back to a generic icon
+    return TYPE_ICONS["shape"] if icon.startswith("si-") else icon
 
 
 LANE_GAP = 16

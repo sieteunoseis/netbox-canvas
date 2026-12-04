@@ -8,6 +8,7 @@ from netbox.graphql.types import NetBoxObjectType, ObjectType, PrimaryObjectType
 from .. import models
 from .filters import (
     ApplicationFilter,
+    ShapeFilter,
     CanvasFilter,
     CanvasGroupFilter,
     CanvasNodeFilter,
@@ -27,6 +28,7 @@ if TYPE_CHECKING:
 
 __all__ = (
     'ApplicationType',
+    'ShapeType',
     'CanvasGroupType',
     'CanvasNodeType',
     'CanvasNoteType',
@@ -133,3 +135,8 @@ class CanvasNoteType(ObjectType):
 @strawberry_django.type(models.CanvasRevision, exclude=['content'], filters=CanvasRevisionFilter, pagination=True)
 class CanvasRevisionType(ObjectType):
     canvas: Annotated['CanvasType', strawberry.lazy('netbox_service_canvas.graphql.types')]
+
+
+@strawberry_django.type(models.Shape, fields='__all__', filters=ShapeFilter, pagination=True)
+class ShapeType(PrimaryObjectType):
+    color: str

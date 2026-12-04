@@ -41,6 +41,7 @@ KINDS = {
     "netbox_service_canvas.canvas": "canvas",
     "netbox_vitalqip.dnsrecord": "dnsrecord",
     "netbox_endpoints.endpoint": "endpoint",
+    "netbox_service_canvas.shape": "shape",
     "dcim.interface": "interface",
     "virtualization.vminterface": "vminterface",
     "ipam.vrf": "vrf",
@@ -96,6 +97,8 @@ def _qualifier(label, obj):
         return obj.provider.slug
     if label == "netbox_endpoints.endpoint":
         return obj.mac_address  # unique
+    if label == "netbox_service_canvas.shape":
+        return str(obj.pk)  # shape names need not be unique
     if label == "netbox_vitalqip.dnsrecord":
         # "@CNAME"; "@MX:mail1.example.com" when the name has several records of that type
         same_type = type(obj).objects.filter(name=obj.name, rr_type=obj.rr_type).count()

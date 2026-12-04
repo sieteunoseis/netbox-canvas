@@ -2,7 +2,7 @@ import type { Side } from './ends';
 
 export type ObjType =
   | 'device' | 'virtualmachine' | 'service' | 'application' | 'prefix' | 'vlan' | 'ipaddress' | 'circuit' | 'canvas'
-  | 'dnsrecord' | 'endpoint';
+  | 'dnsrecord' | 'endpoint' | 'shape';
 
 /** Object types that are networks: placed like other objects, linked by derived "member of" edges only. */
 export const NETWORK_TYPES: ReadonlySet<ObjType> = new Set<ObjType>(['prefix', 'vlan']);
@@ -82,6 +82,8 @@ export interface ObjectDescriptor {
   dns_record?: { rr_type: string; target: string; ip_keys: string[] };
   /** Endpoints (netbox-endpoints): MAC address, wired/wireless and the switch port of a wired one. */
   endpoint?: { mac_address: string; connection_type: string; interface: string };
+  /** Shapes: generic boxes with a generic or brand icon ("si-<slug>"), optional color (hex) and URL. */
+  shape?: { icon: string; color: string; web_url: string; description: string };
   /** VMs and IP addresses: key of the device/VM they run on (VM pinned to a device, IP on an interface), if any. */
   host_key?: string | null;
 }
@@ -259,6 +261,9 @@ export interface Perms {
   add_virtualmachine: boolean;
   add_application: boolean;
   change_application: boolean;
+  /** Older configs lack them */
+  add_shape?: boolean;
+  change_shape?: boolean;
   edit_notes: boolean;
   /** Save the canvas as a revision (change on the canvas + add on revisions); older configs lack it */
   add_revision?: boolean;

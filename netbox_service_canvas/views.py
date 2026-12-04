@@ -25,7 +25,7 @@ from . import filtersets, forms, graph, revisions, sharing, tables, thumbnail
 from .choices import ConnectionDirectionChoices, ConnectionProtocolChoices
 from .compat import TitledTemplatePanel
 from .constants import EDGE_LINE_STYLES
-from .models import (Application, Canvas, CanvasRevision, ConnectionHop,
+from .models import (Application, Shape, Canvas, CanvasRevision, ConnectionHop,
                      ServiceConnection)
 from .ui import panels
 
@@ -245,6 +245,68 @@ class ApplicationBulkDeleteView(generic.BulkDeleteView):
     )
     filterset = filtersets.ApplicationFilterSet
     table = tables.ApplicationTable
+
+
+#
+# Shapes
+#
+
+
+@register_model_view(Shape, "list", path="", detail=False)
+class ShapeListView(generic.ObjectListView):
+    queryset = Shape.objects.all()
+    filterset = filtersets.ShapeFilterSet
+    filterset_form = forms.ShapeFilterForm
+    table = tables.ShapeTable
+
+
+@register_model_view(Shape)
+class ShapeView(generic.ObjectView):
+    queryset = Shape.objects.all()
+    template_name = "generic/object.html"
+    layout = layout.SimpleLayout(
+        left_panels=[
+            panels.ShapePanel(),
+        ],
+        right_panels=[
+            CustomFieldsPanel(),
+            TagsPanel(),
+            CommentsPanel(),
+        ],
+    )
+
+
+@register_model_view(Shape, "add", detail=False)
+@register_model_view(Shape, "edit")
+class ShapeEditView(generic.ObjectEditView):
+    queryset = Shape.objects.all()
+    form = forms.ShapeForm
+
+
+@register_model_view(Shape, "delete")
+class ShapeDeleteView(generic.ObjectDeleteView):
+    queryset = Shape.objects.all()
+
+
+@register_model_view(Shape, "bulk_import", path="import", detail=False)
+class ShapeBulkImportView(generic.BulkImportView):
+    queryset = Shape.objects.all()
+    model_form = forms.ShapeImportForm
+
+
+@register_model_view(Shape, "bulk_edit", path="edit", detail=False)
+class ShapeBulkEditView(generic.BulkEditView):
+    queryset = Shape.objects.all()
+    filterset = filtersets.ShapeFilterSet
+    table = tables.ShapeTable
+    form = forms.ShapeBulkEditForm
+
+
+@register_model_view(Shape, "bulk_delete", path="delete", detail=False)
+class ShapeBulkDeleteView(generic.BulkDeleteView):
+    queryset = Shape.objects.all()
+    filterset = filtersets.ShapeFilterSet
+    table = tables.ShapeTable
 
 
 @register_model_view(Application, "services", path="services")
@@ -602,6 +664,17 @@ class ApplicationConnectionsView(ObjectConnectionsView):
     )
 
 
+@register_model_view(Shape, "service_connections", path="connections")
+class ShapeConnectionsView(ObjectConnectionsView):
+    queryset = Shape.objects.all()
+    tab = ViewTab(
+        label=_("Connections"),
+        badge=connection_count,
+        permission="netbox_service_canvas.view_serviceconnection",
+        weight=600,
+    )
+
+
 #
 # Canvas editor (Phase 3+)
 #
@@ -722,6 +795,8 @@ def editor_config(request, instance, preview=False):
             "add_virtualmachine": has("virtualization.add_virtualmachine"),
             "add_application": has("netbox_service_canvas.add_application"),
             "change_application": has("netbox_service_canvas.change_application"),
+            "add_shape": has("netbox_service_canvas.add_shape"),
+            "change_shape": has("netbox_service_canvas.change_shape"),
             "edit_notes": can_change_canvas
             and all(
                 has(f"netbox_service_canvas.{p}")

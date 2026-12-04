@@ -235,7 +235,11 @@ several canvases. If an object is deleted in NetBox, it disappears from every ca
 
 - **Applications**: a new NetBox object for software made of one or more services, for example Grafana, with status,
   version, URL and one of 24 icons (database, web, DNS, backup, media, …).
-- **Connections** between services, devices, VMs, applications, IP addresses (e.g. load balancer VIPs) and circuits, with direction, protocol, port, a description of
+- **Shapes**: a generic box for anything that is not in NetBox, such as the internet, a cloud, operator PCs, a
+  camera or a SaaS vendor. Pick a generic icon or one of about 3,500 brand logos
+  ([Simple Icons](https://simpleicons.org), plus Microsoft, AWS, Slack and other logos from NetBox's icon font), with an
+  optional color and URL. Shapes are reusable across canvases and can be connected like any other object.
+- **Connections** between services, devices, VMs, applications, shapes, IP addresses (e.g. load balancer VIPs) and circuits, with direction, protocol, port, a description of
   the data and status (active, planned, …).
 - **Proxy connections**: mark a connection as *Proxy* when the target is only reachable through the source, for
   example Traefik → Paperless. Proxy chains such as Traefik → Authelia → Grafana work too.
@@ -319,6 +323,7 @@ application in the same dialog.
 | Hops | `add/change/delete` on *connection hop* |
 | New service, "runs on", quick edit | `add` / `change` on *ipam › service* |
 | Applications | `add` / `change` on *application* |
+| Shapes | `add` / `change` on *shape* |
 
 Users without change permission see the canvas in view-only mode.
 

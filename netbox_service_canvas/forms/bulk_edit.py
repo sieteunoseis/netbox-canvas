@@ -4,7 +4,7 @@ from django.utils.translation import gettext_lazy as _
 from dcim.models import Site
 from netbox.forms import NetBoxModelBulkEditForm, PrimaryModelBulkEditForm
 from utilities.forms import add_blank_choice
-from utilities.forms.fields import DynamicModelChoiceField
+from utilities.forms.fields import ColorField, DynamicModelChoiceField
 from utilities.forms.rendering import FieldSet
 from utilities.forms.widgets import BulkEditNullBooleanSelect
 from virtualization.models import Cluster
@@ -18,13 +18,15 @@ from ..choices import (
     ConnectionStatusChoices,
 )
 from ..constants import PORT_MAX, PORT_MIN
-from ..models import Application, Canvas, ConnectionHop, ServiceConnection
+from ..models import Application, Canvas, ConnectionHop, ServiceConnection, Shape
+from ..models.shapes import SHAPE_ICON_VALIDATOR
 
 __all__ = (
     'ApplicationBulkEditForm',
     'CanvasBulkEditForm',
     'ConnectionHopBulkEditForm',
     'ServiceConnectionBulkEditForm',
+    'ShapeBulkEditForm',
 )
 
 
@@ -138,3 +140,22 @@ class ApplicationBulkEditForm(PrimaryModelBulkEditForm):
         FieldSet('status', 'version', 'icon', 'description'),
     )
     nullable_fields = ('version', 'icon', 'description', 'comments')
+
+
+class ShapeBulkEditForm(PrimaryModelBulkEditForm):
+    icon = forms.CharField(
+        label=_('Icon'),
+        max_length=100,
+        required=False,
+        validators=(SHAPE_ICON_VALIDATOR,),
+    )
+    color = ColorField(
+        label=_('Color'),
+        required=False,
+    )
+
+    model = Shape
+    fieldsets = (
+        FieldSet('icon', 'color', 'description'),
+    )
+    nullable_fields = ('icon', 'color', 'description', 'comments')

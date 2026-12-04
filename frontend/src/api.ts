@@ -106,7 +106,16 @@ export const CORE_ENDPOINTS: Record<string, string> = {
 export const PLUGIN_ENDPOINTS: Record<string, string> = {
   'netbox_service_canvas.application': 'applications/',
   'netbox_service_canvas.canvas': 'canvases/',
+  'netbox_service_canvas.shape': 'shapes/',
 };
+
+export interface ShapeData {
+  name?: string;
+  icon?: string;
+  color?: string;
+  web_url?: string;
+  description?: string;
+}
 
 export interface ApplicationData {
   name?: string;
@@ -218,6 +227,14 @@ export class Api {
 
   updateService(id: number, data: Record<string, unknown>) {
     return request<{ id: number }>('PATCH', `${this.root}ipam/services/${id}/`, data);
+  }
+
+  createShape(data: ShapeData) {
+    return request<{ id: number }>('POST', `${this.plugin}shapes/`, data);
+  }
+
+  updateShape(id: number, data: ShapeData) {
+    return request<{ id: number }>('PATCH', `${this.plugin}shapes/${id}/`, data);
   }
 
   createApplication(data: ApplicationData) {

@@ -37,3 +37,11 @@ class ApplicationPanel(panels.ObjectAttributesPanel):
     version = attrs.TextAttr('version', label=_('Version'))
     web_url = attrs.TemplatedAttr('web_url', label=_('URL'), template_name='netbox_service_canvas/inc/url_attr.html')
     description = attrs.TextAttr('description', label=_('Description'))
+
+
+class ShapePanel(panels.ObjectAttributesPanel):
+    name = attrs.TextAttr('name', label=_('Name'))
+    icon = attrs.TextAttr('icon', label=_('Icon'))
+    color = attrs.ColorAttr('color', label=_('Color'))
+    web_url = attrs.TemplatedAttr('web_url', label=_('URL'), template_name='netbox_service_canvas/inc/url_attr.html')
+    description = attrs.TextAttr('description', label=_('Description'))

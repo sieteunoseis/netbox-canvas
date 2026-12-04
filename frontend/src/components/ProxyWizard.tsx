@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Icon } from './Icon';
 import { ApiError } from '../api';
 import { STATUSES } from '../choices';
 import { useEditor } from '../context';
@@ -132,7 +133,7 @@ export function ProxyWizard({ proxy, candidates, flows, describe, onClose, onDon
                 <label key={c.key} className={`nsc-wizard-item${already ? ' text-muted' : ''}`}>
                   <input type="checkbox" className="form-check-input me-2" checked={picked.has(c.key)} disabled={already}
                     onChange={() => toggle(c.key)} />
-                  <i className={`mdi ${nodeIcon(c)} me-1`} />
+                  <Icon name={nodeIcon(c)} color={c.shape?.color} className="me-1" />
                   <span className="flex-grow-1 text-truncate">
                     {c.name}
                     {c.service?.parent_name && <span className="text-muted"> · {c.service.parent_name}</span>}

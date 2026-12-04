@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { BriefObject } from '../api';
 import { useEditor } from '../context';
-import { APPLICATION_LABEL, makeKey } from '../graph';
+import { APPLICATION_LABEL, SHAPE_LABEL, makeKey } from '../graph';
 import { t } from '../i18n';
+import { Icon } from './Icon';
 
 export const DRAG_MIME = 'application/x-nsc-object-key';
 
@@ -18,6 +19,7 @@ const TYPES: TypeSpec[] = [
   { label: 'ipam.ipaddress', title: 'VIPs', icon: 'mdi-scale-balance', params: { role: 'vip' }, full: true },
   { label: 'circuits.circuit', title: 'Circuits', icon: 'mdi-transit-connection-variant' },
   { label: 'netbox_service_canvas.canvas', title: 'Canvases', icon: 'mdi-open-in-app' },
+  { label: SHAPE_LABEL, title: 'Shapes', icon: 'mdi-shape-outline' },
 ];
 
 /** NetBox pages for objects the editor cannot create itself (they need site, role, type …). */
@@ -31,6 +33,7 @@ interface Props {
   onAdd: (key: string) => void;
   onNewService: () => void;
   onNewApplication: () => void;
+  onNewShape: () => void;
   onAddNote: () => void;
   canEdit: boolean;
 }
@@ -83,7 +86,7 @@ function secondLine(type: string, r: Result): string {
   return r.description ?? '';
 }
 
-export function Sidebar({ placed, onAdd, onNewService, onNewApplication, onAddNote, canEdit }: Props) {
+export function Sidebar({ placed, onAdd, onNewService, onNewApplication, onNewShape, onAddNote, canEdit }: Props) {
   const { api, perms, readOnly, netboxBase } = useEditor();
   // Types of other installed plugins (e.g. DNS records of netbox-vitalqip) after the built-in ones
   const types = useMemo<TypeSpec[]>(
@@ -132,6 +135,7 @@ export function Sidebar({ placed, onAdd, onNewService, onNewApplication, onAddNo
   const showVmButton = !readOnly && perms.add_virtualmachine;
   const showServiceButton = !readOnly && perms.add_service;
   const showAppButton = !readOnly && perms.add_application;
+  const showShapeButton = !readOnly && !!perms.add_shape;
   const showNoteButton = !readOnly && perms.edit_notes;
 
   return (
@@ -183,7 +187,9 @@ export function Sidebar({ placed, onAdd, onNewService, onNewApplication, onAddNo
               }}
               title={isPlaced ? t('Already on the canvas') : r.display}
             >
-              <span className="nsc-sidebar-item-icon"><i className={`mdi ${(r as { icon?: string }).icon || icon}`} /></span>
+              <span className="nsc-sidebar-item-icon">
+                <Icon name={(r as { icon?: string }).icon || icon} color={type === SHAPE_LABEL ? (r as { color?: string }).color : undefined} />
+              </span>
               <div className="nsc-sidebar-item-text">
                 <div className="text-truncate fw-medium">{r.name ?? r.display}</div>
                 {sub && <div className="small text-muted text-truncate">{sub}</div>}
@@ -206,7 +212,7 @@ export function Sidebar({ placed, onAdd, onNewService, onNewApplication, onAddNo
           </div>
         )}
       </div>
-      {(showDeviceButton || showVmButton || showServiceButton || showAppButton || showNoteButton) && (
+      {(showDeviceButton || showVmButton || showServiceButton || showAppButton || showShapeButton || showNoteButton) && (
         <div className="nsc-sidebar-foot">
           <div className="nsc-sidebar-foot-title">
             {t('Create new')}
@@ -264,6 +270,11 @@ export function Sidebar({ placed, onAdd, onNewService, onNewApplication, onAddNo
             {showAppButton && (
               <button type="button" className="btn btn-outline-primary" onClick={onNewApplication} title={t('Software made of one or more services')}>
                 <i className="mdi mdi-apps" /> Application
+              </button>
+            )}
+            {showShapeButton && (
+              <button type="button" className="btn btn-outline-primary" onClick={onNewShape} title={t('Cloud, PC, camera, SaaS vendor … anything not in NetBox')}>
+                <i className="mdi mdi-shape-outline" /> {t('Shape')}
               </button>
             )}
             {showNoteButton && (

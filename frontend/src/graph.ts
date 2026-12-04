@@ -108,6 +108,7 @@ export function noteNodeId(clientKey: string): string {
 }
 
 export const APPLICATION_LABEL = 'netbox_service_canvas.application';
+export const SHAPE_LABEL = 'netbox_service_canvas.shape';
 
 export const LABEL_TO_TYPE: Record<string, ObjectDescriptor['type']> = {
   'dcim.device': 'device',
@@ -121,6 +122,7 @@ export const LABEL_TO_TYPE: Record<string, ObjectDescriptor['type']> = {
   'netbox_service_canvas.canvas': 'canvas',
   'netbox_vitalqip.dnsrecord': 'dnsrecord',
   'netbox_endpoints.endpoint': 'endpoint',
+  [SHAPE_LABEL]: 'shape',
 };
 
 /** DNS record keys (netbox-vitalqip). */

@@ -21,7 +21,7 @@ from virtualization.models import VirtualMachine, VMInterface
 
 from .compat import service_ports
 from .icons import device_icon, vm_icon
-from .models import Application, Canvas, CanvasNode, ServiceConnection
+from .models import Application, Canvas, CanvasNode, ServiceConnection, Shape
 
 MODELS = {
     "dcim.device": Device,
@@ -33,6 +33,7 @@ MODELS = {
     "ipam.ipaddress": IPAddress,
     "circuits.circuit": Circuit,
     "netbox_service_canvas.canvas": Canvas,
+    "netbox_service_canvas.shape": Shape,
 }
 NODE_TYPE = {
     "dcim.device": "device",
@@ -44,6 +45,7 @@ NODE_TYPE = {
     "ipam.ipaddress": "ipaddress",
     "circuits.circuit": "circuit",
     "netbox_service_canvas.canvas": "canvas",
+    "netbox_service_canvas.shape": "shape",
 }
 APPLICATION = "netbox_service_canvas.application"
 SERVICE = "ipam.service"
@@ -56,6 +58,7 @@ CIRCUIT = "circuits.circuit"
 CANVAS_LABEL = "netbox_service_canvas.canvas"
 DNS_RECORD = "netbox_vitalqip.dnsrecord"
 ENDPOINT = "netbox_endpoints.endpoint"
+SHAPE = "netbox_service_canvas.shape"
 
 
 def register_optional_types():
@@ -191,6 +194,15 @@ def describe(obj, label=None):
             "web_url": obj.web_url,
             "description": obj.description,
             "service_keys": [make_key(SERVICE, pk) for pk in sorted(service_ids)],
+        }
+    elif label == SHAPE:
+        data["subtitle"] = obj.description
+        data["icon"] = obj.icon or "mdi-shape-outline"
+        data["shape"] = {
+            "icon": obj.icon,
+            "color": obj.color,
+            "web_url": obj.web_url,
+            "description": obj.description,
         }
     elif label == PREFIX:
         data["status"] = _status(obj)

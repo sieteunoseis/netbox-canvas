@@ -1419,3 +1419,31 @@
   display: inline-block;
   width: 1.2em;
 }
+
+/* Shapes: brand logos (Simple Icons) drawn as inline SVG next to the MDI font icons */
+.nsc-root .nsc-brand-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  flex: none;
+}
+.nsc-root .nsc-shape-icon-grid {
+  max-height: 220px;
+  overflow-y: auto;
+}
+.nsc-root .nsc-shape-icon-current {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1.5rem;
+  border: 1px solid var(--tblr-border-color, #dce1e7);
+  border-radius: 6px;
+  flex: none;
+}
+.nsc-root .nsc-node-shape .nsc-node-head .nsc-brand-icon,
+.nsc-root .nsc-node-shape .nsc-node-head .mdi {
+  font-size: 1.35em;
+}

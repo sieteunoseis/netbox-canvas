@@ -3,6 +3,7 @@ import strawberry_django
 
 from .types import (
     ApplicationType,
+    ShapeType,
     CanvasGroupType,
     CanvasNodeType,
     CanvasNoteType,
@@ -17,6 +18,8 @@ from .types import (
 class ServiceCanvasQuery:
     service_canvas_application: ApplicationType = strawberry_django.field()
     service_canvas_application_list: list[ApplicationType] = strawberry_django.field()
+    service_canvas_shape: ShapeType = strawberry_django.field()
+    service_canvas_shape_list: list[ShapeType] = strawberry_django.field()
 
     service_canvas_connection: ServiceConnectionType = strawberry_django.field()
     service_canvas_connection_list: list[ServiceConnectionType] = strawberry_django.field()

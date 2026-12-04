@@ -27,6 +27,7 @@ CONNECTION_ENDPOINT_TYPES = (
     ("netbox_service_canvas", "application"),
     ("ipam", "ipaddress"),  # e.g. a load balancer VIP
     ("circuits", "circuit"),
+    ("netbox_service_canvas", "shape"),  # a generic box: cloud, PC, SaaS vendor, ...
 ) + OPTIONAL_ENDPOINT_TYPES
 CONNECTION_ENDPOINT_MODELS = _q(CONNECTION_ENDPOINT_TYPES)
 

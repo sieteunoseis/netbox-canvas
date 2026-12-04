@@ -22,13 +22,14 @@ from ..choices import (
     ConnectionStatusChoices,
 )
 from ..constants import CONNECTION_ENDPOINT_MODELS, HOP_OBJECT_MODELS
-from ..models import Application, Canvas, ConnectionHop, ServiceConnection
+from ..models import Application, Canvas, ConnectionHop, ServiceConnection, Shape
 
 __all__ = (
     'ApplicationImportForm',
     'CanvasImportForm',
     'ConnectionHopImportForm',
     'ServiceConnectionImportForm',
+    'ShapeImportForm',
 )
 
 
@@ -158,3 +159,10 @@ class ApplicationImportForm(PrimaryModelImportForm):
 
     def clean_status(self):
         return self.cleaned_data.get('status') or ApplicationStatusChoices.STATUS_ACTIVE
+
+
+class ShapeImportForm(PrimaryModelImportForm):
+
+    class Meta:
+        model = Shape
+        fields = ('name', 'icon', 'color', 'web_url', 'description', 'owner', 'comments', 'tags')

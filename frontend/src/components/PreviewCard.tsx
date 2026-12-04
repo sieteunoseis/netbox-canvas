@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import { Icon } from './Icon';
 import { safeHref } from '../util';
 import type { ObjectDescriptor } from '../types';
 import { nodeIcon, nodeTypeLabel } from './ObjectNode';
@@ -18,7 +19,7 @@ export function PreviewCard({ desc, editorUrl, onClose }: Props) {
     <div className="nsc-preview-card card shadow-sm" role="dialog" aria-label={desc.name}>
       <div className="card-body p-2">
         <div className="d-flex align-items-start gap-2">
-          <i className={`mdi ${nodeIcon(desc)} fs-3`} />
+          <Icon name={nodeIcon(desc)} color={desc.shape?.color} className="fs-3" />
           <div className="nsc-preview-card-text">
             <div className="small text-muted text-uppercase">{nodeTypeLabel(desc)}</div>
             <div className="fw-bold nsc-preview-card-name" title={desc.name}>{desc.name}</div>

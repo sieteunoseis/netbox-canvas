@@ -33,6 +33,7 @@ from ..models import (
     CanvasRevision,
     ConnectionHop,
     ServiceConnection,
+    Shape,
 )
 
 __all__ = (
@@ -48,6 +49,7 @@ __all__ = (
     'HopOrderSerializer',
     'ReplaceObjectSerializer',
     'ServiceConnectionSerializer',
+    'ShapeSerializer',
 )
 
 
@@ -314,3 +316,14 @@ class ReplaceObjectSerializer(serializers.Serializer):
 class CanvasImportSerializer(serializers.Serializer):
     yaml = serializers.CharField(help_text='A canvas export (YAML or JSON)', trim_whitespace=False)
     dry_run = serializers.BooleanField(default=True, help_text='Only report what would change')
+
+
+class ShapeSerializer(PrimaryModelSerializer):
+
+    class Meta:
+        model = Shape
+        fields = (
+            'id', 'url', 'display_url', 'display', 'name', 'icon', 'color', 'web_url', 'description', 'owner',
+            'comments', 'tags', 'custom_fields', 'created', 'last_updated',
+        )
+        brief_fields = ('id', 'url', 'display', 'name', 'icon', 'color', 'description')

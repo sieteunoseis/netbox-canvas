@@ -3,7 +3,7 @@ from django.utils.translation import gettext_lazy as _
 
 from netbox.tables import NetBoxTable, PrimaryModelTable, columns
 
-from .models import Application, Canvas, ConnectionHop, ServiceConnection
+from .models import Application, Canvas, ConnectionHop, ServiceConnection, Shape
 
 __all__ = (
     'ApplicationTable',
@@ -11,6 +11,7 @@ __all__ = (
     'ConnectionHopTable',
     'ObjectServiceConnectionTable',
     'ServiceConnectionTable',
+    'ShapeTable',
 )
 
 RELATION_TEMPLATE = (
@@ -186,3 +187,31 @@ class ApplicationTable(PrimaryModelTable):
             'comments', 'tags', 'created', 'last_updated',
         )
         default_columns = ('pk', 'name', 'status', 'version', 'web_url', 'services', 'description')
+
+
+class ShapeTable(PrimaryModelTable):
+    name = tables.Column(
+        verbose_name=_('Name'),
+        linkify=True,
+    )
+    icon = tables.Column(
+        verbose_name=_('Icon'),
+    )
+    color = columns.ColorColumn(
+        verbose_name=_('Color'),
+    )
+    web_url = tables.TemplateColumn(
+        template_code='{% if value %}<a href="{{ value }}" target="_blank" rel="noopener">{{ value }}</a>{% endif %}',
+        verbose_name=_('URL'),
+    )
+    tags = columns.TagColumn(
+        url_name='plugins:netbox_service_canvas:shape_list',
+    )
+
+    class Meta(PrimaryModelTable.Meta):
+        model = Shape
+        fields = (
+            'pk', 'id', 'name', 'icon', 'color', 'web_url', 'description', 'comments', 'tags', 'created',
+            'last_updated',
+        )
+        default_columns = ('pk', 'name', 'icon', 'color', 'web_url', 'description')

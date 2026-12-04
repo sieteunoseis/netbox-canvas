@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { Icon } from './Icon';
 import { t } from '../i18n';
 import type { ObjectDescriptor } from '../types';
 import { nodeIcon } from './ObjectNode';
@@ -102,7 +103,7 @@ export function CanvasSearch({ objects, onPick }: Props) {
               }}
               onMouseEnter={() => setActive(i)}
             >
-              <i className={`mdi ${nodeIcon(d)}`} />
+              <Icon name={nodeIcon(d)} color={d.shape?.color} />
               <span className="nsc-search-name">{d.name}</span>
               <span className="nsc-search-detail">{details(d)}</span>
             </li>

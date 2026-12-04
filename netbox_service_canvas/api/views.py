@@ -26,6 +26,7 @@ from ..models import (
     CanvasRevision,
     ConnectionHop,
     ServiceConnection,
+    Shape,
 )
 from . import serializers
 
@@ -56,6 +57,12 @@ class ApplicationViewSet(NetBoxModelViewSet):
     queryset = Application.objects.prefetch_related('services', 'tags')
     serializer_class = serializers.ApplicationSerializer
     filterset_class = filtersets.ApplicationFilterSet
+
+
+class ShapeViewSet(NetBoxModelViewSet):
+    queryset = Shape.objects.prefetch_related('tags')
+    serializer_class = serializers.ShapeSerializer
+    filterset_class = filtersets.ShapeFilterSet
 
 
 class ServiceConnectionViewSet(NetBoxModelViewSet):

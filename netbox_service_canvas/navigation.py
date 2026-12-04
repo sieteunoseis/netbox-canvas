@@ -32,6 +32,7 @@ _groups = (
     )),
     (_('Applications'), (
         _item('application', _('Applications'), 'application'),
+        _item('shape', _('Shapes'), 'shape'),
     )),
     (_('Connections'), (
         _item('serviceconnection', _('Service Connections'), 'serviceconnection'),

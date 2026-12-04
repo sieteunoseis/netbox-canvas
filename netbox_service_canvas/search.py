@@ -1,6 +1,6 @@
 from netbox.search import SearchIndex
 
-from .models import Application, Canvas, ServiceConnection
+from .models import Application, Canvas, ServiceConnection, Shape
 
 
 class CanvasIndex(SearchIndex):
@@ -35,4 +35,15 @@ class ApplicationIndex(SearchIndex):
     display_attrs = ('status', 'version', 'description')
 
 
-indexes = [ApplicationIndex, CanvasIndex, ServiceConnectionIndex]
+class ShapeIndex(SearchIndex):
+    model = Shape
+    fields = (
+        ('name', 100),
+        ('web_url', 300),
+        ('description', 500),
+        ('comments', 5000),
+    )
+    display_attrs = ('icon', 'description')
+
+
+indexes = [ApplicationIndex, CanvasIndex, ServiceConnectionIndex, ShapeIndex]

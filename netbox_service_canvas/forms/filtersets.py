@@ -20,13 +20,14 @@ from ..choices import (
     ConnectionStatusChoices,
 )
 from ..constants import CONNECTION_ENDPOINT_MODELS, HOP_OBJECT_MODELS
-from ..models import Application, Canvas, ConnectionHop, ServiceConnection
+from ..models import Application, Canvas, ConnectionHop, ServiceConnection, Shape
 
 __all__ = (
     'ApplicationFilterForm',
     'CanvasFilterForm',
     'ConnectionHopFilterForm',
     'ServiceConnectionFilterForm',
+    'ShapeFilterForm',
 )
 
 
@@ -163,5 +164,19 @@ class ApplicationFilterForm(PrimaryModelFilterSetForm):
         queryset=VirtualMachine.objects.all(),
         required=False,
         label=_('Virtual machine'),
+    )
+    tag = TagFilterField(model)
+
+
+class ShapeFilterForm(PrimaryModelFilterSetForm):
+    model = Shape
+    fieldsets = (
+        FieldSet('q', 'filter_id', 'tag'),
+        FieldSet('icon', name=_('Attributes')),
+        FieldSet('owner_group_id', 'owner_id', name=_('Ownership')),
+    )
+    icon = forms.CharField(
+        label=_('Icon'),
+        required=False,
     )
     tag = TagFilterField(model)
