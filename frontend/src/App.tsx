@@ -417,8 +417,8 @@ function Editor({ config }: { config: EditorConfig }) {
    * between them lit and dims the rest. Not while the impact analysis has its own highlighting.
    */
   const spotlight = useMemo(
-    () => (readOnly && !impact ? computeSpotlight(nodes, baseEdges) : null),
-    [readOnly, impact, nodes, baseEdges],
+    () => (readOnly && !impact ? computeSpotlight(nodes, baseEdges, selectedFlowId) : null),
+    [readOnly, impact, nodes, baseEdges, selectedFlowId],
   );
 
   const edges = useMemo(() => {

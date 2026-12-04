@@ -29,4 +29,14 @@ describe('computeSpotlight', () => {
     expect([...s.nodes].sort()).toEqual(['a', 'b', 'c', 'g1', 'g2']);
     expect(s.nodes.has('d')).toBe(false);
   });
+
+  it('lights a selected connection and its two ends', () => {
+    const flowEdge = (id: string, source: string, target: string, flowId: number) =>
+      ({ id, source, target, data: { kind: 'flow', flow: { id: flowId } } }) as unknown as CanvasEdge;
+    const list = [...edges, flowEdge('f7', 'a', 'd', 7)];
+    const s = computeSpotlight([obj('a'), obj('b'), obj('c'), obj('d', { parentId: 'g' }), group('g')], list, 7)!;
+    expect([...s.nodes].sort()).toEqual(['a', 'd', 'g']);
+    expect([...s.edges]).toEqual(['f7']);
+    expect(computeSpotlight([obj('a')], list, 99)).toBeNull();
+  });
 });

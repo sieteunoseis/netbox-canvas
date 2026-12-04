@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.15.1] – 2026-12-04
+
+### Added
+- Spotlight also for a selected connection: its line(s) and its two ends stay lit, everything else dims.
+
 ## [0.15.0] – 2026-12-04
 
 ### Added

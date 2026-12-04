@@ -906,14 +906,24 @@ export interface Spotlight {
 }
 
 /**
- * The selected nodes, the members of selected groups, their direct neighbours and the lines touching them. Groups that
- * hold a lit node stay lit as well. Null when nothing is selected.
+ * The selected nodes, the members of selected groups, their direct neighbours and the lines touching them; a selected
+ * connection (`flowId`) lights its line(s) and its two ends. Groups that hold a lit node stay lit as well. Null when
+ * nothing is selected.
  */
-export function computeSpotlight(nodes: CanvasNode[], edges: CanvasEdge[]): Spotlight | null {
+export function computeSpotlight(nodes: CanvasNode[], edges: CanvasEdge[], flowId: number | null = null): Spotlight | null {
   const selected = nodes.filter((n) => n.selected);
-  if (!selected.length) return null;
+  const flowEdges = flowId === null ? [] : edges.filter(
+    (e) => (e.data?.kind === 'flow' || e.data?.kind === 'portal') && e.data.flow.id === flowId,
+  );
+  if (!selected.length && !flowEdges.length) return null;
   const seeds = new Set<string>();
   const lit = new Set<string>();
+  const litEdges = new Set<string>();
+  for (const e of flowEdges) {
+    litEdges.add(e.id);
+    lit.add(e.source);
+    lit.add(e.target);
+  }
   for (const n of selected) {
     lit.add(n.id);
     if (isGroupNode(n)) {
@@ -927,7 +937,6 @@ export function computeSpotlight(nodes: CanvasNode[], edges: CanvasEdge[]): Spot
       seeds.add(n.id);
     }
   }
-  const litEdges = new Set<string>();
   for (const e of edges) {
     if (seeds.has(e.source) || seeds.has(e.target)) {
       litEdges.add(e.id);
