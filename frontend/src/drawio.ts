@@ -101,8 +101,8 @@ export function toDrawio(boxes: SceneBox[], lines: SceneLine[], title = 'Canvas'
   });
 
   return '<?xml version="1.0" encoding="UTF-8"?>\n'
-    + '<mxfile host="netbox-canvas" type="device">'
-    + `<diagram id="netbox-canvas" name="${xmlAttr(title)}">`
+    + '<mxfile host="netbox-service-canvas" type="device">'
+    + `<diagram id="netbox-service-canvas" name="${xmlAttr(title)}">`
     + '<mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" '
     + 'page="0" pageScale="1" background="#ffffff" math="0" shadow="0">'
     + `<root>${cells.join('')}</root></mxGraphModel></diagram></mxfile>\n`;

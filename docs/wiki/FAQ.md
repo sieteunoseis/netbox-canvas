@@ -61,4 +61,5 @@ editor. For an older state, save **revisions** (toolbar or the Revisions panel o
 Every change is also recorded in the NetBox change log.
 
 ### Which languages does the editor support?
-English only.
+English and German. The editor follows the NetBox language setting (user preferences or `LANGUAGE_CODE`). Another
+language needs one dictionary file, `frontend/src/i18n.<lang>.ts`. Pull requests are welcome.

@@ -19,7 +19,7 @@ describe('draw.io export', () => {
 
   it('is a draw.io file with the canvas as its page', () => {
     expect(xml.startsWith('<?xml')).toBe(true);
-    expect(xml).toContain('<mxfile host="netbox-canvas"');
+    expect(xml).toContain('<mxfile host="netbox-service-canvas"');
     expect(xml).toContain('name="My &quot;canvas&quot;"');
   });
 

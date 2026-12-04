@@ -6,14 +6,14 @@ from django.db.models import Case, CharField, Count, Q, Value, When
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import get_language, gettext_lazy as _
 from django.views import View
 from extras.ui.panels import CustomFieldsPanel, TagsPanel
 from ipam.models import Service
 from ipam.tables import ServiceTable
 from netbox.plugins import get_plugin_config
 from netbox.ui import actions, layout
-from netbox.ui.panels import CommentsPanel, ObjectsTablePanel, TemplatePanel
+from netbox.ui.panels import CommentsPanel, ObjectsTablePanel
 from netbox.views import generic
 from rest_framework.exceptions import PermissionDenied as DRFPermissionDenied
 from rest_framework.exceptions import ValidationError
@@ -23,6 +23,7 @@ from virtualization.models import VirtualMachine
 
 from . import filtersets, forms, graph, revisions, sharing, tables, thumbnail
 from .choices import ConnectionDirectionChoices, ConnectionProtocolChoices
+from .compat import TitledTemplatePanel
 from .constants import EDGE_LINE_STYLES
 from .models import (Application, Canvas, CanvasRevision, ConnectionHop,
                      ServiceConnection)
@@ -311,15 +312,9 @@ class CanvasView(generic.ObjectView):
             CommentsPanel(),
         ],
         bottom_panels=[
-            TemplatePanel(
-                "netbox_service_canvas/inc/canvas_preview.html", title=_("Preview")
-            ),
-            TemplatePanel(
-                "netbox_service_canvas/inc/canvas_revisions.html", title=_("Revisions")
-            ),
-            TemplatePanel(
-                "netbox_service_canvas/inc/canvas_share.html", title=_("Share image")
-            ),
+            TitledTemplatePanel('netbox_service_canvas/inc/canvas_preview.html', title=_('Preview')),
+            TitledTemplatePanel('netbox_service_canvas/inc/canvas_revisions.html', title=_('Revisions')),
+            TitledTemplatePanel('netbox_service_canvas/inc/canvas_share.html', title=_('Share image')),
         ],
     )
 
@@ -443,7 +438,8 @@ class CanvasShareImageView(View):
         '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="60" viewBox="0 0 420 60" '
         'font-family="Helvetica, Arial, sans-serif"><rect x="1" y="1" width="418" height="58" rx="6" fill="#f8f9fa" '
         'stroke="#adb5bd" stroke-dasharray="6 4"/><text x="210" y="27" font-size="14" text-anchor="middle" '
-        'fill="#495057">NetBox Canvas: this image link is no longer valid</text><text x="210" y="45" font-size="11" '
+        'fill="#495057">NetBox Service Canvas: this image link is no longer valid</text>'
+        '<text x="210" y="45" font-size="11" '
         'text-anchor="middle" fill="#868e96">It was revoked or regenerated. Ask for a new link.</text></svg>'
     )
 
@@ -685,9 +681,11 @@ def editor_config(request, instance, preview=False):
             "canvas": instance.get_absolute_url(),
         },
         # Node types of other plugins that are installed: label, sidebar title, icon and REST list URL
-        "extra_types": _extra_types(user),
-        "grid_size": get_plugin_config("netbox_service_canvas", "grid_size"),
-        "edge_line_style": _edge_line_style(),
+        'extra_types': _extra_types(user),
+        'grid_size': get_plugin_config('netbox_service_canvas', 'grid_size'),
+        # Active NetBox UI language (user preference); the editor ships English and German texts
+        'language': get_language() or 'en',
+        'edge_line_style': _edge_line_style(),
         # Connection protocols including FIELD_CHOICES extensions from the NetBox configuration
         "protocols": [
             [value, str(label)] for value, label in ConnectionProtocolChoices

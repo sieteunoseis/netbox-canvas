@@ -292,6 +292,8 @@ export interface EditorConfig {
   preview?: boolean;
   perms: Perms;
   focus: string;
+  /** NetBox UI language of the user, e.g. "en" or "de". Older configs may not have it. */
+  language?: string;
   /** Node types of other installed plugins (sidebar tabs). Older backends do not send it. */
   extra_types?: ExtraType[];
 }

@@ -23,6 +23,7 @@ import { toPng, toSvg } from 'html-to-image';
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { Api, ApiError } from './api';
 import { NewApplicationModal } from './components/ApplicationModal';
+import { AnalysisPanel, type AnalysisTab } from './components/AnalysisPanel';
 import { ConnectDialog } from './components/ConnectDialog';
 import { EdgePanel } from './components/EdgePanel';
 import { Footer } from './components/Footer';
@@ -31,6 +32,12 @@ import { FlowEdge } from './components/FlowEdge';
 import { GroupNode } from './components/GroupNode';
 import { NewServiceModal } from './components/NewServiceModal';
 import { NodePanel } from './components/NodePanel';
+import { ProxyWizard } from './components/ProxyWizard';
+import { DataCheck, openIssueCount } from './components/DataCheck';
+import { CanvasWizard, type ScaffoldResult } from './components/CanvasWizard';
+import { scaffoldLayout } from './scaffold';
+import { checkData } from './datacheck';
+import { looksLikeProxy } from './templates';
 import { ReplaceModal } from './components/ReplaceModal';
 import { PreviewCard } from './components/PreviewCard';
 import { ImportModal } from './components/ImportModal';
@@ -79,10 +86,10 @@ import type {
   CanvasFooter, EdgeStyle, EdgeStyles, EditorConfig, GraphResponse, LayoutPayload, LineShape, ObjectDescriptor, Snapshot,
 } from './types';
 import { NO_CONNECTION_TYPES } from './types';
-import { downloadDataUrl, inlineSvgPaint, slugify } from './util';
+import { downloadDataUrl, inlineSvgPaint, safeHref, slugify } from './util';
 import { toDrawio } from './drawio';
 import { sceneFromCanvas, toExcalidraw } from './excalidraw';
-import { t } from './i18n';
+import { locale, t } from './i18n';
 
 const nodeTypes = { object: ObjectNode, group: GroupNode, note: NoteNode };
 const edgeTypes = { flow: FlowEdge, portal: FlowEdge };
@@ -207,7 +214,10 @@ function Editor({ config }: { config: EditorConfig }) {
 
   const [selectedFlowId, setSelectedFlowId] = useState<number | null>(null);
   const [selectedNodeKey, setSelectedNodeKey] = useState<string | null>(null);
-  const [impactRoot, setImpactRoot] = useState<string | null>(null);
+  const [impactRoots, setImpactRoots] = useState<string[]>([]);
+  const [analysis, setAnalysis] = useState<AnalysisTab | null>(null);
+  const [proxyWizard, setProxyWizard] = useState<ObjectDescriptor | null>(null);
+  const [canvasWizard, setCanvasWizard] = useState(false);
   const [newApplication, setNewApplication] = useState<{ services: Array<{ id: number; display: string }> } | null>(null);
   const [pendingConnect, setPendingConnect] = useState<{ source: ObjectDescriptor; target: ObjectDescriptor } | null>(null);
   const [newService, setNewService] = useState<{ parent: { label: string; id: number; name?: string } | null } | null>(null);
@@ -390,13 +400,13 @@ function Editor({ config }: { config: EditorConfig }) {
   );
 
   const impact = useMemo(
-    () => (impactRoot ? computeImpact(impactRoot, graphEdges) : null),
-    [impactRoot, graphEdges],
+    () => (impactRoots.length ? computeImpact(impactRoots, graphEdges) : null),
+    [impactRoots, graphEdges],
   );
 
   const edges = useMemo(() => {
     const list = buildEdges(graphEdges, placedKeys, { showRunsOn, showCables }, edgeStyles);
-    const failed = impact ? new Set([impact.root, ...impact.direct]) : null;
+    const failed = impact ? new Set([...impact.roots, ...impact.direct]) : null;
     return list.map((e) => {
       let edge = e;
       if ((e.data?.kind === 'flow' || e.data?.kind === 'portal') && e.data.flow.id === selectedFlowId) {
@@ -692,6 +702,37 @@ function Editor({ config }: { config: EditorConfig }) {
     }
   }, [addNodes, api, grid, notify]);
 
+  /** Canvas assistant: one group per site, objects in columns, right of what is already on the canvas. */
+  const applyScaffold = useCallback((result: ScaffoldResult) => {
+    const present = new Set(nodesRef.current.filter(isObjectNode).map((n) => n.data.key));
+    let origin = { x: 0, y: 0 };
+    if (nodesRef.current.length) {
+      const b = getNodesBounds(nodesRef.current);
+      origin = { x: b.x + b.width + 200, y: b.y };
+    }
+    const layout = scaffoldLayout(result.objects, result.bands, origin, grid, present, t('Other'));
+    const colors = ['607d8b', '2196f3', '4caf50', 'ff9800', '9c27b0', '009688', 'e91e63', '795548'];
+    const groups: GroupNodeType[] = layout.bands.map((band, i) => {
+      const clientKey = newGroupKey();
+      return {
+        id: groupNodeId(clientKey),
+        type: 'group',
+        position: { x: band.x, y: band.y },
+        width: band.width,
+        height: band.height,
+        style: { width: band.width, height: band.height },
+        zIndex: -1,
+        data: { kind: 'group', clientKey, dbId: null, name: band.name, color: colors[i % colors.length] },
+      };
+    });
+    if (groups.length && perms.edit_groups) {
+      setNodes((ns) => sortParentsFirst([...ns.map((n) => ({ ...n, selected: false })), ...groups]));
+    }
+    addNodes(layout.positions, result.objects);
+    notify(t('{count} object(s) added.', { count: Object.keys(layout.positions).length }), 'success');
+    window.setTimeout(() => void fitView({ duration: 400 }), 150);
+  }, [addNodes, fitView, getNodesBounds, grid, notify, perms.edit_groups, setNodes]);
+
   const exportImage = useCallback(async (format: 'png' | 'svg') => {
     const element = wrapperRef.current?.querySelector<HTMLElement>('.react-flow__viewport');
     const editor = wrapperRef.current?.closest<HTMLElement>('.nsc-editor');
@@ -905,7 +946,7 @@ function Editor({ config }: { config: EditorConfig }) {
       pdf.setFont('helvetica', 'normal');
       pdf.setFontSize(9);
       pdf.setTextColor(102, 115, 130);
-      pdf.text(t('As of {date}', { date: new Date().toLocaleString('en-US') }), margin, margin + 11.5);
+      pdf.text(t('As of {date}', { date: new Date().toLocaleString(locale()) }), margin, margin + 11.5);
       pdf.text('NetBox Service Canvas', pageW - margin, margin + 6, { align: 'right' });
       pdf.setDrawColor(220, 225, 231);
       pdf.line(margin, margin + headerH - 2, pageW - margin, margin + headerH - 2);
@@ -1028,8 +1069,8 @@ function Editor({ config }: { config: EditorConfig }) {
   const removeFromCanvas = useCallback((key: string) => {
     setNodes((ns) => ns.filter((n) => n.id !== key));
     setSelectedNodeKey(null);
-    if (impactRoot === key) setImpactRoot(null);
-  }, [impactRoot, setNodes]);
+    setImpactRoots((r) => (r.includes(key) ? r.filter((k) => k !== key) : r));
+  }, [setNodes]);
 
   const selectedNodeDesc = useMemo(() => {
     if (!selectedNodeKey || selectedFlowId !== null) return null;
@@ -1056,7 +1097,11 @@ function Editor({ config }: { config: EditorConfig }) {
     void fitView({ nodes: [{ id: key }], maxZoom: 1.2, minZoom: 0.8, duration: 400 });
   }, [fitView, setNodes]);
 
-  const impactName = impactRoot ? (descriptorFor(impactRoot)?.name ?? impactRoot) : null;
+  const impactName = impactRoots.length
+    ? impactRoots.map((k) => descriptorFor(k)?.name ?? k).join(', ')
+    : null;
+  const objectKeys = useMemo(() => [...placedKeys], [placedKeys]);
+  const issues = useMemo(() => (analysis ? checkData(searchable, graphEdges) : []), [analysis, searchable, graphEdges]);
 
   const contextValue: EditorContextValue = useMemo(() => ({
     api, perms, readOnly, grid, netboxBase, updateGroup, deleteGroup, updateNote, deleteNote, removeNode: removeFromCanvas,
@@ -1110,6 +1155,7 @@ function Editor({ config }: { config: EditorConfig }) {
           onAddGroup={addGroup}
           onAutoLayout={() => void runAutoLayout()}
           onAddMissing={() => void addMissing()}
+          onCanvasWizard={() => setCanvasWizard(true)}
           onFitView={() => fitView({ duration: 300, maxZoom: 1.2 })}
           onExport={(f) => void exportImage(f)}
           onExportPdf={() => void exportPdf()}
@@ -1121,12 +1167,19 @@ function Editor({ config }: { config: EditorConfig }) {
           onToggleFooter={perms.change_canvas ? () => void toggleFooter() : undefined}
           onSaveRevision={perms.add_revision ? () => void saveRevision() : undefined}
           impactName={impactName}
-          onClearImpact={() => setImpactRoot(null)}
+          onClearImpact={() => setImpactRoots([])}
+          analysisOpen={analysis !== null}
+          onToggleAnalysis={() => setAnalysis((a) => (a ? null : 'impact'))}
+          onOpenImpact={() => {
+            setSelectedNodeKey(null);
+            setSelectedFlowId(null);
+            setAnalysis('impact');
+          }}
           onReload={() => {
             if (saveState !== 'saved' && !window.confirm(t('Discard unsaved layout changes?'))) return;
             setSelectedFlowId(null);
             setSelectedNodeKey(null);
-            setImpactRoot(null);
+            setImpactRoots([]);
             void initialLoad();
           }}
           busy={busy || loading}
@@ -1148,9 +1201,19 @@ function Editor({ config }: { config: EditorConfig }) {
             {loading && <div className="nsc-overlay text-muted">{t('Loading canvas…')}</div>}
             {!loading && nodes.length === 0 && (
               <div className="nsc-overlay nsc-empty text-muted">
-                {layoutEditable
-                  ? t('The canvas is empty. Drag devices, VMs, services or applications here from the sidebar.')
-                  : t('The canvas is empty.')}
+                <div>
+                  {layoutEditable
+                    ? t('The canvas is empty. Drag devices, VMs, services or applications here from the sidebar.')
+                    : t('The canvas is empty.')}
+                  {layoutEditable && (
+                    <div className="mt-3">
+                      <button type="button" className="btn btn-primary nsc-empty-action" onClick={() => setCanvasWizard(true)}>
+                        <i className="mdi mdi-auto-fix" /> {t('Build from NetBox…')}
+                      </button>
+                      <div className="small mt-1">{t('Site, cluster or tag – placed in columns host → VM → service → application.')}</div>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
             <ReactFlow<CanvasNode, CanvasEdge>
@@ -1261,7 +1324,18 @@ function Editor({ config }: { config: EditorConfig }) {
               cables={graphEdges.cables ?? []}
               describe={descriptorFor}
               layoutEditable={layoutEditable}
-              impactActive={impactRoot === selectedNodeDesc.key}
+              impactActive={impactRoots.includes(selectedNodeDesc.key)}
+              scenarioSize={impactRoots.length}
+              onProxyWizard={!readOnly && perms.add_connection
+                && (selectedNodeDesc.type === 'service' || selectedNodeDesc.type === 'application')
+                && (looksLikeProxy(selectedNodeDesc.name, selectedNodeDesc.service?.parent_name)
+                  || graphEdges.flows.some((f) => f.source === selectedNodeDesc.key && f.kind === 'proxy'))
+                ? () => setProxyWizard(selectedNodeDesc)
+                : undefined}
+              onAddToImpact={() => {
+                setImpactRoots((r) => (r.includes(selectedNodeDesc.key) ? r : [...r, selectedNodeDesc.key]));
+                setAnalysis('impact');
+              }}
               onClose={() => setSelectedNodeKey(null)}
               onChanged={() => void refreshGraph()}
               onRemove={() => removeFromCanvas(selectedNodeDesc.key)}
@@ -1270,12 +1344,47 @@ function Editor({ config }: { config: EditorConfig }) {
                 setSelectedNodeKey(null);
               }}
               onSelectObject={focusObject}
-              onToggleImpact={() => setImpactRoot((r) => (r === selectedNodeDesc.key ? null : selectedNodeDesc.key))}
+              onToggleImpact={() => {
+                const key = selectedNodeDesc.key;
+                if (impactRoots.includes(key)) {
+                  setImpactRoots((r) => r.filter((k) => k !== key));
+                } else {
+                  setImpactRoots([key]);
+                  setAnalysis('impact');
+                }
+              }}
               onNewService={() => openNewService(selectedNodeDesc.key)}
               onReplace={() => {
                 // Save first: the canvas is reloaded from NetBox after the replacement
                 void save().then(() => setReplaceTarget(selectedNodeDesc));
               }}
+            />
+          )}
+          {!preview && !selectedFlow && !selectedNodeDesc && analysis && (
+            <AnalysisPanel
+              tab={analysis}
+              onTab={setAnalysis}
+              impact={impact}
+              roots={impactRoots}
+              onSetRoots={setImpactRoots}
+              describe={descriptorFor}
+              objectKeys={objectKeys}
+              edges={graphEdges}
+              canvasName={config.canvas.name}
+              onSelectObject={focusObject}
+              onClose={() => setAnalysis(null)}
+              checkCount={openIssueCount(issues)}
+              checkContent={(
+                <DataCheck
+                  issues={issues}
+                  onSelectObject={focusObject}
+                  onSelectFlow={(id) => {
+                    setSelectedFlowId(id);
+                    setSelectedNodeKey(null);
+                  }}
+                  onFixed={() => void refreshGraph()}
+                />
+              )}
             />
           )}
         </div>
@@ -1296,7 +1405,7 @@ function Editor({ config }: { config: EditorConfig }) {
             </>
           )}
           {preview ? (
-            <a className="ms-auto btn btn-sm btn-primary" href={config.urls.editor ?? `${config.urls.canvas}editor/`}>
+            <a className="ms-auto btn btn-sm btn-primary" href={safeHref(config.urls.editor ?? `${config.urls.canvas}editor/`)}>
               <i className="mdi mdi-pencil-ruler" /> {t('Open editor')}
             </a>
           ) : (
@@ -1308,11 +1417,38 @@ function Editor({ config }: { config: EditorConfig }) {
             source={pendingConnect.source}
             target={pendingConnect.target}
             onClose={() => setPendingConnect(null)}
+            describe={descriptorFor}
+            flows={graphEdges.flows}
             onDone={async ({ connectionId, message }) => {
               setPendingConnect(null);
               notify(message, 'success');
               await refreshGraph();
               if (connectionId) setSelectedFlowId(connectionId);
+            }}
+          />
+        )}
+        {canvasWizard && (
+          <CanvasWizard
+            initial={{ site_id: config.canvas.site_id, cluster_id: config.canvas.cluster_id }}
+            present={placedKeys}
+            onClose={() => setCanvasWizard(false)}
+            onApply={(result) => {
+              setCanvasWizard(false);
+              applyScaffold(result);
+            }}
+          />
+        )}
+        {proxyWizard && (
+          <ProxyWizard
+            proxy={proxyWizard}
+            candidates={searchable}
+            flows={graphEdges.flows}
+            describe={descriptorFor}
+            onClose={() => setProxyWizard(null)}
+            onDone={(count) => {
+              setProxyWizard(null);
+              notify(t('{count} proxy connection(s) created.', { count }), 'success');
+              void refreshGraph();
             }}
           />
         )}
@@ -1330,7 +1466,7 @@ function Editor({ config }: { config: EditorConfig }) {
               setImporting(false);
               setSelectedNodeKey(null);
               setSelectedFlowId(null);
-              setImpactRoot(null);
+              setImpactRoots([]);
               notify(t('Imported: {nodes} node(s) added, {removed} removed, {connections} connection(s) added.', {
                 nodes: summary.nodes.added, removed: summary.nodes.removed, connections: summary.connections.added,
               }), 'success');
@@ -1345,7 +1481,7 @@ function Editor({ config }: { config: EditorConfig }) {
             onReplaced={(result) => {
               setReplaceTarget(null);
               setSelectedNodeKey(null);
-              if (impactRoot === replaceTarget.key) setImpactRoot(null);
+              setImpactRoots((r) => r.filter((k) => k !== replaceTarget.key));
               notify(t('Replaced on {canvases} canvas(es); {connections} connection(s) and {hops} hop(s) moved.', {
                 canvases: result.canvases, connections: result.connections, hops: result.hops,
               }), 'success');

@@ -5,6 +5,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.13.0] – 2026-12-04
+
+Merges [NetBox Service Canvas](https://github.com/Jasper-Claus/netbox-service-canvas) 0.8.0 by Jasper Claus.
+
+### Added
+- Canvas assistant: pick a site, cluster or tag and build the canvas from NetBox (hosts, VMs, services and
+  applications in columns, one group per site).
+- Service templates (about 60 common services) in the *New service* dialog.
+- Smart connections: the port comes from the target, *Proxy* is suggested for reverse proxies and tunnels, and
+  duplicate connections are pointed out.
+- Proxy assistant: put several applications behind one proxy at once.
+- Several failures at once in the impact analysis.
+- Analysis panel: failure report as Markdown or CSV (with affected web addresses), single-point-of-failure ranking,
+  and a data check with one-click fixes.
+- German editor UI, following the NetBox language setting.
+
 ## [0.12.1] – 2026-12-04
 
 ### Fixed

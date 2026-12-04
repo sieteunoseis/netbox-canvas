@@ -302,7 +302,7 @@ def export_canvas(canvas, user):
 
 def export_yaml(canvas, user):
     header = (
-        f'# NetBox Canvas export of "{canvas.name}". Edit and import it again (Import in the editor toolbar).\n'
+        f'# NetBox Service Canvas export of "{canvas.name}". Edit and import it again (Import in the editor toolbar).\n'
         '# Objects are referenced by name ("name@qualifier" where a name is not unique); x/y are absolute.\n'
     )
     return header + yaml.safe_dump(
@@ -356,11 +356,13 @@ def parse_yaml(text):
     try:
         data = yaml.safe_load(text)
     except yaml.YAMLError as e:
-        raise ValidationError({"yaml": _("Not valid YAML: {error}").format(error=e)})
-    if not isinstance(data, dict) or "nodes" not in data:
-        raise ValidationError(
-            {"yaml": _('This is not a NetBox Canvas export (no "nodes" list).')}
-        )
+        # Only the problem and its position, not the whole exception text
+        mark = getattr(e, 'problem_mark', None)
+        problem = getattr(e, 'problem', None) or 'parse error'
+        where = f' (line {mark.line + 1}, column {mark.column + 1})' if mark else ''
+        raise ValidationError({'yaml': _('Not valid YAML: {error}').format(error=f'{problem}{where}')})
+    if not isinstance(data, dict) or 'nodes' not in data:
+        raise ValidationError({'yaml': _('This is not a NetBox Service Canvas export (no "nodes" list).')})
     return data
 
 

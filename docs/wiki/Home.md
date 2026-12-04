@@ -18,4 +18,4 @@ how they talk to each other and what breaks if a host fails. The canvas is built
 | [[FAQ]] | Common questions and troubleshooting |
 
 Installation is described in the
-[README](https://github.com/sieteunoseis/netbox-canvas#installation). The editor is in English.
+[README](https://github.com/sieteunoseis/netbox-canvas#installation). The editor is in English and German.
