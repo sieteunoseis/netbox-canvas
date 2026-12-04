@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.12.1] – 2026-12-04
+
+### Fixed
+- "Edit all fields" on a canvas-link box opened `…/canvases/<id>/editor/edit/` (page not found); it now opens the
+  linked canvas's edit form.
+
 ## [0.12.0] – 2026-12-03
 
 ### Added

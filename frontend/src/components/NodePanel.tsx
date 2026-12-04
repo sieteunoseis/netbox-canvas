@@ -50,7 +50,9 @@ const TYPE_HINTS: Record<string, string> = {
 
 function editUrl(desc: ObjectDescriptor): string {
   const back = `${window.location.pathname}${window.location.search}`;
-  return `${desc.url}edit/?return_url=${encodeURIComponent(back)}`;
+  // A canvas link's url opens its editor; its NetBox form lives under the detail url
+  const base = desc.canvas_link?.detail_url ?? desc.url;
+  return `${base}edit/?return_url=${encodeURIComponent(back)}`;
 }
 
 function ServiceEditor({ desc, onChanged }: { desc: ObjectDescriptor; onChanged: () => void }) {
