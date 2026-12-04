@@ -178,7 +178,10 @@ class CanvasFilterSet(PrimaryModelFilterSet):
     def search(self, queryset, name, value):
         if not value.strip():
             return queryset
-        return queryset.filter(Q(name__icontains=value) | Q(description__icontains=value))
+        return queryset.filter(
+            Q(name__icontains=value) | Q(description__icontains=value) | Q(comments__icontains=value)
+            | Q(site__name__icontains=value)
+        )
 
 
 @register_filterset
@@ -300,12 +303,15 @@ class ShapeFilterSet(PrimaryModelFilterSet):
 
     class Meta:
         model = Shape
-        fields = ('id', 'name', 'icon', 'color', 'style', 'web_url', 'description')
+        fields = (
+            'id', 'name', 'icon', 'color', 'style', 'web_url', 'description', 'docker_host', 'compose_project',
+            'compose_service',
+        )
 
     def search(self, queryset, name, value):
         if not value.strip():
             return queryset
         return queryset.filter(
             Q(name__icontains=value) | Q(description__icontains=value) | Q(icon__icontains=value)
-            | Q(comments__icontains=value)
+            | Q(comments__icontains=value) | Q(compose_service__icontains=value)
         )

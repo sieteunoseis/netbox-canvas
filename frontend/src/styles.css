@@ -1511,3 +1511,60 @@
 .nsc-root .nsc-node-icononly:hover {
   border-color: var(--nsc-border);
 }
+
+/* Full window: the editor covers the whole browser window (NetBox menu and header hidden behind it) */
+.nsc-root .nsc-editor.nsc-fullwindow {
+  position: fixed;
+  inset: 0;
+  z-index: 1040;
+  height: 100vh;
+  height: 100dvh;
+  border: 0;
+  border-radius: 0;
+}
+
+/* Derived lines (runs on, part of, member of, cables) are drawn from NetBox data and cannot be clicked or edited */
+.nsc-root .react-flow__edge.nsc-edge-runs-on,
+.nsc-root .react-flow__edge.nsc-edge-part-of,
+.nsc-root .react-flow__edge.nsc-edge-member-of,
+.nsc-root .react-flow__edge.nsc-edge-cable {
+  pointer-events: none;
+}
+
+/* Docker-bound shape in "large icon" style: running/total containers under the caption */
+.nsc-root .nsc-node-icononly .nsc-node-docker {
+  font-size: 0.7rem;
+  color: var(--tblr-secondary);
+  line-height: 1.1;
+}
+.nsc-root .nsc-node-icononly .nsc-node-docker .nsc-status-dot {
+  background: var(--nsc-status);
+}
+
+/* Step badges (1, 2, 3, …), like a screenshot counter */
+.nsc-root .nsc-marker {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #e5484d;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.35rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  cursor: grab;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+.nsc-root .nsc-marker.selected {
+  outline: 3px solid var(--tblr-primary, #206bc4);
+  outline-offset: 2px;
+}
+.nsc-root .nsc-step-mode .react-flow__pane,
+.nsc-root .nsc-step-mode .react-flow__node:not(.react-flow__node-marker) {
+  cursor: crosshair;
+}

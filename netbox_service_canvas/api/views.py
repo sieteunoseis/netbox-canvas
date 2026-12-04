@@ -208,7 +208,17 @@ def _layout_data(canvas):
             for n in canvas.notes.all()
         ],
         'edge_styles': canvas.edge_styles or {},
+        'step_markers': canvas.step_markers or [],
     }
+
+
+def _normalize_step_markers(markers):
+    """Sort by number and round coordinates, so an unchanged set compares equal to the stored one."""
+    result = [
+        {'n': int(m['n']), 'x': round(m['x'], 1), 'y': round(m['y'], 1), 'on': m.get('on') or ''}
+        for m in markers
+    ]
+    return sorted(result, key=lambda m: m['n'])
 
 
 def _normalize_edge_styles(styles):
@@ -389,6 +399,18 @@ class LayoutWriter:
         self.result['updated'] += 1
 
 
+    def write_step_markers(self, markers):
+        if markers is None:
+            return
+        markers = _normalize_step_markers(markers)
+        if markers == (self.canvas.step_markers or []):
+            return
+        self.canvas.snapshot()
+        self.canvas.step_markers = markers
+        self._save(self.canvas, 'change')
+        self.result['updated'] += 1
+
+
 class CanvasViewSet(NetBoxModelViewSet):
     queryset = Canvas.objects.select_related('site', 'cluster').prefetch_related('tags').annotate(
         node_count=Count('nodes')
@@ -423,6 +445,7 @@ class CanvasViewSet(NetBoxModelViewSet):
             writer.write_nodes(data['nodes'])
             writer.write_notes(data['notes'])
             writer.write_edge_styles(data.get('edge_styles'))
+            writer.write_step_markers(data.get('step_markers'))
 
         canvas.refresh_from_db()
         return Response({**_layout_data(canvas), **writer.result})

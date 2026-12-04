@@ -214,7 +214,8 @@ class ShapeTable(PrimaryModelTable):
     class Meta(PrimaryModelTable.Meta):
         model = Shape
         fields = (
-            'pk', 'id', 'name', 'icon', 'color', 'style', 'web_url', 'description', 'comments', 'tags', 'created',
+            'pk', 'id', 'name', 'icon', 'color', 'style', 'web_url', 'description', 'docker_host', 'compose_project',
+            'compose_service', 'comments', 'tags', 'created',
             'last_updated',
         )
         default_columns = ('pk', 'name', 'icon', 'color', 'style', 'web_url', 'description')

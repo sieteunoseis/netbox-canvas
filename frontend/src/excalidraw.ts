@@ -4,7 +4,7 @@
  * element links to the objects' pages.
  */
 import { lineEnds, type Side } from './ends';
-import { absolutePosition, isGroupNode, isNoteNode, nodeSize, type CanvasEdge, type CanvasNode } from './graph';
+import { absolutePosition, isGroupNode, isMarkerNode, isNoteNode, nodeSize, type CanvasEdge, type CanvasNode } from './graph';
 import type { Point } from './types';
 
 export interface SceneBox {
@@ -251,6 +251,9 @@ export function sceneFromCanvas(nodes: CanvasNode[], edges: CanvasEdge[], origin
     const { x, y } = absolutePosition(n, byId);
     const { width, height } = nodeSize(n);
     if (isGroupNode(n)) return { id: n.id, kind: 'group', x, y, width, height, title: n.data.name, stroke: `#${n.data.color}` };
+    if (isMarkerNode(n)) {
+      return { id: n.id, kind: 'note', x, y, width, height, title: String(n.data.n), background: '#e5484d' };
+    }
     if (isNoteNode(n)) {
       return { id: n.id, kind: 'note', x, y, width, height, title: n.data.text, background: `#${n.data.color}` };
     }

@@ -108,3 +108,6 @@ class ShapeFilter(PrimaryModelFilter):
     color: StrFilterLookup[str] | None = strawberry_django.filter_field()
     style: StrFilterLookup[str] | None = strawberry_django.filter_field()
     web_url: StrFilterLookup[str] | None = strawberry_django.filter_field()
+    docker_host: StrFilterLookup[str] | None = strawberry_django.filter_field()
+    compose_project: StrFilterLookup[str] | None = strawberry_django.filter_field()
+    compose_service: StrFilterLookup[str] | None = strawberry_django.filter_field()

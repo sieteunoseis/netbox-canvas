@@ -279,6 +279,14 @@ class LayoutEdgeStyleSerializer(serializers.Serializer):
         return fields
 
 
+class LayoutStepMarkerSerializer(serializers.Serializer):
+    n = serializers.IntegerField(min_value=1, max_value=999)
+    x = serializers.FloatField()
+    y = serializers.FloatField()
+    # Key of the box the badge is attached to ("dcim.device:6"); empty = placed freely on the canvas
+    on = serializers.CharField(required=False, allow_blank=True, default='', max_length=100)
+
+
 class CanvasLayoutSerializer(serializers.Serializer):
     """
     Payload of PUT /api/plugins/service-canvas/canvases/<id>/layout/
@@ -291,10 +299,20 @@ class CanvasLayoutSerializer(serializers.Serializer):
     deleted_notes = serializers.ListField(child=serializers.IntegerField(), required=False, default=list)
     # Complete map {"<connection id>": style}; omitted = leave the stored styles untouched
     edge_styles = serializers.DictField(child=LayoutEdgeStyleSerializer(), required=False)
+    # Complete list of step badges; omitted = leave the stored ones untouched
+    step_markers = LayoutStepMarkerSerializer(many=True, required=False)
 
     def validate_edge_styles(self, value):
         if len(value) > 5000 or any(not str(key).isdigit() for key in value):
             raise serializers.ValidationError(_('Keys must be connection IDs.'))
+        return value
+
+    def validate_step_markers(self, value):
+        if len(value) > 999:
+            raise serializers.ValidationError(_('At most 999 step markers.'))
+        numbers = [m['n'] for m in value]
+        if len(set(numbers)) != len(numbers):
+            raise serializers.ValidationError(_('Step numbers must be unique.'))
         return value
 
 
@@ -323,7 +341,8 @@ class ShapeSerializer(PrimaryModelSerializer):
     class Meta:
         model = Shape
         fields = (
-            'id', 'url', 'display_url', 'display', 'name', 'icon', 'color', 'style', 'web_url', 'description', 'owner',
-            'comments', 'tags', 'custom_fields', 'created', 'last_updated',
+            'id', 'url', 'display_url', 'display', 'name', 'icon', 'color', 'style', 'web_url', 'description',
+            'docker_host', 'compose_project', 'compose_service', 'owner', 'comments', 'tags', 'custom_fields',
+            'created', 'last_updated',
         )
         brief_fields = ('id', 'url', 'display', 'name', 'icon', 'color', 'style', 'description')

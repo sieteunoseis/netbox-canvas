@@ -21,6 +21,7 @@ import type {
   SnapNode,
   SnapNote,
   Snapshot,
+  StepMarker,
 } from './types';
 
 export const NODE_WIDTH = 220;
@@ -29,6 +30,8 @@ export const GROUP_PREFIX = 'group:';
 export const NOTE_PREFIX = 'note:';
 export const NOTE_WIDTH = 220;
 export const NOTE_HEIGHT = 140;
+export const MARKER_PREFIX = 'marker:';
+export const MARKER_SIZE = 44;
 
 export type ObjectNodeData = {
   kind: 'object';
@@ -57,10 +60,17 @@ export type NoteNodeData = {
 /** Impact analysis highlight of a node: the analysed object, directly or indirectly affected, or unaffected. */
 export type ImpactRole = 'root' | 'direct' | 'indirect' | 'unreachable' | 'none';
 
+/** Numbered step badge (1, 2, 3, …): free on the canvas, or attached to a box (parentId) and moving with it. */
+export type MarkerNodeData = {
+  kind: 'marker';
+  n: number;
+};
+
 export type ObjectNode = Node<ObjectNodeData & { impact?: ImpactRole }, 'object'>;
 export type GroupNode = Node<GroupNodeData, 'group'>;
 export type NoteNode = Node<NoteNodeData, 'note'>;
-export type CanvasNode = ObjectNode | GroupNode | NoteNode;
+export type MarkerNode = Node<MarkerNodeData, 'marker'>;
+export type CanvasNode = ObjectNode | GroupNode | NoteNode | MarkerNode;
 
 export type FlowEdgeData =
   | { kind: 'flow'; flow: Flow; points: EdgeStyle['points']; color?: string; line?: EdgeStyle['line']; animate?: boolean; from?: Side; to?: Side; lane?: number; step?: number }
@@ -105,6 +115,75 @@ export function isNoteNode(node: CanvasNode): node is NoteNode {
 
 export function noteNodeId(clientKey: string): string {
   return NOTE_PREFIX + clientKey;
+}
+
+export function isMarkerNode(node: CanvasNode): node is MarkerNode {
+  return node.type === 'marker';
+}
+
+let markerSeq = 0;
+export function newMarkerId(): string {
+  markerSeq += 1;
+  return `${MARKER_PREFIX}${Date.now().toString(36)}-${markerSeq}`;
+}
+
+/** Badges above everything else, connection lines included. */
+export const MARKER_FRONT = 1001;
+
+export function markerNode(m: StepMarker, attachTo: string | undefined): MarkerNode {
+  return {
+    id: newMarkerId(),
+    type: 'marker',
+    position: { x: m.x, y: m.y },
+    parentId: attachTo,
+    width: MARKER_SIZE,
+    height: MARKER_SIZE,
+    zIndex: MARKER_FRONT,
+    data: { kind: 'marker', n: m.n },
+  };
+}
+
+/** Step badges of the layout as stored: attached ones store the box key and a position relative to it. */
+export function markersFromNodes(nodes: CanvasNode[]): StepMarker[] {
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  return nodes
+    .filter(isMarkerNode)
+    .map((m) => {
+      const parent = m.parentId ? byId.get(m.parentId) : undefined;
+      const on = parent && isObjectNode(parent) ? parent.data.key : '';
+      const pos = on ? m.position : absolutePosition(m, byId);
+      return { n: m.data.n, x: Math.round(pos.x * 10) / 10, y: Math.round(pos.y * 10) / 10, on };
+    })
+    .sort((a, b) => a.n - b.n);
+}
+
+/**
+ * Number the badges 1..k without gaps, keeping their order. With `moved`, that badge takes number `to` and the others
+ * shift around it.
+ */
+export function renumberMarkers(nodes: CanvasNode[], moved?: { id: string; to: number }): CanvasNode[] {
+  const markers = nodes.filter(isMarkerNode).sort((a, b) => a.data.n - b.data.n);
+  let order = markers.map((m) => m.id);
+  if (moved && order.includes(moved.id)) {
+    order = order.filter((id) => id !== moved.id);
+    const at = Math.max(0, Math.min(order.length, moved.to - 1));
+    order.splice(at, 0, moved.id);
+  }
+  const numberOf = new Map(order.map((id, i) => [id, i + 1]));
+  let changed = false;
+  const result = nodes.map((n) => {
+    if (!isMarkerNode(n)) return n;
+    const next = numberOf.get(n.id) ?? n.data.n;
+    if (next === n.data.n) return n;
+    changed = true;
+    return { ...n, data: { ...n.data, n: next } };
+  });
+  return changed ? result : nodes;
+}
+
+/** Next free step number. */
+export function nextMarkerNumber(nodes: CanvasNode[]): number {
+  return nodes.filter(isMarkerNode).reduce((max, m) => Math.max(max, m.data.n), 0) + 1;
 }
 
 export const APPLICATION_LABEL = 'netbox_service_canvas.application';
@@ -181,7 +260,9 @@ export function containsCenter(group: Rect, node: Rect): boolean {
  * React Flow requires parents to precede their children in the node array.
  */
 export function sortParentsFirst<T extends CanvasNode>(nodes: T[]): T[] {
-  return [...nodes].sort((a, b) => Number(isObjectNode(a)) - Number(isObjectNode(b)));
+  // groups/notes, then objects (children of groups), then step badges (possibly children of objects)
+  const rank = (n: CanvasNode) => (isMarkerNode(n) ? 2 : isObjectNode(n) ? 1 : 0);
+  return [...nodes].sort((a, b) => rank(a) - rank(b));
 }
 
 /**
@@ -274,7 +355,9 @@ export function buildNodes(graph: GraphResponse, grid: number): CanvasNode[] {
     height: n.height,
     data: { kind: 'note', clientKey: noteKeyForDb(n.id), dbId: n.id, text: n.text, color: n.color },
   }));
-  return [...groups, ...notes, ...objects];
+  const objectIds = new Set(objects.map((o) => o.id));
+  const markers = (graph.step_markers ?? []).map((m) => markerNode(m, m.on && objectIds.has(m.on) ? m.on : undefined));
+  return [...groups, ...notes, ...objects, ...markers];
 }
 
 const STATUS_COLORS: Record<string, string> = {

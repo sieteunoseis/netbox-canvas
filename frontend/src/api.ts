@@ -117,6 +117,10 @@ export interface ShapeData {
   style?: string;
   web_url?: string;
   description?: string;
+  /** Docker binding (netbox-docker-plugin): host name (empty = any), compose project (empty = any) and service */
+  docker_host?: string;
+  compose_project?: string;
+  compose_service?: string;
 }
 
 export interface ApplicationData {

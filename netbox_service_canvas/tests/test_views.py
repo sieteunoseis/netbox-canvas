@@ -434,6 +434,9 @@ class CanvasShareImageTest(TestCase):
         self.assertIn('M 220,28 L 400,28', svg)  # the connection, drawn from the saved layout
         self.assertNotIn('<b>', svg)
         self.assertRegex(svg.split('>', 1)[0], r'width="\d+" height="\d+" viewBox=')
+        dark = self.client.get(self.image_url('x' * 32) + '?theme=dark&width=900').content.decode()
+        self.assertIn('#151f2c', dark)
+        self.assertNotIn('#151f2c', svg)
         missing = self.client.get(self.image_url('y' * 32))
         self.assertHttpStatus(missing, 404)
         self.assertEqual(missing['Content-Type'], 'image/svg+xml')  # a placeholder, not a broken image

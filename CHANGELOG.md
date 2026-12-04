@@ -5,6 +5,37 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.16.0] – 2026-12-04
+
+### Added
+- Search box on the canvas list (tiles view); the search also matches comments and the site name.
+- Full window mode in the editor toolbar: the editor covers the whole browser window; Esc or the button leaves it.
+- The node panel of an application lists its services by name; click one to jump to it on the canvas.
+- Docker binding for shapes (optional, needs netbox-docker-plugin): a shape names a Compose service, optionally a
+  Docker host and a Compose project, and shows the containers carrying those `com.docker.compose.*` labels live:
+  "Running 26/26" status (green, orange when some are down, red when none run), the container list in the node
+  panel, and a "runs on" line to the host's Device/VM (the VM linked in netbox-docker-plugin, else by name). Scaling
+  or recreating containers needs no canvas change. Migration 0015 adds the three fields with a database default, so
+  an older plugin version on a shared database keeps creating shapes.
+- NetBox Services that run as a container show it too, with no setup: a container on the service's host publishing
+  (or, failing that, listening on) one of its ports. Its state replaces the parent's status on the box, with a
+  Docker count next to the ports and the container in the node panel. Several containers on the same port are told
+  apart by the service name (e.g. "Windmill server" picks windmill_server over Portainer on 8000).
+- Step badges (like a screenshot counter): turn on the step tool in the editor toolbar (next to snap to grid),
+  then every click drops the next red numbered circle (1, 2, 3, …) where you click; click a box and the badge is
+  attached to it and follows it. Esc or the button ends the tool. Double-click or the badge toolbar renumbers a badge
+  (the others shift), deleting one closes the gap. Stored on the canvas (`step_markers`, migration 0016 with a
+  database default, so an older plugin version on a shared database keeps creating canvases); undo, Excalidraw
+  export included, YAML export not yet.
+- Out-of-date warning on the canvas list tiles: a red badge with the number of boxes whose object was deleted, has
+  an out-of-service status (offline, failed, decommissioning, decommissioned, deprovisioning, deprecated, e.g. after
+  a sync marked a VM offline) or, for Docker-bound shapes, has no running container. Hover lists them; the badge
+  opens the editor focused on the first one. Statuses only of objects you may view.
+
+### Changed
+- Derived lines (runs on, part of, member of, cables) no longer react to the mouse. They come from NetBox data and
+  could look selectable although nothing could be done with them.
+
 ## [0.15.1] – 2026-12-04
 
 ### Added

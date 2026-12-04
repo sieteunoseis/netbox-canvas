@@ -42,6 +42,7 @@ import { looksLikeProxy } from './templates';
 import { ReplaceModal } from './components/ReplaceModal';
 import { PreviewCard } from './components/PreviewCard';
 import { ImportModal } from './components/ImportModal';
+import { MarkerNode } from './components/MarkerNode';
 import { NoteNode } from './components/NoteNode';
 import { ObjectNode } from './components/ObjectNode';
 import { DRAG_MIME, Sidebar } from './components/Sidebar';
@@ -63,8 +64,14 @@ import {
   groupNodeId,
   impactRole,
   isGroupNode,
+  isMarkerNode,
   isNoteNode,
   isObjectNode,
+  MARKER_SIZE,
+  markerNode,
+  markersFromNodes,
+  nextMarkerNumber,
+  renumberMarkers,
   newGroupKey,
   newNoteKey,
   noteNodeId,
@@ -93,7 +100,7 @@ import { toDrawio } from './drawio';
 import { sceneFromCanvas, toExcalidraw } from './excalidraw';
 import { locale, t } from './i18n';
 
-const nodeTypes = { object: ObjectNode, group: GroupNode, note: NoteNode };
+const nodeTypes = { object: ObjectNode, group: GroupNode, note: NoteNode, marker: MarkerNode };
 const edgeTypes = { flow: FlowEdge, portal: FlowEdge };
 const EMPTY_PAYLOAD: LayoutPayload = {
   groups: [], nodes: [], notes: [], deleted_nodes: [], deleted_groups: [], deleted_notes: [],
@@ -179,6 +186,9 @@ function Editor({ config }: { config: EditorConfig }) {
   const preview = !!config.preview;
   const readOnly = preview || !canEdit || readOnlyPref;
   const layoutEditable = !readOnly && canEditLayout;
+  // Step mode: every click on the canvas drops the next step badge there (on a box: attached to it)
+  const [stepMode, setStepMode] = useState(false);
+  const stepActive = stepMode && layoutEditable;
   const notesEditable = !readOnly && perms.edit_notes;
   const [autosave, toggleAutosave] = useStoredFlag('nsc:autosave', true);
   const [snapToGrid, toggleSnap] = useStoredFlag('nsc:snap', true);
@@ -189,6 +199,7 @@ function Editor({ config }: { config: EditorConfig }) {
     vertical: null, horizontal: null,
   });
   const [minimap, toggleMinimap] = useStoredFlag('nsc:minimap', true);
+  const [fullWindow, setFullWindow] = useState(false);
   const [showRunsOn, toggleRunsOn] = useStoredFlag('nsc:runs-on', true);
   const [showCables, toggleCables] = useStoredFlag('nsc:cables', true);
   const [sidebar, toggleSidebar] = useStoredFlag('nsc:sidebar', true);
@@ -213,6 +224,8 @@ function Editor({ config }: { config: EditorConfig }) {
   const edgeStylesRef = useRef<EdgeStyles>({});
   edgeStylesRef.current = edgeStyles;
   const savedStylesRef = useRef('{}');
+  // Step badges as last saved (JSON of markersFromNodes)
+  const savedMarkersRef = useRef('[]');
 
   const [selectedFlowId, setSelectedFlowId] = useState<number | null>(null);
   const [selectedNodeKey, setSelectedNodeKey] = useState<string | null>(null);
@@ -271,6 +284,7 @@ function Editor({ config }: { config: EditorConfig }) {
         : n));
       setNodes(withFocus);
       savedRef.current = snapshotFromNodes(withFocus, grid);
+      savedMarkersRef.current = JSON.stringify(markersFromNodes(withFocus));
       setEdgeStyles(g.edge_styles ?? {});
       savedStylesRef.current = JSON.stringify(g.edge_styles ?? {});
       setGraphEdges(g.edges);
@@ -314,6 +328,9 @@ function Editor({ config }: { config: EditorConfig }) {
     const stylesJson = JSON.stringify(styles);
     let payload = diffLayout(savedRef.current, current);
     if (stylesJson !== savedStylesRef.current) payload = { ...(payload ?? EMPTY_PAYLOAD), edge_styles: styles };
+    const markers = markersFromNodes(nodesRef.current);
+    const markersJson = JSON.stringify(markers);
+    if (markersJson !== savedMarkersRef.current) payload = { ...(payload ?? EMPTY_PAYLOAD), step_markers: markers };
     if (!payload) {
       setSaveState('saved');
       return;
@@ -324,6 +341,7 @@ function Editor({ config }: { config: EditorConfig }) {
       const result = await api.saveLayout(payload);
       savedRef.current = applySaveResult(current, result.created_groups, result.created_nodes, result.created_notes ?? {});
       if (payload.edge_styles) savedStylesRef.current = stylesJson;
+      if (payload.step_markers) savedMarkersRef.current = markersJson;
       // Store the new database IDs on the nodes
       setNodes((ns) => ns.map((n) => {
         if (isObjectNode(n) && n.data.dbId === null && result.created_nodes[n.data.key]) {
@@ -355,7 +373,8 @@ function Editor({ config }: { config: EditorConfig }) {
     if (loading || !canSaveLayout) return;
     if (nodes.some((n) => n.dragging || n.resizing)) return;
     const payload = diffLayout(savedRef.current, snapshotFromNodes(nodes, grid));
-    const stylesChanged = JSON.stringify(edgeStyles) !== savedStylesRef.current;
+    const stylesChanged = JSON.stringify(edgeStyles) !== savedStylesRef.current
+      || JSON.stringify(markersFromNodes(nodes)) !== savedMarkersRef.current;
     if (!payload && !stylesChanged) {
       if (!savingRef.current) setSaveState((s) => (s === 'error' ? s : 'saved'));
       return;
@@ -406,6 +425,35 @@ function Editor({ config }: { config: EditorConfig }) {
     () => (impactRoots.length ? computeImpact(impactRoots, graphEdges) : null),
     [impactRoots, graphEdges],
   );
+
+  useEffect(() => {
+    if (!stepActive) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopImmediatePropagation();
+      setStepMode(false);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [stepActive]);
+
+  // Full window: the editor covers the NetBox page; Esc leaves it unless a dialog or text field has the key
+  useEffect(() => {
+    if (!fullWindow) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || document.querySelector('.nsc-modal-backdrop')) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+      setFullWindow(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [fullWindow]);
 
   const baseEdges = useMemo(
     () => buildEdges(graphEdges, placedKeys, { showRunsOn, showCables }, edgeStyles),
@@ -542,6 +590,31 @@ function Editor({ config }: { config: EditorConfig }) {
     setNodes((ns) => ns.filter((n) => n.id !== nodeId));
   }, [setNodes]);
 
+  /** Drop the next step badge (1, 2, 3, …) centred on the clicked point; on an object box it is attached to the box. */
+  const placeMarker = useCallback((event: { clientX: number; clientY: number }, on?: CanvasNode) => {
+    const p = screenToFlowPosition({ x: event.clientX, y: event.clientY });
+    setNodes((ns) => {
+      const byId = new Map(ns.map((n) => [n.id, n]));
+      const box = on && isObjectNode(on) ? byId.get(on.id) : undefined;
+      const origin = box ? absolutePosition(box, byId) : { x: 0, y: 0 };
+      const marker = markerNode({
+        n: nextMarkerNumber(ns),
+        x: p.x - origin.x - MARKER_SIZE / 2,
+        y: p.y - origin.y - MARKER_SIZE / 2,
+        on: box ? box.id : '',
+      }, box?.id);
+      return sortParentsFirst([...ns.map((n) => (n.selected ? { ...n, selected: false } : n)), marker]);
+    });
+  }, [screenToFlowPosition, setNodes]);
+
+  const deleteMarker = useCallback((nodeId: string) => {
+    setNodes((ns) => renumberMarkers(ns.filter((n) => n.id !== nodeId)));
+  }, [setNodes]);
+
+  const renumberMarker = useCallback((nodeId: string, to: number) => {
+    setNodes((ns) => renumberMarkers(ns, { id: nodeId, to }));
+  }, [setNodes]);
+
   const addNote = useCallback(() => {
     const c = viewportCenter();
     const clientKey = newNoteKey();
@@ -609,6 +682,24 @@ function Editor({ config }: { config: EditorConfig }) {
     setNodes((ns) => {
       let result = ns;
       for (const d of dragged) {
+        if (isMarkerNode(d)) {
+          // A step badge dropped on a box follows that box; dropped elsewhere it stays where it is
+          const byId = new Map(result.map((n) => [n.id, n]));
+          const current = byId.get(d.id);
+          if (!current) continue;
+          const pos = absolutePosition(current, byId);
+          const cx = pos.x + MARKER_SIZE / 2;
+          const cy = pos.y + MARKER_SIZE / 2;
+          const box = [...result].reverse().find((n) => {
+            if (!isObjectNode(n)) return false;
+            const p = absolutePosition(n, byId);
+            const size = nodeSize(n);
+            return cx >= p.x && cx <= p.x + size.width && cy >= p.y && cy <= p.y + size.height;
+          });
+          const target = box?.id ?? null;
+          if ((current.parentId ?? null) !== target) result = sortParentsFirst(reparent(result, d.id, target));
+          continue;
+        }
         if (!isObjectNode(d)) continue;
         const byId = new Map(result.map((n) => [n.id, n]));
         const current = byId.get(d.id);
@@ -631,8 +722,10 @@ function Editor({ config }: { config: EditorConfig }) {
     }
     const objects = layoutEditable ? toDelete.filter((n) => isObjectNode(n)) : [];
     const notes = notesEditable ? toDelete.filter((n) => isNoteNode(n)) : [];
+    // Step badges go with the box they are attached to; the rest are renumbered (onNodesDelete)
+    const markers = layoutEditable ? toDelete.filter((n) => isMarkerNode(n)) : [];
     // Connections are never deleted with the keyboard; use the edge panel for that
-    return { nodes: [...objects, ...notes], edges: [] };
+    return { nodes: [...objects, ...notes, ...markers], edges: [] };
   }, [deleteGroup, layoutEditable, notesEditable, perms.edit_groups]);
 
   // -------------------------------------------------------------------------------------------------------------------
@@ -1096,7 +1189,8 @@ function Editor({ config }: { config: EditorConfig }) {
   }, [layoutEditable, history]);
 
   const removeFromCanvas = useCallback((key: string) => {
-    setNodes((ns) => ns.filter((n) => n.id !== key));
+    // Step badges attached to the box go with it; the others are renumbered
+    setNodes((ns) => renumberMarkers(ns.filter((n) => n.id !== key && !(isMarkerNode(n) && n.parentId === key))));
     setSelectedNodeKey(null);
     setImpactRoots((r) => (r.includes(key) ? r.filter((k) => k !== key) : r));
   }, [setNodes]);
@@ -1135,9 +1229,9 @@ function Editor({ config }: { config: EditorConfig }) {
   const contextValue: EditorContextValue = useMemo(() => ({
     api, perms, readOnly, grid, netboxBase, updateGroup, deleteGroup, updateNote, deleteNote, removeNode: removeFromCanvas,
     resetNodeSize, notify, edgesEditable: layoutEditable && canSaveLayout, setEdgeStyle, defaultLine, protocols,
-    stepCount, playing,
+    stepCount, playing, renumberMarker, deleteMarker,
   }), [stepCount, playing, api, perms, readOnly, grid, netboxBase, updateGroup, deleteGroup, updateNote, deleteNote, removeFromCanvas, resetNodeSize, notify,
-    layoutEditable, canSaveLayout, setEdgeStyle, defaultLine, protocols]);
+    layoutEditable, canSaveLayout, setEdgeStyle, defaultLine, protocols, renumberMarker, deleteMarker]);
 
   if (loadError) {
     return (
@@ -1152,7 +1246,7 @@ function Editor({ config }: { config: EditorConfig }) {
 
   return (
     <EditorContext.Provider value={contextValue}>
-      <div className={`nsc-editor${readOnly ? ' nsc-readonly' : ''}${preview ? ' nsc-preview' : ''}`} data-color-mode={colorMode}>
+      <div className={`nsc-editor${readOnly ? ' nsc-readonly' : ''}${preview ? ' nsc-preview' : ''}${fullWindow ? ' nsc-fullwindow' : ''}`} data-color-mode={colorMode}>
         {!preview && <Toolbar
           readOnly={readOnly}
           canEdit={canEdit}
@@ -1169,12 +1263,16 @@ function Editor({ config }: { config: EditorConfig }) {
           onRedo={history.redo}
           snap={snapToGrid}
           onToggleSnap={toggleSnap}
+          stepMode={stepActive}
+          onToggleStepMode={() => setStepMode((s) => !s)}
           guides={showGuides}
           onToggleGuides={toggleGuides}
           selectionCount={selectionCount}
           onAlign={alignSelection}
           minimap={minimap}
           onToggleMinimap={toggleMinimap}
+          fullWindow={fullWindow}
+          onToggleFullWindow={() => setFullWindow((f) => !f)}
           showRunsOn={showRunsOn}
           onToggleRunsOn={toggleRunsOn}
           showCables={showCables}
@@ -1247,12 +1345,16 @@ function Editor({ config }: { config: EditorConfig }) {
               </div>
             )}
             <ReactFlow<CanvasNode, CanvasEdge>
+              className={stepActive ? 'nsc-step-mode' : undefined}
               nodes={displayNodes}
               edges={edges}
               nodeTypes={nodeTypes}
               edgeTypes={edgeTypes}
               onNodesChange={handleNodesChange}
               onNodeDragStop={onNodeDragStop}
+              onNodesDelete={(deleted) => {
+                if (deleted.some(isMarkerNode)) setNodes((ns) => renumberMarkers(ns));
+              }}
               onBeforeDelete={onBeforeDelete}
               onConnect={onConnect}
               isValidConnection={isValidConnection}
@@ -1268,13 +1370,18 @@ function Editor({ config }: { config: EditorConfig }) {
                 if (!isObjectNode(node) || !node.data.desc) return;
                 if (node.data.desc.type === 'canvas' || preview) window.location.href = node.data.desc.url;
               }}
-              onNodeClick={(_, node) => {
+              onNodeClick={(event, node) => {
+                if (stepActive && !isMarkerNode(node)) {
+                  placeMarker(event, node);
+                  return;
+                }
                 if (isObjectNode(node)) {
                   setSelectedNodeKey(node.id);
                   setSelectedFlowId(null);
                 }
               }}
-              onPaneClick={() => {
+              onPaneClick={(event) => {
+                if (stepActive) placeMarker(event);
                 setSelectedFlowId(null);
                 setSelectedNodeKey(null);
               }}

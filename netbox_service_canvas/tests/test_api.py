@@ -355,6 +355,30 @@ class CanvasEdgeStylesAPITest(APITestCase):
         self.canvas.refresh_from_db()
         self.assertEqual(self.canvas.edge_styles, expected)
 
+    def test_step_markers_saved_and_normalized(self):
+        self.add_permissions('netbox_service_canvas.view_canvas', 'netbox_service_canvas.change_canvas')
+        payload = {'step_markers': [
+            {'n': 2, 'x': 10.04, 'y': -5, 'on': 'dcim.device:1'},
+            {'n': 1, 'x': 0, 'y': 0},
+        ]}
+        response = self.client.put(self.url(), payload, format='json', **self.header)
+        self.assertHttpStatus(response, status.HTTP_200_OK)
+        expected = [{'n': 1, 'x': 0.0, 'y': 0.0, 'on': ''}, {'n': 2, 'x': 10.0, 'y': -5.0, 'on': 'dcim.device:1'}]
+        self.canvas.refresh_from_db()
+        self.assertEqual(self.canvas.step_markers, expected)
+        self.assertEqual(response.data['step_markers'], expected)
+        self.assertEqual(response.data['updated'], 1)
+        # unchanged: not written again; omitted: left alone
+        response = self.client.put(self.url(), payload, format='json', **self.header)
+        self.assertEqual(response.data['updated'], 0)
+        self.client.put(self.url(), {'nodes': []}, format='json', **self.header)
+        self.canvas.refresh_from_db()
+        self.assertEqual(self.canvas.step_markers, expected)
+        # duplicate or invalid numbers are rejected
+        for bad in ([{'n': 1, 'x': 0, 'y': 0}, {'n': 1, 'x': 5, 'y': 5}], [{'n': 0, 'x': 0, 'y': 0}]):
+            response = self.client.put(self.url(), {'step_markers': bad}, format='json', **self.header)
+            self.assertHttpStatus(response, status.HTTP_400_BAD_REQUEST)
+
     def test_edge_styles_reject_invalid_keys(self):
         self.add_permissions('netbox_service_canvas.view_canvas', 'netbox_service_canvas.change_canvas')
         payload = {'edge_styles': {'abc': {'points': []}}}

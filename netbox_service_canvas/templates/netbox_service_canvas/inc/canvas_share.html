@@ -21,6 +21,10 @@
             <option value="900" selected>900 px</option>
             <option value="1200">1200 px</option>
           </select>
+          <select class="form-select flex-grow-0 w-auto" id="nsc-share-theme" aria-label="{% trans 'Theme' %}">
+            <option value="">{% trans "Light" %}</option>
+            <option value="dark">{% trans "Dark" %}</option>
+          </select>
           <button type="button" class="btn btn-primary" id="nsc-share-copy"><i class="mdi mdi-content-copy"></i> {% trans "Copy" %}</button>
         </div>
         <div class="form-text">{% trans "Confluence: Insert → Image → From the web. Jira: !link! in wiki markup." %}</div>
@@ -29,8 +33,15 @@
         (function () {
           var input = document.getElementById('nsc-share-url');
           var width = document.getElementById('nsc-share-width');
-          var update = function () { input.value = input.dataset.base + (width.value ? '?width=' + width.value : ''); };
+          var theme = document.getElementById('nsc-share-theme');
+          var update = function () {
+            var params = [];
+            if (width.value) params.push('width=' + width.value);
+            if (theme.value) params.push('theme=' + theme.value);
+            input.value = input.dataset.base + (params.length ? '?' + params.join('&') : '');
+          };
           width.addEventListener('change', update);
+          theme.addEventListener('change', update);
           update();
         })();
         document.getElementById('nsc-share-copy').addEventListener('click', function () {

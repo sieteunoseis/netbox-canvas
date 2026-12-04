@@ -41,6 +41,7 @@ class ShapeIndex(SearchIndex):
         ('name', 100),
         ('web_url', 300),
         ('description', 500),
+        ('compose_service', 500),
         ('comments', 5000),
     )
     display_attrs = ('icon', 'description')

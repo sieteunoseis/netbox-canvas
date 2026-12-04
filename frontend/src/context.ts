@@ -44,6 +44,10 @@ export interface EditorContextValue {
   stepCount: number;
   /** The message path is playing (a dot travels the lines in step order). */
   playing: boolean;
+  /** Give a step badge another number; the other badges shift around it. */
+  renumberMarker: (nodeId: string, to: number) => void;
+  /** Delete a step badge; the ones after it move up by one. */
+  deleteMarker: (nodeId: string) => void;
 }
 
 export const EditorContext = createContext<EditorContextValue | null>(null);

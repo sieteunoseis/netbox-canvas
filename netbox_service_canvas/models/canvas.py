@@ -61,6 +61,16 @@ class Canvas(PrimaryModel):
         default=dict,
         blank=True,
     )
+    # Numbered step badges (1, 2, 3, …) placed on the canvas to walk through it, like a screenshot counter:
+    # [{"n": 1, "x": .., "y": .., "on": "<object key>" or ""}]. With "on", x/y are relative to that box and the badge
+    # moves with it. Pure layout data, written by the editor's layout endpoint.
+    # db_default keeps older plugin versions on a shared database able to create canvases.
+    step_markers = models.JSONField(
+        verbose_name=_("step markers"),
+        default=list,
+        db_default=[],
+        blank=True,
+    )
     # Title block below the drawing (editor, exports, picture): name, site and address of the canvas, plus number,
     # date and author of its latest revision.
     # db_default keeps older plugin versions on a shared database able to create canvases.

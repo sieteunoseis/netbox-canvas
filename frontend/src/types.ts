@@ -58,6 +58,28 @@ export interface NetworkInfo {
   vid: number | null;
 }
 
+/** A container of a Docker-bound shape, as synced by netbox-docker-agent. */
+export interface DockerContainer {
+  id: number;
+  name: string;
+  state: string;
+  status: string;
+  host: string;
+}
+
+/** Binding of a shape to a Docker Compose service and the containers matching it right now. */
+export interface DockerInfo {
+  host: string;
+  project: string;
+  service: string;
+  hosts: string[];
+  total: number;
+  running: number;
+  containers: DockerContainer[];
+  /** false when netbox-docker-plugin is not installed: the binding is kept but nothing matches */
+  available: boolean;
+}
+
 /** Compact description of a NetBox object, as returned by the plugin's graph endpoint. */
 export interface ObjectDescriptor {
   key: string; // "<app_label>.<model>:<pk>"
@@ -84,6 +106,8 @@ export interface ObjectDescriptor {
   endpoint?: { mac_address: string; connection_type: string; interface: string };
   /** Shapes: generic boxes with a generic or brand icon ("si-<slug>"), optional color (hex) and URL. */
   shape?: { icon: string; color: string; style?: string; web_url: string; description: string };
+  /** Shapes bound to a Docker Compose service (netbox-docker-plugin): the binding and its live containers. */
+  docker?: DockerInfo;
   /** VMs and IP addresses: key of the device/VM they run on (VM pinned to a device, IP on an interface), if any. */
   host_key?: string | null;
 }
@@ -243,6 +267,15 @@ export interface GraphResponse {
   objects: Record<string, ObjectDescriptor>;
   edges: GraphEdges;
   edge_styles?: EdgeStyles;
+  step_markers?: StepMarker[];
+}
+
+/** A numbered step badge on the canvas; with `on` it is attached to that box (x/y relative to it). */
+export interface StepMarker {
+  n: number;
+  x: number;
+  y: number;
+  on: string;
 }
 
 export interface Perms {
@@ -359,6 +392,8 @@ export interface LayoutPayload {
   deleted_notes: number[];
   /** Complete style map; only sent when it changed. */
   edge_styles?: EdgeStyles;
+  /** Complete list of step badges; only sent when it changed. */
+  step_markers?: StepMarker[];
 }
 
 export interface Hop {

@@ -26,8 +26,12 @@ interface Props {
   selectionCount: number;
   onAlign: (mode: AlignMode) => void;
   onToggleSnap: () => void;
+  stepMode: boolean;
+  onToggleStepMode: () => void;
   minimap: boolean;
   onToggleMinimap: () => void;
+  fullWindow: boolean;
+  onToggleFullWindow: () => void;
   showRunsOn: boolean;
   onToggleRunsOn: () => void;
   showCables: boolean;
@@ -196,10 +200,20 @@ export function Toolbar(p: Props) {
 
       <div className="btn-group">
         <ToggleButton active={p.snap} onClick={p.onToggleSnap} icon="mdi-grid" title={t('Snap to grid')} />
+        {p.canEditLayout && !p.readOnly && (
+          <ToggleButton active={p.stepMode} onClick={p.onToggleStepMode} icon="mdi-numeric-1-circle"
+            title={t('Step badges: each click on the canvas places the next number (on a box: attached to it); Esc ends')} />
+        )}
         <ToggleButton active={p.guides} onClick={p.onToggleGuides} icon="mdi-ruler-square" title={t('Alignment guides: snap to other nodes while dragging')} />
         <ToggleButton active={p.minimap} onClick={p.onToggleMinimap} icon="mdi-map-outline" title={t('Minimap')} />
         <ToggleButton active={p.showRunsOn} onClick={p.onToggleRunsOn} icon="mdi-link-variant" title={t('Show "runs on" edges')} />
         <ToggleButton active={p.showCables} onClick={p.onToggleCables} icon="mdi-ethernet-cable" title={t('Show cables (physical layer)')} />
+        <ToggleButton
+          active={p.fullWindow}
+          onClick={p.onToggleFullWindow}
+          icon={p.fullWindow ? 'mdi-fullscreen-exit' : 'mdi-fullscreen'}
+          title={p.fullWindow ? t('Exit full window (Esc)') : t('Full window')}
+        />
         <button type="button" className="btn btn-sm btn-outline-secondary" onClick={p.onFitView} title={t('Fit view')}>
           <i className="mdi mdi-fit-to-screen-outline" />
         </button>

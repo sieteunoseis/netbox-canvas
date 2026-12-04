@@ -20,3 +20,17 @@ def canvas_querystring(context, **kwargs):
             querydict.pop(key)
     query = querydict.urlencode(safe='/') if querydict else ''
     return f'?{query}' if query else '?'
+
+
+@register.simple_tag(takes_context=True)
+def canvas_stale_issues(context, rows):
+    """{canvas pk: [issue, ...]} for the canvases of a table page (see stale.canvas_issues)."""
+    from ..stale import canvas_issues
+
+    request = context.get('request')
+    return canvas_issues([getattr(row, 'record', row) for row in rows], request.user)
+
+
+@register.filter
+def stale_for(issues, pk):
+    return issues.get(pk) if issues else None

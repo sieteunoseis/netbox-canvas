@@ -165,4 +165,7 @@ class ShapeImportForm(PrimaryModelImportForm):
 
     class Meta:
         model = Shape
-        fields = ('name', 'icon', 'color', 'style', 'web_url', 'description', 'owner', 'comments', 'tags')
+        fields = (
+            'name', 'icon', 'color', 'style', 'web_url', 'description', 'docker_host', 'compose_project',
+            'compose_service', 'owner', 'comments', 'tags',
+        )

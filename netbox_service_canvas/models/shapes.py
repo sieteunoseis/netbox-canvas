@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
 from django.urls import reverse
@@ -60,7 +61,36 @@ class Shape(PrimaryModel):
         blank=True,
     )
 
-    clone_fields = ('icon', 'color', 'style')
+    # Optional Docker binding (netbox-docker-plugin): the shape stands for every container of one Docker Compose
+    # service, matched by the com.docker.compose.* labels the agents sync, so scaling or recreating containers needs
+    # no canvas change. Matched by name, not by foreign key, so the binding survives the plugin being reinstalled.
+    # db_default keeps inserts from an older plugin version on a shared database working.
+    docker_host = models.CharField(
+        verbose_name=_('Docker host'),
+        max_length=100,
+        blank=True,
+        default='',
+        db_default='',
+        help_text=_('Name of the Docker host in netbox-docker-plugin; empty matches the service on every host'),
+    )
+    compose_project = models.CharField(
+        verbose_name=_('Compose project'),
+        max_length=100,
+        blank=True,
+        default='',
+        db_default='',
+        help_text=_('Label com.docker.compose.project; empty matches any project'),
+    )
+    compose_service = models.CharField(
+        verbose_name=_('Compose service'),
+        max_length=100,
+        blank=True,
+        default='',
+        db_default='',
+        help_text=_('Label com.docker.compose.service, e.g. windmill_worker; binds the shape to its containers'),
+    )
+
+    clone_fields = ('icon', 'color', 'style', 'docker_host', 'compose_project')
 
     class Meta:
         ordering = ('name', 'pk')
@@ -69,6 +99,15 @@ class Shape(PrimaryModel):
 
     def __str__(self):
         return self.name
+
+    def clean(self):
+        super().clean()
+        if (self.docker_host or self.compose_project) and not self.compose_service:
+            raise ValidationError({'compose_service': _('Set the Compose service to bind the shape to Docker.')})
+
+    @property
+    def is_docker_bound(self):
+        return bool(self.compose_service)
 
     def get_absolute_url(self):
         return reverse('plugins:netbox_service_canvas:shape', args=[self.pk])

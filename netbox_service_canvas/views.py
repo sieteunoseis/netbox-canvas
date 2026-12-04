@@ -516,7 +516,8 @@ class CanvasShareImageView(View):
             response["Cache-Control"] = "no-cache, max-age=0"
             response["X-Content-Type-Options"] = "nosniff"
             return response
-        svg = thumbnail.canvas_svg(canvas, None)
+        theme = "dark" if request.GET.get("theme") == "dark" else "light"
+        svg = thumbnail.canvas_svg(canvas, None, theme)
         width = request.GET.get("width", "")
         if width.isdigit() and 100 <= int(width) <= 8000:
             svg = thumbnail.scale(svg, int(width))

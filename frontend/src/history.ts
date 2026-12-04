@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { isGroupNode, isNoteNode, isObjectNode, snapshotFromNodes, type CanvasNode } from './graph';
+import { isGroupNode, isMarkerNode, isNoteNode, isObjectNode, markersFromNodes, snapshotFromNodes, type CanvasNode } from './graph';
 import type { EdgeStyles, Snapshot } from './types';
 
 /** How many steps the editor can go back. */
@@ -17,7 +17,7 @@ export interface HistoryEntry {
  */
 export function layoutSignature(nodes: CanvasNode[], styles: EdgeStyles, grid: number): string {
   const snapshot = snapshotFromNodes(nodes, grid);
-  return JSON.stringify([snapshot, styles], (key, value) => (key === 'dbId' ? undefined : value));
+  return JSON.stringify([snapshot, styles, markersFromNodes(nodes)], (key, value) => (key === 'dbId' ? undefined : value));
 }
 
 /**
@@ -26,6 +26,7 @@ export function layoutSignature(nodes: CanvasNode[], styles: EdgeStyles, grid: n
  */
 export function reconcile(nodes: CanvasNode[], saved: Snapshot): CanvasNode[] {
   return nodes.map((n) => {
+    if (isMarkerNode(n)) return { ...n, selected: false };
     let dbId: number | null = null;
     if (isObjectNode(n)) dbId = saved.nodes[n.data.key]?.dbId ?? null;
     else if (isGroupNode(n)) dbId = saved.groups[n.data.clientKey]?.dbId ?? null;

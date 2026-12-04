@@ -26,12 +26,30 @@
     {{ block.super }}
   {% else %}
     <div class="tab-pane show active" id="object-list" role="tabpanel" aria-labelledby="object-list-tab">
+      <form method="get" class="mb-3" role="search">
+        {% for key, values in request.GET.lists %}
+          {% if key != 'q' and key != 'page' %}
+            {% for value in values %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+          {% endif %}
+        {% endfor %}
+        <div class="input-group" style="max-width: 32rem;">
+          <span class="input-group-text"><i class="mdi mdi-magnify"></i></span>
+          <input type="search" name="q" class="form-control" value="{{ request.GET.q }}"
+                 placeholder="{% trans 'Search canvases by name, description or site' %}" aria-label="{% trans 'Search' %}"
+                 {% if not request.GET.q %}autofocus{% endif %}>
+          {% if request.GET.q %}
+            <a href="{% canvas_querystring q=None page=None %}" class="btn btn-outline-secondary" title="{% trans 'Clear search' %}"><i class="mdi mdi-close"></i></a>
+          {% endif %}
+          <button type="submit" class="btn btn-primary">{% trans "Search" %}</button>
+        </div>
+      </form>
       {% if filter_form %}
         {% applied_filters model filter_form request.GET %}
       {% endif %}
       <div class="row row-cards g-3 nsc-canvas-tiles">
+        {% canvas_stale_issues table.page.object_list as stale %}
         {% for row in table.page.object_list %}
-          {% with canvas=row.record %}
+          {% with canvas=row.record issues=stale|stale_for:row.record.pk %}
             <div class="col-12 col-md-6 col-xl-4 col-xxl-3">
               <div class="card h-100">
                 <a href="{% url 'plugins:netbox_service_canvas:canvas_editor' pk=canvas.pk %}" class="d-block border-bottom rounded-top" title="{% trans 'Open editor' %}">
@@ -45,6 +63,7 @@
                   <h3 class="card-title mb-1">
                     <a href="{{ canvas.get_absolute_url }}">{{ canvas.name }}</a>
                     {% if canvas.share_key %}<span class="badge text-bg-warning ms-1" title="{% trans 'Has a public share image link' %}"><i class="mdi mdi-link-variant"></i></span>{% endif %}
+                    {% if issues %}<a href="{% url 'plugins:netbox_service_canvas:canvas_editor' pk=canvas.pk %}?focus={{ issues.0.key|urlencode }}" class="badge text-bg-danger ms-1 text-decoration-none" title="{% trans 'Out of date' %}:{% for i in issues %}&#10;• {{ i.name }}: {{ i.reason }}{% endfor %}"><i class="mdi mdi-alert"></i> {{ issues|length }}</a>{% endif %}
                   </h3>
                   {% if canvas.description %}<div class="text-muted small mb-2">{{ canvas.description|truncatechars:140 }}</div>{% endif %}
                   <div class="small text-muted mt-auto">

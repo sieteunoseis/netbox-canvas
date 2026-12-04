@@ -32,6 +32,7 @@ export function nodeIcon(desc: ObjectDescriptor): string {
 /** Short type label of a node ("VIP" for IP addresses with the VIP role). */
 export function nodeTypeLabel(desc: ObjectDescriptor): string {
   if (desc.ip?.role === 'vip') return 'VIP';
+  if (desc.docker && desc.type === 'shape') return 'Docker';
   return NODE_TYPE_LABELS[desc.type] ?? desc.type;
 }
 
@@ -118,6 +119,11 @@ function ObjectNodeComponent({ id, data, selected }: NodeProps<ObjectNodeType>) 
         <Handle type="target" position={Position.Left} isConnectable={connectable} />
         <div className="nsc-node-bigicon"><Icon name={nodeIcon(desc)} color={desc.shape.color} /></div>
         <div className="nsc-node-caption" title={desc.name}>{desc.name}</div>
+        {desc.docker && (
+          <div className="nsc-node-docker" style={{ ['--nsc-status' as string]: statusColorVar(desc.status?.color) }}>
+            <span className="nsc-status-dot" /> {desc.docker.running}/{desc.docker.total}
+          </div>
+        )}
         {data.impact === 'root' && <span className="nsc-impact-badge"><i className="mdi mdi-lightning-bolt" /> {t('Failure')}</span>}
         <Handle type="source" position={Position.Right} isConnectable={connectable} />
       </div>
@@ -146,6 +152,11 @@ function ObjectNodeComponent({ id, data, selected }: NodeProps<ObjectNodeType>) 
       </div>
       <div className="nsc-node-sub">
         {ports && <span className="nsc-node-ports">{ports}</span>}
+        {desc.docker && desc.type !== 'shape' && (
+          <span title={desc.docker.containers.map((c) => c.name).join(', ')}>
+            <i className="mdi mdi-docker" /> {desc.docker.running}/{desc.docker.total}
+          </span>
+        )}
         {app?.version && <span>v{app.version}</span>}
         {webUrl && (
           <a className="nodrag text-truncate" href={webUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>

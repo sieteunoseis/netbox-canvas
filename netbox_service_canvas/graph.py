@@ -19,6 +19,7 @@ from ipam.choices import PrefixStatusChoices
 from ipam.models import VLAN, IPAddress, Prefix, Service
 from virtualization.models import VirtualMachine, VMInterface
 
+from . import docker
 from .compat import service_ports
 from .icons import device_icon, vm_icon
 from .models import Application, Canvas, CanvasNode, ServiceConnection, Shape
@@ -184,6 +185,9 @@ def describe(obj, label=None):
             "parent_type": parent_label,
             "parent_name": str(parent) if parent is not None else "",
         }
+        containers = getattr(obj, "_docker", None)
+        if containers:  # the service runs as a container: its state replaces the parent's status
+            data["docker"], data["status"] = docker.summary(containers, host=containers[0]["host"])
     elif label == APPLICATION:
         data["status"] = _status(obj)
         service_ids = [s.pk for s in obj.services.all()]  # prefetched
@@ -205,6 +209,17 @@ def describe(obj, label=None):
             "web_url": obj.web_url,
             "description": obj.description,
         }
+        if obj.compose_service:
+            data["icon"] = obj.icon or "mdi-docker"
+            info, status = docker.summary(
+                getattr(obj, "_docker", []), obj.docker_host, obj.compose_project, obj.compose_service
+            )
+            data["docker"] = info
+            data["status"] = status
+            data["host_key"] = getattr(obj, "_docker_host_key", None)
+            where = obj.docker_host or ", ".join(info["hosts"])
+            count = f"{obj.compose_service} ×{info['total']}"
+            data["subtitle"] = " · ".join(x for x in (count, where) if x)
     elif label == PREFIX:
         data["status"] = _status(obj)
         data["name"] = str(obj.prefix)
@@ -339,9 +354,33 @@ def fetch_objects(user, keys_by_label):
                 "primary_ip6",
                 "connected_interface__device",
             )
-        for obj in qs:
+        found = list(qs)
+        if label == SHAPE:
+            _attach_docker(found, user)
+        elif label == SERVICE:
+            for pk, containers in docker.containers_for_services(found, user).items():
+                next(o for o in found if o.pk == pk)._docker = containers
+        for obj in found:
             objects[make_key(label, obj.pk)] = obj
     return objects
+
+
+def _attach_docker(shapes, user):
+    """Give Docker-bound shapes their live containers (`_docker`) and the Device/VM they run on (`_docker_host_key`)."""
+    if not any(s.compose_service for s in shapes):
+        return
+    by_shape = docker.containers_for(shapes, user)
+    hosts = docker.host_objects(
+        {s.docker_host for s in shapes if s.compose_service}
+        | {c["host"] for rows in by_shape.values() for c in rows}
+    )
+    for shape in shapes:
+        if not shape.compose_service:
+            continue
+        shape._docker = by_shape.get(shape.pk, [])
+        names = {shape.docker_host} if shape.docker_host else {c["host"] for c in shape._docker}
+        # Only a single host gives a "runs on" line; a service spread over several hosts has none
+        shape._docker_host_key = hosts.get(next(iter(names))) if len(names) == 1 else None
 
 
 def describe_keys(user, keys_by_label):

@@ -9,7 +9,7 @@ import { MultiObjectPicker } from './ObjectPicker';
 import { nodeIcon, nodeTypeLabel, statusColorVar } from './ObjectNode';
 import { IconPicker } from './IconPicker';
 import { Icon } from './Icon';
-import { ShapeFields, cleanShape, shapeUrlValid } from './ShapeModal';
+import { ShapeFields, cleanShape, dockerValid, shapeUrlValid } from './ShapeModal';
 import { t } from '../i18n';
 
 interface Props {
@@ -140,11 +140,14 @@ function ShapeEditor({ desc, onChanged }: { desc: ObjectDescriptor; onChanged: (
     style: desc.shape?.style ?? 'card',
     web_url: desc.shape?.web_url ?? '',
     description: desc.shape?.description ?? '',
+    docker_host: desc.docker?.host ?? '',
+    compose_project: desc.docker?.project ?? '',
+    compose_service: desc.docker?.service ?? '',
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const valid = (shape.name ?? '').trim() !== '' && shapeUrlValid(shape.web_url);
+  const valid = (shape.name ?? '').trim() !== '' && shapeUrlValid(shape.web_url) && dockerValid(shape);
 
   const save = async () => {
     setBusy(true);
@@ -378,6 +381,35 @@ export function NodePanel({
                   <dd>{desc.service.parent_name || '–'}</dd>
                 </>
               )}
+              {desc.docker && (
+                <>
+                  {desc.docker.service && (
+                    <>
+                      <dt>{t('Compose service')}</dt>
+                      <dd className="font-monospace text-truncate">
+                        {desc.docker.project ? `${desc.docker.project} / ` : ''}{desc.docker.service}
+                      </dd>
+                    </>
+                  )}
+                  <dt>{t('Docker host')}</dt>
+                  <dd className="text-truncate">{desc.docker.host || desc.docker.hosts.join(', ') || '–'}</dd>
+                  <dt>{t('Containers')}</dt>
+                  <dd>
+                    {!desc.docker.available && <span className="text-muted">{t('netbox-docker-plugin is not installed')}</span>}
+                    {desc.docker.available && desc.docker.containers.length === 0 && <span className="text-muted">{t('none found')}</span>}
+                    {desc.docker.containers.map((c) => (
+                      <div key={c.id} className="text-truncate" title={c.status || c.state}>
+                        <span
+                          className="nsc-status-dot"
+                          style={{ background: statusColorVar(c.state === 'running' ? 'green' : 'red') }}
+                        /> {c.name}
+                        {!desc.docker!.host && desc.docker!.hosts.length > 1 && <span className="text-muted"> · {c.host}</span>}
+                        {c.state !== 'running' && <span className="text-muted"> · {c.state}</span>}
+                      </div>
+                    ))}
+                  </dd>
+                </>
+              )}
               {desc.shape?.web_url && (
                 <>
                   <dt>URL</dt>
@@ -398,7 +430,22 @@ export function NodePanel({
                     </>
                   )}
                   <dt>Services</dt>
-                  <dd>{desc.application.service_keys.length}</dd>
+                  <dd>
+                    {desc.application.service_keys.length === 0 && '–'}
+                    {desc.application.service_keys.map((key) => {
+                      const service = describe(key);
+                      return (
+                        <div key={key} className="text-truncate">
+                          {service ? (
+                            <button type="button" className="btn btn-link btn-sm p-0 text-start" onClick={() => onSelectObject(key)}
+                              title={t('Show on the canvas (dotted "part of" line)')}>
+                              {service.name}{service.subtitle ? ` · ${service.subtitle}` : ''}
+                            </button>
+                          ) : <span className="text-muted">{t('not on this canvas')}</span>}
+                        </div>
+                      );
+                    })}
+                  </dd>
                 </>
               )}
               {desc.ip?.role_label && (<><dt>{t('Role')}</dt><dd>{desc.ip.role_label}</dd></>)}

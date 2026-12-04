@@ -101,8 +101,61 @@ export function ShapeFields({ value, onChange, disabled }: FieldsProps) {
           onChange={(e) => set({ description: e.target.value })}
         />
       </div>
+      <fieldset className="mt-3">
+        <legend className="form-label mb-1">
+          <i className="mdi mdi-docker" /> Docker <span className="text-muted">({t('optional')})</span>
+        </legend>
+        <div className="form-text mt-0 mb-2">
+          {t('Bind the shape to a Docker Compose service: it then shows how many of its containers run, live from netbox-docker-plugin.')}
+        </div>
+        <div className="mb-2">
+          <label className="form-label" htmlFor="nsc-shape-compose-service">{t('Compose service')}</label>
+          <input
+            id="nsc-shape-compose-service"
+            className="form-control font-monospace"
+            placeholder="windmill_worker"
+            value={value.compose_service ?? ''}
+            maxLength={100}
+            disabled={disabled}
+            onChange={(e) => set({ compose_service: e.target.value })}
+          />
+        </div>
+        <div className="row g-2">
+          <div className="col">
+            <label className="form-label" htmlFor="nsc-shape-docker-host">{t('Docker host')}</label>
+            <input
+              id="nsc-shape-docker-host"
+              className="form-control"
+              placeholder={t('any host')}
+              value={value.docker_host ?? ''}
+              maxLength={100}
+              disabled={disabled}
+              onChange={(e) => set({ docker_host: e.target.value })}
+            />
+          </div>
+          <div className="col">
+            <label className="form-label" htmlFor="nsc-shape-compose-project">{t('Compose project')}</label>
+            <input
+              id="nsc-shape-compose-project"
+              className="form-control"
+              placeholder={t('any project')}
+              value={value.compose_project ?? ''}
+              maxLength={100}
+              disabled={disabled}
+              onChange={(e) => set({ compose_project: e.target.value })}
+            />
+          </div>
+        </div>
+        {!dockerValid(value) && <div className="text-danger small mt-1">{t('Set the Compose service to bind the shape to Docker.')}</div>}
+      </fieldset>
     </>
   );
+}
+
+/** Host or project without a service is not a binding (the server refuses it too). */
+export function dockerValid(value: ShapeData): boolean {
+  const filled = (v: string | undefined) => (v ?? '').trim() !== '';
+  return filled(value.compose_service) || (!filled(value.docker_host) && !filled(value.compose_project));
 }
 
 export function cleanShape(value: ShapeData): ShapeData {
@@ -113,6 +166,9 @@ export function cleanShape(value: ShapeData): ShapeData {
     style: value.style || 'card',
     web_url: (value.web_url ?? '').trim(),
     description: (value.description ?? '').trim(),
+    docker_host: (value.docker_host ?? '').trim(),
+    compose_project: (value.compose_project ?? '').trim(),
+    compose_service: (value.compose_service ?? '').trim(),
   };
 }
 
@@ -123,10 +179,13 @@ interface Props {
 
 export function NewShapeModal({ onClose, onCreated }: Props) {
   const { api } = useEditor();
-  const [shape, setShape] = useState<ShapeData>({ name: '', icon: '', color: '', style: 'card', web_url: '', description: '' });
+  const [shape, setShape] = useState<ShapeData>({
+    name: '', icon: '', color: '', style: 'card', web_url: '', description: '',
+    docker_host: '', compose_project: '', compose_service: '',
+  });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const valid = (shape.name ?? '').trim() !== '' && shapeUrlValid(shape.web_url);
+  const valid = (shape.name ?? '').trim() !== '' && shapeUrlValid(shape.web_url) && dockerValid(shape);
 
   const submit = async () => {
     if (!valid) return;

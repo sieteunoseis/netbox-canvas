@@ -46,3 +46,6 @@ class ShapePanel(panels.ObjectAttributesPanel):
     style = attrs.ChoiceAttr('style', label=_('Style'))
     web_url = attrs.TemplatedAttr('web_url', label=_('URL'), template_name='netbox_service_canvas/inc/url_attr.html')
     description = attrs.TextAttr('description', label=_('Description'))
+    docker_host = attrs.TextAttr('docker_host', label=_('Docker host'))
+    compose_project = attrs.TextAttr('compose_project', label=_('Compose project'))
+    compose_service = attrs.TextAttr('compose_service', label=_('Compose service'))
