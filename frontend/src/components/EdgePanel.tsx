@@ -20,6 +20,7 @@ import { ApiError } from '../api';
 import { SIDES, type Side } from '../ends';
 import { DIRECTIONS, HOP_TYPES, KINDS, LINE_COLORS, LINE_SHAPES, STATUSES } from '../choices';
 import { useEditor } from '../context';
+import { logsUrl } from '../integrations';
 import type { EdgeStyle, Flow, Hop, ObjectDescriptor } from '../types';
 import { ObjectPicker } from './ObjectPicker';
 import { t } from '../i18n';
@@ -87,7 +88,7 @@ const SIDE_LABELS: Record<Side, string> = {
 export function EdgePanel({
   flow, edgeStyle, onEdgeStyle, source, target, onClose, onChanged, groupSuggestions = [],
 }: Props) {
-  const { api, perms, readOnly, notify, edgesEditable, defaultLine, protocols } = useEditor();
+  const { api, perms, readOnly, notify, edgesEditable, defaultLine, protocols, integrations } = useEditor();
   const canChange = !readOnly && perms.change_connection;
   const canDelete = !readOnly && perms.delete_connection;
   const canAddHop = !readOnly && perms.add_hop;
@@ -235,6 +236,13 @@ export function EdgePanel({
           <i className={`mdi ${form.direction === 'bi' ? 'mdi-arrow-left-right' : 'mdi-arrow-right'}`} />{' '}
           <strong>{target?.name ?? flow.target}</strong>
         </p>
+        {integrations.graylog_url && (
+          <p className="mb-2">
+            <a className="btn btn-sm btn-outline-secondary" href={logsUrl(integrations.graylog_url, { connection: flow.id })}>
+              <i className="mdi mdi-text-box-search-outline" /> {t('Show logs')}
+            </a>
+          </p>
+        )}
 
         <fieldset disabled={!canChange || busy}>
           <div className="row g-2 mb-2">

@@ -1,3 +1,5 @@
+from urllib.parse import urlencode
+
 from dcim.models import Device
 from django.contrib import messages
 from django.contrib.contenttypes.models import ContentType
@@ -22,7 +24,7 @@ from utilities.views import (ConditionalLoginRequiredMixin, ViewTab,
                              register_model_view)
 from virtualization.models import VirtualMachine
 
-from . import filtersets, forms, graph, nodes, revisions, sharing, tables, thumbnail
+from . import filtersets, forms, graph, graylog, nodes, revisions, sharing, tables, thumbnail
 from .choices import ConnectionDirectionChoices, ConnectionProtocolChoices
 from .compat import TitledTemplatePanel
 from .constants import EDGE_LINE_STYLES
@@ -740,6 +742,42 @@ class CanvasNodesView(generic.ObjectView):
         }
 
 
+@register_model_view(Canvas, "graylog", path="logs")
+class CanvasGraylogView(generic.ObjectView):
+    """
+    Recent Graylog messages of the hosts on the canvas (needs netbox-graylog). `?node=<app.model:pk>` or
+    `?connection=<pk>` narrow it to one object or the two ends of a connection; `?range=` 900, 3600 or 86400 seconds.
+    """
+
+    queryset = Canvas.objects.all()
+    template_name = "netbox_service_canvas/canvas_graylog.html"
+    tab = ViewTab(
+        label=_("Graylog"),
+        permission="netbox_service_canvas.view_canvas",
+        weight=10110,  # after Nodes
+        visible=graylog.tab_visible,
+    )
+
+    def get_extra_context(self, request, instance):
+        def number(name):
+            value = request.GET.get(name, "")
+            return int(value) if value.isdigit() else None
+
+        node = request.GET.get("node") or None
+        connection = number("connection")
+        range_s = number("range") or graylog.DEFAULT_RANGE
+        logs = graylog.canvas_logs(instance, request.user, node=node, connection=connection, range_s=range_s)
+        keep = {k: v for k, v in (("node", node), ("connection", connection)) if v}
+        return {
+            "logs": logs,
+            "ranges": [
+                (seconds, label, "?" + urlencode({**keep, "range": seconds}))
+                for seconds, label in graylog.RANGES.items()
+            ],
+            "clear_url": "?" + urlencode({"range": logs["range"]}),
+        }
+
+
 def _extra_types(user):
     """Sidebar entries for node types of optional plugins (see graph.register_optional_types)."""
     result = []
@@ -768,6 +806,13 @@ def _extra_types(user):
     return result
 
 
+def _integrations(instance):
+    result = {}
+    if graylog.installed():
+        result["graylog_url"] = reverse("plugins:netbox_service_canvas:canvas_graylog", kwargs={"pk": instance.pk})
+    return result
+
+
 def editor_config(request, instance, preview=False):
     """
     Configuration of the React editor (rendered with json_script). `preview` mounts it read-only, without toolbar,
@@ -790,6 +835,8 @@ def editor_config(request, instance, preview=False):
             "footer": instance.footer(),
             "watermark": instance.watermark,
         },
+        # Optional integrations with other installed plugins (only present when available)
+        "integrations": _integrations(instance),
         "urls": {
             "api": reverse("api-root"),
             "plugin_api": reverse("plugins-api:netbox_service_canvas-api:api-root"),

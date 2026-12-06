@@ -1,0 +1,63 @@
+{% extends 'generic/object.html' %}
+{% load i18n %}
+
+{% block content %}
+  <div class="row mb-3">
+    <div class="col col-12">
+      <div class="card">
+        <h2 class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <span>
+            <i class="mdi mdi-text-box-search-outline"></i> {% trans "Recent logs" %}
+            <span class="badge text-bg-secondary ms-1">{{ logs.messages|length }}</span>
+            {% if logs.filter %}
+              <span class="badge text-bg-info ms-2">{{ logs.filter }}</span>
+              <a href="{{ clear_url }}" class="btn btn-sm btn-ghost-secondary ms-1" title="{% trans 'Show all hosts' %}"><i class="mdi mdi-close"></i></a>
+            {% endif %}
+          </span>
+          <span class="d-flex gap-2 align-items-center">
+            <span class="btn-group btn-group-sm" role="group" aria-label="{% trans 'Time range' %}">
+              {% for seconds, label, url in ranges %}
+                <a href="{{ url }}" class="btn {% if seconds == logs.range %}btn-primary{% else %}btn-outline-primary{% endif %}">{% trans label %}</a>
+              {% endfor %}
+            </span>
+            {% if logs.link %}
+              <a href="{{ logs.link }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary"><i class="mdi mdi-open-in-new"></i> {% trans "Open in Graylog" %}</a>
+            {% endif %}
+          </span>
+        </h2>
+        {% if logs.error %}
+          <div class="card-body"><div class="alert alert-warning mb-0"><i class="mdi mdi-alert"></i> {{ logs.error }}</div></div>
+        {% endif %}
+        {% if logs.truncated %}
+          <div class="card-body pb-0"><div class="alert alert-info mb-0"><i class="mdi mdi-information-outline"></i>
+            {% blocktrans with total=logs.host_count %}This canvas has {{ total }} hosts; only the first ones are searched. Pick a node or connection to narrow it down.{% endblocktrans %}
+          </div></div>
+        {% endif %}
+        {% if logs.messages %}
+          <div class="table-responsive">
+            <table class="table table-hover table-sm">
+              <thead><tr><th>{% trans "Time" %}</th><th>{% trans "Host" %}</th><th>{% trans "Source" %}</th><th>{% trans "Message" %}</th></tr></thead>
+              <tbody>
+                {% for m in logs.messages %}
+                  <tr>
+                    <td class="text-nowrap font-monospace small">{{ m.timestamp }}</td>
+                    <td class="text-nowrap">{{ m.host|default:"—" }}</td>
+                    <td class="text-nowrap">{{ m.source }}</td>
+                    <td class="font-monospace small text-break">{{ m.message }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% elif not logs.error %}
+          <div class="card-body text-muted">
+            {% if logs.host_count %}{% trans "No messages in this time range." %}{% else %}{% trans "No devices or virtual machines on this canvas (or in this selection)." %}{% endif %}
+          </div>
+        {% endif %}
+        {% if logs.query %}
+          <div class="card-footer text-muted small font-monospace text-break">{{ logs.query }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock content %}

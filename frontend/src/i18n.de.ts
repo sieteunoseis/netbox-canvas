@@ -153,6 +153,7 @@ export const DE: Record<string, string> = {
   "Services": "Services",
   "sets the parent of the service": "– setzt den Parent des Services",
   "Show \"runs on\" edges": "„Läuft auf“-Kanten anzeigen",
+  "Show logs": "Logs anzeigen",
   "Show/hide sidebar": "Seitenleiste ein/aus",
   "Shows what is affected if this object fails": "Zeigt, was betroffen ist, wenn dieses Objekt ausfällt",
   "Snap to grid": "Am Raster ausrichten",

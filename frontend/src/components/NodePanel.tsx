@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ApiError, type ShapeData } from '../api';
 import { APPLICATION_STATUSES, SERVICE_TRANSPORTS } from '../choices';
 import { useEditor } from '../context';
+import { hasLogs, logsUrl } from '../integrations';
 import { flowLabel } from '../graph';
 import type { Cable, Flow, ObjectDescriptor, Portal } from '../types';
 import { parsePorts } from '../util';
@@ -293,7 +294,7 @@ export function NodePanel({
   desc, flows, portals = [], cables, describe, layoutEditable, impactActive, scenarioSize = 0, onAddToImpact, onProxyWizard, onClose, onChanged, onRemove, onSelectFlow,
   onSelectObject, onToggleImpact, onNewService, onReplace,
 }: Props) {
-  const { perms, readOnly, netboxBase } = useEditor();
+  const { perms, readOnly, netboxBase, integrations } = useEditor();
   const [tab, setTab] = useState<'info' | 'edit'>('info');
 
   const canEditObject = !readOnly && (
@@ -462,6 +463,11 @@ export function NodePanel({
               <a className="btn btn-sm btn-outline-primary" href={desc.url} target="_blank" rel="noreferrer">
                 <i className="mdi mdi-open-in-new" /> {t('Open in NetBox')}
               </a>
+              {integrations.graylog_url && hasLogs(desc.type) && (
+                <a className="btn btn-sm btn-outline-secondary" href={logsUrl(integrations.graylog_url, { node: desc.key })}>
+                  <i className="mdi mdi-text-box-search-outline" /> {t('Show logs')}
+                </a>
+              )}
               {!readOnly && (
                 <a className="btn btn-sm btn-outline-secondary" href={editUrl(desc)} title={t('Opens the NetBox form and returns here afterwards')}>
                   <i className="mdi mdi-pencil-outline" /> {t('Edit all fields')}

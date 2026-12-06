@@ -1244,8 +1244,8 @@ function Editor({ config }: { config: EditorConfig }) {
   const contextValue: EditorContextValue = useMemo(() => ({
     api, perms, readOnly, grid, netboxBase, updateGroup, deleteGroup, updateNote, deleteNote, removeNode: removeFromCanvas,
     resetNodeSize, notify, edgesEditable: layoutEditable && canSaveLayout, setEdgeStyle, defaultLine, protocols,
-    stepCount, playing, renumberMarker, deleteMarker,
-  }), [stepCount, playing, api, perms, readOnly, grid, netboxBase, updateGroup, deleteGroup, updateNote, deleteNote, removeFromCanvas, resetNodeSize, notify,
+    stepCount, playing, renumberMarker, deleteMarker, integrations: config.integrations ?? {},
+  }), [config.integrations, stepCount, playing, api, perms, readOnly, grid, netboxBase, updateGroup, deleteGroup, updateNote, deleteNote, removeFromCanvas, resetNodeSize, notify,
     layoutEditable, canSaveLayout, setEdgeStyle, defaultLine, protocols, renumberMarker, deleteMarker]);
 
   if (loadError) {

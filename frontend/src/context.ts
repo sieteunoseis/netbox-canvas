@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { Api } from './api';
-import type { EdgeStyle, LineShape, Perms } from './types';
+import type { EdgeStyle, Integrations, LineShape, Perms } from './types';
 
 export interface GroupUpdate {
   name?: string;
@@ -33,6 +33,8 @@ export interface EditorContextValue {
   defaultLine: LineShape;
   /** Connection protocols offered in the editor ([value, label]). */
   protocols: Array<[string, string]>;
+  /** Optional integrations with other installed plugins (Graylog tab link, PRTG overlay). */
+  integrations: Integrations;
   /** Change the look of a connection line on this canvas (saved with the layout). */
   setEdgeStyle: (flowId: number, update: Partial<EdgeStyle>) => void;
   /** Remove an object node from the canvas (the NetBox object stays). */

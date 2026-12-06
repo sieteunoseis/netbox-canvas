@@ -30,6 +30,11 @@ class ServiceCanvasConfig(PluginConfig):
         "auto_revisions": False,
         # Minutes during which further changes by the same author need no new automatic revision (0: every change)
         "auto_revision_window": 30,
+        # Graylog tab (needs netbox-graylog): at most this many hosts in one query
+        "graylog_max_hosts": 50,
+        # Graylog message fields holding a port, e.g. ["dst_port", "port"]: a connection's logs are then narrowed to
+        # its port. Empty: only to the two hosts.
+        "graylog_port_fields": [],
     }
 
     def ready(self):

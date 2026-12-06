@@ -336,6 +336,15 @@ export interface EditorConfig {
   language?: string;
   /** Node types of other installed plugins (sidebar tabs). Older backends do not send it. */
   extra_types?: ExtraType[];
+  /** Optional integrations with other installed plugins; a key is only present when available. */
+  integrations?: Integrations;
+}
+
+export interface Integrations {
+  /** URL of the canvas's Graylog tab (netbox-graylog installed) */
+  graylog_url?: string;
+  /** netbox-prtg is installed: the PRTG status overlay can be switched on */
+  prtg?: boolean;
 }
 
 export interface ExtraType {
