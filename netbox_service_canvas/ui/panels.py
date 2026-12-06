@@ -28,6 +28,7 @@ class CanvasPanel(panels.ObjectAttributesPanel):
     site = attrs.RelatedObjectAttr('site', label=_('Site'), linkify=True)
     cluster = attrs.RelatedObjectAttr('cluster', label=_('Cluster'), linkify=True)
     show_footer = attrs.BooleanAttr('show_footer', label=_('Footer'))
+    watermark = attrs.TextAttr('watermark', label=_('Watermark'))
     description = attrs.TextAttr('description', label=_('Description'))
 
 

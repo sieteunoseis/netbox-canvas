@@ -748,6 +748,7 @@ def editor_config(request, instance, preview=False):
             "site_id": instance.site_id,
             "cluster_id": instance.cluster_id,
             "footer": instance.footer(),
+            "watermark": instance.watermark,
         },
         "urls": {
             "api": reverse("api-root"),

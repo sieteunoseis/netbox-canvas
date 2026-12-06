@@ -275,6 +275,7 @@ def export_canvas(canvas, user):
             "name": canvas.name,
             "description": canvas.description,
             "footer": {"show": canvas.show_footer},
+            **({"watermark": canvas.watermark} if canvas.watermark else {}),
         },
         "groups": [
             {
@@ -410,6 +411,8 @@ def import_canvas(canvas, user, data, dry_run=False):
         footer = meta.get("footer")
         if isinstance(footer, dict) and "show" in footer:
             canvas.show_footer = bool(footer["show"])
+        if "watermark" in meta:
+            canvas.watermark = str(meta["watermark"] or "")[:40]
         _save(canvas)
         if dry_run:
             transaction.set_rollback(True)

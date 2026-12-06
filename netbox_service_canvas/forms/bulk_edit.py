@@ -109,12 +109,18 @@ class CanvasBulkEditForm(PrimaryModelBulkEditForm):
         widget=BulkEditNullBooleanSelect(),
     )
 
+    watermark = forms.CharField(
+        label=_('Watermark'),
+        max_length=40,
+        required=False,
+    )
+
     model = Canvas
     fieldsets = (
         FieldSet('site', 'cluster', 'description'),
-        FieldSet('show_footer', name=_('Footer')),
+        FieldSet('show_footer', 'watermark', name=_('Footer')),
     )
-    nullable_fields = ('site', 'cluster', 'description', 'comments')
+    nullable_fields = ('site', 'cluster', 'description', 'comments', 'watermark')
 
 
 class ApplicationBulkEditForm(PrimaryModelBulkEditForm):

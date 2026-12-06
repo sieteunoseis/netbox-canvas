@@ -363,6 +363,58 @@ def _footer(footer, x, y, width, pal):
     return "".join(out)
 
 
+# Watermark (Canvas.watermark): grey text repeated diagonally over the whole drawing; same tiling as the editor's
+# watermark.ts, so exports from the browser and the server-drawn picture look alike.
+WATERMARK_ANGLE = -30
+WATERMARK_OPACITY = 0.1
+WATERMARK_COLOR = "#6c757d"
+
+
+def watermark_font_size(width, height):
+    """Font size of the watermark for a drawing of this size: grows with the drawing, at least 24 px."""
+    return max(24.0, min(width, height) / 8)
+
+
+def watermark_tiles(x, y, width, height, text):
+    """
+    Centres (cx, cy, font_size) of the watermark texts covering the rectangle: rows 3 font sizes apart, texts about
+    1.6 text widths apart, every other row shifted by half a step. Tiles start one step outside the rectangle so the
+    rotated texts reach its corners. No text, no tiles.
+    """
+    if not text:
+        return []
+    size = watermark_font_size(width, height)
+    step_x = max(len(text) * size * 0.6 * 1.6, size * 4)
+    step_y = size * 3
+    tiles = []
+    row = 0
+    cy = y - step_y / 2
+    while cy < y + height + step_y:
+        cx = x - step_x / 2 - (step_x / 2 if row % 2 else 0)
+        while cx < x + width + step_x:
+            tiles.append((cx, cy, size))
+            cx += step_x
+        cy += step_y
+        row += 1
+    return tiles
+
+
+def _watermark(text, x, y, width, height):
+    """The watermark as one SVG group (drawn last, above everything)."""
+    tiles = watermark_tiles(x, y, width, height, text)
+    if not tiles:
+        return ""
+    body = "".join(
+        f'<text x="{cx:.0f}" y="{cy:.0f}" font-size="{size:.0f}" text-anchor="middle" dominant-baseline="middle" '
+        f'transform="rotate({WATERMARK_ANGLE} {cx:.0f} {cy:.0f})">{_text(text, 40)}</text>'
+        for cx, cy, size in tiles
+    )
+    return (
+        f'<g class="nsc-watermark" opacity="{WATERMARK_OPACITY}" fill="{WATERMARK_COLOR}" font-weight="700" '
+        f'pointer-events="none">{body}</g>'
+    )
+
+
 def canvas_svg(canvas, user, theme="light"):
     """
     The canvas as an SVG document. `user` limits it to the objects that user may view; None means unrestricted
@@ -671,6 +723,8 @@ def canvas_svg(canvas, user, theme="light"):
     if footer:
         out.append(_footer(footer, min_x, max_y - FOOTER_H, footer_w, pal))
     out.extend(dots)  # message path on top of everything
+    if canvas.watermark:
+        out.append(_watermark(canvas.watermark, min_x, min_y, max_x - min_x, max_y - min_y))
     out[1] = (
         "<defs>"
         + "".join(

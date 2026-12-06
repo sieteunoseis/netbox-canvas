@@ -137,7 +137,7 @@ class CanvasSerializer(PrimaryModelSerializer):
         model = Canvas
         fields = (
             'id', 'url', 'display_url', 'display', 'name', 'site', 'cluster', 'node_count', 'show_footer', 'footer',
-            'description', 'owner', 'comments', 'tags', 'custom_fields', 'created', 'last_updated',
+            'watermark', 'description', 'owner', 'comments', 'tags', 'custom_fields', 'created', 'last_updated',
         )
         brief_fields = ('id', 'url', 'display', 'name', 'description')
 

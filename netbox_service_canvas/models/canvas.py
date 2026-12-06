@@ -86,6 +86,16 @@ class Canvas(PrimaryModel):
             "Show a title block with name, site, address and the latest revision below the drawing"
         ),
     )
+    # Text repeated diagonally across the drawing (editor, PNG/SVG/PDF exports, share image), e.g. "CONFIDENTIAL".
+    # db_default keeps older plugin versions on a shared database able to create canvases.
+    watermark = models.CharField(
+        verbose_name=_("watermark"),
+        max_length=40,
+        blank=True,
+        default="",
+        db_default="",
+        help_text=_('Text repeated diagonally across the drawing and its exports, e.g. "CONFIDENTIAL"'),
+    )
     share_key = models.CharField(
         verbose_name=_("share key"),
         max_length=64,

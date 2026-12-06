@@ -140,6 +140,9 @@ class CanvasTable(PrimaryModelTable):
     show_footer = columns.BooleanColumn(
         verbose_name=_('Footer'),
     )
+    watermark = tables.Column(
+        verbose_name=_('Watermark'),
+    )
     node_count = tables.Column(
         verbose_name=_('Nodes'),
     )
@@ -150,7 +153,7 @@ class CanvasTable(PrimaryModelTable):
     class Meta(PrimaryModelTable.Meta):
         model = Canvas
         fields = (
-            'pk', 'id', 'name', 'site', 'cluster', 'node_count', 'show_footer', 'description',
+            'pk', 'id', 'name', 'site', 'cluster', 'node_count', 'show_footer', 'watermark', 'description',
             'comments', 'tags', 'created',
             'last_updated',
         )

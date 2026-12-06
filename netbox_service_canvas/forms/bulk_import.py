@@ -126,7 +126,7 @@ class CanvasImportForm(PrimaryModelImportForm):
     class Meta:
         model = Canvas
         fields = (
-            'name', 'site', 'cluster', 'show_footer', 'description', 'owner', 'comments', 'tags',
+            'name', 'site', 'cluster', 'show_footer', 'watermark', 'description', 'owner', 'comments', 'tags',
         )
 
 

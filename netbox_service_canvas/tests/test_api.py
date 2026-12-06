@@ -1233,6 +1233,39 @@ class CanvasYamlAPITest(APITestCase):
         copy.refresh_from_db()
         self.assertTrue(copy.show_footer)
 
+    def test_watermark_round_trip_and_image(self):
+        self.grant()
+        self.assertNotIn('nsc-watermark', canvas_svg(self.canvas, None))
+        self.canvas.watermark = 'CONFIDENTIAL'
+        self.canvas.save()
+        svg = canvas_svg(self.canvas, None)
+        self.assertIn('nsc-watermark', svg)
+        self.assertGreaterEqual(svg.count('>CONFIDENTIAL<'), 2)
+        self.assertIn('rotate(-30', svg)
+        data = yaml.safe_load(self.export())
+        self.assertEqual(data['canvas']['watermark'], 'CONFIDENTIAL')
+        copy = Canvas.objects.create(name='Copy')
+        self.assertHttpStatus(self.do_import(copy, self.export()), status.HTTP_200_OK)
+        copy.refresh_from_db()
+        self.assertEqual(copy.watermark, 'CONFIDENTIAL')
+
+    def test_watermark_is_escaped(self):
+        import xml.etree.ElementTree as ET
+        self.canvas.watermark = '<A&"B>'
+        self.canvas.save()
+        ET.fromstring(canvas_svg(self.canvas, None))  # must stay well-formed
+
+    def test_watermark_tiles_cover_bounds(self):
+        from ..thumbnail import watermark_tiles
+        self.assertEqual(watermark_tiles(0, 0, 1000, 600, ''), [])
+        tiles = watermark_tiles(0, 0, 1000, 600, 'CONFIDENTIAL')
+        xs, ys = [t[0] for t in tiles], [t[1] for t in tiles]
+        self.assertLessEqual(min(xs), 0)
+        self.assertGreaterEqual(max(xs), 1000)
+        self.assertLessEqual(min(ys), 0)
+        self.assertGreaterEqual(max(ys), 600)
+        self.assertTrue(all(t[2] >= 24 for t in tiles))
+
     def grant_revisions(self):
         self.grant()
         self.add_permissions(
