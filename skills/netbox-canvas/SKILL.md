@@ -39,7 +39,9 @@ The format is in [reference/yaml-format.md](reference/yaml-format.md); two compl
 7. Give the user the canvas link: `/plugins/service-canvas/canvases/<id>/editor/`.
 
 All API calls use `Authorization: Token <token>` (or `Bearer` for v2 tokens) and `Content-Type: application/json`.
-The token's user needs change permission on canvases and add/change on canvas nodes, groups, notes and connections.
+The token's user needs, in `netbox_service_canvas`: `change_canvas`; add, change and delete on `canvasnode`,
+`canvasgroup` and `canvasnote`; add and change on `serviceconnection`; and, when the file has hops, add and delete on
+`connectionhop`. Without them the import answers 403.
 
 ## Rules
 
@@ -48,5 +50,7 @@ The token's user needs change permission on canvases and add/change on canvas no
   go back to the user.
 - Connections not in the file are left alone by the import (never deleted); boxes, groups and notes not in the file
   are removed from the canvas (the NetBox objects stay).
+- Give every connection's `source` and `target` a box in the same file. The import does not check this: an end that
+  is not on the canvas still creates a real connection in NetBox, just not drawn here.
 - Keep notes short; they are sticky notes on the drawing, not documentation.
 - `watermark` (e.g. `CONFIDENTIAL`) and `footer: {show: true}` are canvas settings — set them only when asked.

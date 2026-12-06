@@ -61,8 +61,9 @@ def host_term(host, config):
     """Query term for one host: name prefix, or (with `fallback_to_ip`) also its first IP as sender or source."""
     term = f"{config.get('search_field', 'source')}:{_escape(_hostname(host, config))}*"
     if config.get("fallback_to_ip", True) and host.ips:
-        ip = host.ips[0]
-        return f"({term} OR gl2_remote_ip:{ip} OR source:{ip})"
+        # IPv4 preferred; quoted, as the colons of an IPv6 address would break the whole query
+        ip = next((a for a in host.ips if ":" not in a), host.ips[0])
+        return f'({term} OR gl2_remote_ip:"{ip}" OR source:"{ip}")'
     return term
 
 

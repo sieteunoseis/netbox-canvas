@@ -7,7 +7,7 @@ __pycache__/
 .env
 .idea/
 .vscode/
-frontend/node_modules/
+node_modules/
 frontend/coverage/
 .ruff_cache/
 # Exports created while testing the editor

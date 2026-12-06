@@ -30,7 +30,7 @@ import { ConnectDialog } from './components/ConnectDialog';
 import { EdgePanel } from './components/EdgePanel';
 import { Footer } from './components/Footer';
 import { Watermark } from './components/Watermark';
-import { exportable, PRTG_POLL_MS, splitStatus, type PrtgEntry } from './prtg';
+import { exportable, PRTG_POLL_MS, prtgPoller, type PrtgEntry } from './prtg';
 import { includePoints, withFooter } from './footer';
 import { FlowEdge } from './components/FlowEdge';
 import { GroupNode } from './components/GroupNode';
@@ -1251,22 +1251,17 @@ function Editor({ config }: { config: EditorConfig }) {
       setPrtgStatus({});
       return undefined;
     }
-    let lastError = '';
-    const load = async () => {
-      try {
-        const { entries, error } = splitStatus(await api.prtgStatus());
-        setPrtgStatus(entries);
-        if (error && error !== lastError) notify(t('PRTG status: {error}', { error }), 'danger');
-        lastError = error;
-      } catch (e) {
-        const error = (e as Error).message;
-        if (error !== lastError) notify(t('PRTG status: {error}', { error }), 'danger');
-        lastError = error;
-      }
+    const poller = prtgPoller(
+      () => api.prtgStatus(),
+      setPrtgStatus,
+      (error) => notify(t('PRTG status: {error}', { error }), 'danger'),
+    );
+    void poller.load();
+    const timer = window.setInterval(() => void poller.load(), PRTG_POLL_MS);
+    return () => {
+      poller.cancel();
+      window.clearInterval(timer);
     };
-    void load();
-    const timer = window.setInterval(() => void load(), PRTG_POLL_MS);
-    return () => window.clearInterval(timer);
   }, [api, notify, prtgAvailable, prtgOn]);
 
   const contextValue: EditorContextValue = useMemo(() => ({

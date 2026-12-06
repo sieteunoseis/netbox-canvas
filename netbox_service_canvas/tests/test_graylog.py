@@ -39,9 +39,16 @@ class GraylogQueryTest(TestCase):
 
     def test_host_term(self):
         self.assertEqual(graylog.host_term(host("sw01", ["10.0.0.1"]), CONFIG),
-                         "(source:sw01* OR gl2_remote_ip:10.0.0.1 OR source:10.0.0.1)")
+                         '(source:sw01* OR gl2_remote_ip:"10.0.0.1" OR source:"10.0.0.1")')
         self.assertEqual(graylog.host_term(host("sw01.example.com"), {**CONFIG, "use_fqdn": False}), "source:sw01*")
         self.assertEqual(graylog.host_term(host("Device 1"), CONFIG), r"source:Device\ 1*")
+
+    def test_host_term_quotes_ip_addresses(self):
+        # IPv6 colons would break the whole OR'd query (Graylog answers 400); IPv4 is preferred when present
+        self.assertEqual(graylog.host_term(host("v6", ["2001:db8::1"]), CONFIG),
+                         '(source:v6* OR gl2_remote_ip:"2001:db8::1" OR source:"2001:db8::1")')
+        self.assertEqual(graylog.host_term(host("dual", ["2001:db8::1", "10.0.0.9"]), CONFIG),
+                         '(source:dual* OR gl2_remote_ip:"10.0.0.9" OR source:"10.0.0.9")')
 
     def test_query_joins_hosts_with_or(self):
         query = graylog.build_query([host("a"), host("b")], CONFIG)

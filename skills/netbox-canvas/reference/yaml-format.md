@@ -77,12 +77,13 @@ Positions (`x`, `y`) are absolute canvas coordinates, also for boxes inside a gr
 | `vrf` | VRF (hop only) | name | — |
 | `tunnel` | Tunnel (hop only) | name | — |
 
-A connection's `source`/`target` is a one-key mapping like a node (`{vm: db01}`). Both ends must be boxes in the same
-file.
+A connection's `source`/`target` is a one-key mapping like a node (`{vm: db01}`). Give both ends a box in the same
+file: the import does not check it, and an end that is not on the canvas still creates the connection in NetBox.
 
 ## Import behaviour
 
 - Boxes, groups and notes: the file replaces the canvas layout (missing ones are removed from the canvas).
-- Connections: created or updated (matched by source, target, protocol and port); connections not in the file stay.
+- Connections: created or updated, matched by source and target, plus protocol and port when the file gives them;
+  connections not in the file stay.
 - Every change is written to the NetBox changelog; with `dry_run: true` everything is rolled back and only the summary
   is returned.

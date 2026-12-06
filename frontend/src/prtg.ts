@@ -30,3 +30,38 @@ export function exportable(node: HTMLElement): boolean {
   const cls = node.classList;
   return !cls || (!cls.contains('react-flow__resize-control') && !cls.contains('nsc-no-export'));
 }
+
+/**
+ * One overlay refresh cycle: fetch, then show the entries (none on failure) and report each new error once. After
+ * cancel() (overlay switched off, editor closed) a late answer is ignored, so no dots come back.
+ */
+export function prtgPoller(
+  fetchStatus: () => Promise<Record<string, unknown>>,
+  apply: (entries: Record<string, PrtgEntry>) => void,
+  report: (error: string) => void,
+): { load: () => Promise<void>; cancel: () => void } {
+  let cancelled = false;
+  let lastError = '';
+  const fail = (error: string) => {
+    if (error && error !== lastError) report(error);
+    lastError = error;
+  };
+  return {
+    async load() {
+      try {
+        const answer = await fetchStatus();
+        if (cancelled) return;
+        const { entries, error } = splitStatus(answer);
+        apply(entries);
+        fail(error);
+      } catch (e) {
+        if (cancelled) return;
+        apply({});
+        fail((e as Error).message);
+      }
+    },
+    cancel() {
+      cancelled = true;
+    },
+  };
+}
