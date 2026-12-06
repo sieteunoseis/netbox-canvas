@@ -1362,6 +1362,16 @@
   overflow: hidden;
 }
 
+/* Watermark (Canvas "watermark"), in canvas coordinates inside the viewport, above everything, click-through */
+.nsc-root .nsc-watermark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1000;
+}
+
 /* Title block below the drawing (Canvas "show footer"), in canvas coordinates inside the viewport */
 .nsc-root .nsc-footer {
   position: absolute;

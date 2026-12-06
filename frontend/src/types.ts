@@ -319,6 +319,8 @@ export interface EditorConfig {
     id: number; name: string; site_id: number | null; cluster_id: number | null;
     /** null/absent = the canvas shows no footer */
     footer?: CanvasFooter | null;
+    /** Text repeated diagonally over the drawing; empty/absent = none. Older backends do not send it. */
+    watermark?: string;
   };
   urls: { api: string; plugin_api: string; canvas: string; editor?: string };
   grid_size: number;

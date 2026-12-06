@@ -29,6 +29,7 @@ import { AnalysisPanel, type AnalysisTab } from './components/AnalysisPanel';
 import { ConnectDialog } from './components/ConnectDialog';
 import { EdgePanel } from './components/EdgePanel';
 import { Footer } from './components/Footer';
+import { Watermark } from './components/Watermark';
 import { includePoints, withFooter } from './footer';
 import { FlowEdge } from './components/FlowEdge';
 import { GroupNode } from './components/GroupNode';
@@ -212,15 +213,16 @@ function Editor({ config }: { config: EditorConfig }) {
   const [edgeStyles, setEdgeStyles] = useState<EdgeStyles>({});
   const [playing, setPlaying] = useState(() => !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   const stepCount = useMemo(() => Math.max(0, ...Object.values(edgeStyles).map((s) => s.step ?? 0)), [edgeStyles]);
-  // Bounds of the drawing, for the title block below it (only computed when the canvas shows one)
+  // Bounds of the drawing, for the title block below it and the watermark (only computed when the canvas shows one)
   const [footer, setFooter] = useState<CanvasFooter | null>(config.canvas.footer ?? null);
   const footerRef = useRef(footer);
   footerRef.current = footer;
+  const watermark = config.canvas.watermark ?? '';
   const drawingBounds = useMemo(
-    () => (footer && nodes.length
+    () => ((footer || watermark) && nodes.length
       ? includePoints(getNodesBounds(nodes), Object.values(edgeStyles).flatMap((st) => st.points ?? []))
       : null),
-    [footer, edgeStyles, getNodesBounds, nodes],
+    [footer, watermark, edgeStyles, getNodesBounds, nodes],
   );
   const edgeStylesRef = useRef<EdgeStyles>({});
   edgeStylesRef.current = edgeStyles;
@@ -1425,6 +1427,7 @@ function Editor({ config }: { config: EditorConfig }) {
                 </ViewportPortal>
               )}
               {footer && drawingBounds && <Footer footer={footer} bounds={drawingBounds} />}
+              {watermark && drawingBounds && <Watermark text={watermark} bounds={withFooter(drawingBounds, footer)} />}
               <Controls showInteractive={false}>
                 {preview && (
                   <ControlButton

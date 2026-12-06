@@ -4,6 +4,7 @@ style (status-coloured edge, icon, name, type tag, details; connection colours a
 layout on every request, so it is always current, and stays small (no fonts or styles embedded, icons as paths).
 """
 
+import math
 import re
 from xml.sax.saxutils import escape
 
@@ -371,31 +372,37 @@ WATERMARK_COLOR = "#6c757d"
 
 
 def watermark_font_size(width, height):
-    """Font size of the watermark for a drawing of this size: grows with the drawing, at least 24 px."""
-    return max(24.0, min(width, height) / 8)
+    """Font size of the watermark for a drawing of this size: grows with the drawing, 24 to 96 px."""
+    return min(96.0, max(24.0, min(width, height) / 12))
 
 
 def watermark_tiles(x, y, width, height, text):
     """
-    Centres (cx, cy, font_size) of the watermark texts covering the rectangle: rows 3 font sizes apart, texts about
-    1.6 text widths apart, every other row shifted by half a step. Tiles start one step outside the rectangle so the
-    rotated texts reach its corners. No text, no tiles.
+    Centres (cx, cy, font_size) of the watermark texts covering the rectangle. The grid runs along the text direction
+    (WATERMARK_ANGLE): texts about 1.4 (bold) text widths apart along a line, lines 3 font sizes apart, every other
+    line shifted by half a step, so rotated texts never run into each other. Tiles reach a little past the edges so
+    the corners are covered. No text, no tiles.
     """
     if not text:
         return []
     size = watermark_font_size(width, height)
-    step_x = max(len(text) * size * 0.6 * 1.6, size * 4)
-    step_y = size * 3
+    along = max(len(text) * size * 0.75 * 1.4, size * 4)
+    across = size * 3
+    angle = math.radians(WATERMARK_ANGLE)
+    ux, uy = math.cos(angle), math.sin(angle)  # along the text
+    vx, vy = -uy, ux  # across the lines
+    mx, my = x + width / 2, y + height / 2
+    reach = math.hypot(width, height) / 2 + along
+    n_along, n_across = math.ceil(reach / along), math.ceil(reach / across)
     tiles = []
-    row = 0
-    cy = y - step_y / 2
-    while cy < y + height + step_y:
-        cx = x - step_x / 2 - (step_x / 2 if row % 2 else 0)
-        while cx < x + width + step_x:
-            tiles.append((cx, cy, size))
-            cx += step_x
-        cy += step_y
-        row += 1
+    for j in range(-n_across, n_across + 1):
+        shift = along / 2 if j % 2 else 0
+        for i in range(-n_along, n_along + 1):
+            d = i * along + shift
+            cx = mx + d * ux + j * across * vx
+            cy = my + d * uy + j * across * vy
+            if x - along / 2 <= cx <= x + width + along / 2 and y - across <= cy <= y + height + across:
+                tiles.append((round(cx, 2), round(cy, 2), size))
     return tiles
 
 
