@@ -5,6 +5,26 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.18.0] – 2026-12-06
+
+### Added
+- Watermark: a canvas setting (e.g. `CONFIDENTIAL`, up to 40 characters) repeated diagonally across the drawing in
+  the editor, the PNG, SVG and PDF exports and the share image link; kept in YAML export/import. Not in draw.io or
+  Excalidraw exports.
+- Nodes tab on canvases: the objects on the canvas with their host, site, tenant, role, platform, status and IPs, and
+  the connections between them with both ends' IPs, protocol and port (the target service's ports when the connection
+  has none). Both tables export as CSV.
+- Graylog tab on canvases (needs netbox-graylog): recent messages of all hosts on the canvas in one query (15 min,
+  1 h or 24 h; up to 200), with the matching host per message and a link to the search in Graylog. *Show logs* in the
+  node and connection panels narrows it to that object or the two ends of a connection. Settings
+  `graylog_max_hosts` (50) and `graylog_port_fields` (empty).
+- PRTG status overlay (needs netbox-prtg): a toolbar toggle, off by default, shows the worst sensor status of each
+  box's host as a coloured dot linking to the PRTG device. Hosts are matched by the `prtg_device_id` custom field,
+  then by name or address. It reads netbox-prtg's cached tables, refreshes every 5 minutes and is never exported.
+  REST: `GET canvases/<id>/status/`.
+- AI agent skill `skills/netbox-canvas` (skills.sh): how to draw a canvas as YAML from NetBox objects and import it
+  with a dry run first, with a format reference and examples.
+
 ## [0.17.0] – 2026-12-04
 
 ### Added

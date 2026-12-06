@@ -158,6 +158,8 @@ PLUGINS_CONFIG = {
         "role_icons": {},              # device icons by role slug, e.g. {"core-switch": "mdi-switch"}
         "auto_revisions": False,       # True: save a revision just before a structural change (see below)
         "auto_revision_window": 30,    # minutes: one automatic revision per author and canvas for a series of changes
+        "graylog_max_hosts": 50,       # Graylog tab: at most this many hosts in one query
+        "graylog_port_fields": [],     # Graylog fields holding a port, e.g. ["dst_port"]: narrows connection logs to it
     },
 }
 ```
@@ -169,6 +171,12 @@ added, removed or replaced or a connection is added or deleted, on every canvas 
 the change is made: editor, REST API, NetBox forms, YAML import or deleting the NetBox object. Moving boxes and
 editing text never create one. Within `auto_revision_window` minutes the same author gets one restore point, taken
 before the first change of the series.
+
+**Graylog and PRTG.** With [netbox-graylog](https://github.com/sieteunoseis/netbox-graylog) installed, canvases get
+a *Graylog* tab, using that plugin's connection settings. With [netbox-prtg](https://github.com/sieteunoseis/netbox-prtg)
+installed, the editor gets a PRTG status toggle. Neither plugin is required. `graylog_port_fields` only helps when your
+messages carry the port in a common field. Many setups only have per-source fields (e.g. `expressway_dst_port`), so it
+is empty by default and a connection's logs are narrowed to its two hosts.
 
 **More connection protocols.** The built-in list is TCP, UDP, HTTP, HTTPS, MQTT, gRPC, SMB, NFS, SIP, MGCP and Other.
 Add your own in NetBox's `configuration.py` with NetBox's standard
@@ -289,6 +297,18 @@ several canvases. If an object is deleted in NetBox, it disappears from every ca
 - **Preview** on the canvas page: the drawing read-only, one click to the editor.
 - **Export** as PNG, SVG, a printable A4 PDF with title, date and legend, or an **Excalidraw** scene to whiteboard
   a copy.
+- **Watermark**: set a canvas's *Watermark* (e.g. `CONFIDENTIAL`) and it is repeated diagonally across the drawing in
+  the editor, the PNG, SVG and PDF exports and the share image link (not in draw.io or Excalidraw exports).
+- **Nodes tab**: every object on the canvas with its host, site and IPs, and every connection between them (source,
+  target, both IPs, protocol, port), each with a CSV export. Handy for a firewall or VPN access request.
+- **Graylog tab** (with netbox-graylog): recent logs of all hosts on the canvas in one list. *Show logs* in the node
+  or connection panel narrows it to that object, or to both ends of a connection.
+- **PRTG status** (with netbox-prtg): a toolbar toggle puts a green, yellow, red or blue dot on each box whose host is
+  in PRTG, refreshed every 5 minutes from netbox-prtg's cache. It is for information only, not monitoring, and never
+  appears in exports.
+- **AI agents**: the [netbox-canvas skill](skills/netbox-canvas/SKILL.md) teaches an agent to draw a canvas as YAML
+  from NetBox objects (looked up with a NetBox MCP server) and import it with a dry run first. Install it with
+  `npx skills add sieteunoseis/netbox-canvas`.
 - **Integrated into NetBox**: lists, filters, CSV import, global search, REST API, GraphQL and change log for all
   objects. Device, VM, service and application pages get a *Connections* tab and a *Show on canvas* button.
 - **Follows NetBox**: permissions, light and dark theme.
