@@ -1,0 +1,54 @@
+# A small web application: reverse proxy, two app servers, a database. Names must exist in your NetBox.
+netbox_canvas: 1
+canvas:
+  name: Wiki
+  description: Public wiki behind the reverse proxy
+groups:
+  - name: App tier
+    color: 4299e1
+    x: 280
+    y: -40
+    width: 320
+    height: 300
+nodes:
+  - service: haproxy@proxy01
+    x: 0
+    y: 80
+  - vm: wiki-app01
+    group: App tier
+    x: 300
+    y: 0
+  - vm: wiki-app02
+    group: App tier
+    x: 300
+    y: 160
+  - service: postgresql@db01
+    x: 620
+    y: 80
+notes:
+  - text: app01/app02 are active/active behind haproxy.
+    x: 0
+    y: 260
+    width: 240
+    height: 80
+connections:
+  - source: {service: haproxy@proxy01}
+    target: {vm: wiki-app01}
+    protocol: http
+    port: 8080
+    kind: proxy
+    redundancy_group: app
+  - source: {service: haproxy@proxy01}
+    target: {vm: wiki-app02}
+    protocol: http
+    port: 8080
+    kind: proxy
+    redundancy_group: app
+  - source: {vm: wiki-app01}
+    target: {service: postgresql@db01}
+    protocol: tcp
+    port: 5432
+  - source: {vm: wiki-app02}
+    target: {service: postgresql@db01}
+    protocol: tcp
+    port: 5432

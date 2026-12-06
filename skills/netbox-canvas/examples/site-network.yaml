@@ -1,0 +1,47 @@
+# Network view of one site: WAN circuit, router, core switch, two VLANs and their prefixes. Marked confidential.
+netbox_canvas: 1
+canvas:
+  name: Clinic network
+  footer: {show: true}
+  watermark: CONFIDENTIAL
+groups:
+  - name: Clinic
+    color: 2fb344
+    x: -40
+    y: -40
+    width: 1000
+    height: 420
+nodes:
+  - circuit: 4471-ETH@lumen
+    x: 0
+    y: 0
+  - device: clinic-rtr01@clinic
+    group: Clinic
+    x: 300
+    y: 0
+  - device: clinic-sw01@clinic
+    group: Clinic
+    x: 300
+    y: 180
+  - vlan: Data@110
+    group: Clinic
+    x: 620
+    y: 120
+  - vlan: Voice@120
+    group: Clinic
+    x: 620
+    y: 260
+  - prefix: 10.20.110.0/24
+    x: 620
+    y: -20
+connections:
+  - source: {device: clinic-rtr01@clinic}
+    target: {circuit: 4471-ETH@lumen}
+    protocol: other
+    direction: bi
+    description: WAN
+  - source: {device: clinic-rtr01@clinic}
+    target: {device: clinic-sw01@clinic}
+    protocol: other
+    direction: bi
+    description: uplink
