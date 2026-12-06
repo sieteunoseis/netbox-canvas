@@ -1582,3 +1582,21 @@
   font-size: 16px;
   line-height: 1;
 }
+
+/* PRTG status overlay (informational): a dot on the box corner, linking to the PRTG device; never exported */
+.nsc-root .nsc-prtg-dot {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--nsc-card, #fff);
+  z-index: 5;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+.nsc-root .nsc-prtg-up { background: #2fb344; }
+.nsc-root .nsc-prtg-warning { background: #f59f00; }
+.nsc-root .nsc-prtg-down { background: #d63939; }
+.nsc-root .nsc-prtg-paused { background: #4299e1; }
+.nsc-root .nsc-prtg-unknown { background: #9aa0ac; }

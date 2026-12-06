@@ -30,6 +30,7 @@ import { ConnectDialog } from './components/ConnectDialog';
 import { EdgePanel } from './components/EdgePanel';
 import { Footer } from './components/Footer';
 import { Watermark } from './components/Watermark';
+import { exportable, PRTG_POLL_MS, splitStatus, type PrtgEntry } from './prtg';
 import { includePoints, withFooter } from './footer';
 import { FlowEdge } from './components/FlowEdge';
 import { GroupNode } from './components/GroupNode';
@@ -203,6 +204,10 @@ function Editor({ config }: { config: EditorConfig }) {
   const [minimap, toggleMinimap] = useStoredFlag('nsc:minimap', true);
   const [fullWindow, setFullWindow] = useState(false);
   const [showRunsOn, toggleRunsOn] = useStoredFlag('nsc:runs-on', true);
+  // PRTG status overlay (netbox-prtg installed): off by default, refreshed every 5 minutes while on
+  const prtgAvailable = !!config.integrations?.prtg;
+  const [prtgOn, togglePrtg] = useStoredFlag('nsc:prtg-overlay', false);
+  const [prtgStatus, setPrtgStatus] = useState<Record<string, PrtgEntry>>({});
   const [showCables, toggleCables] = useStoredFlag('nsc:cables', true);
   const [sidebar, toggleSidebar] = useStoredFlag('nsc:sidebar', true);
 
@@ -888,7 +893,7 @@ function Editor({ config }: { config: EditorConfig }) {
         width,
         height,
         style: { width: `${width}px`, height: `${height}px`, transform: `translate(${vp.x}px, ${vp.y}px) scale(${vp.zoom})` },
-        filter: (node: HTMLElement) => !node.classList?.contains('react-flow__resize-control'),
+        filter: exportable,
       };
       const restore = inlineSvgPaint(element);
       let dataUrl: string;
@@ -1056,7 +1061,7 @@ function Editor({ config }: { config: EditorConfig }) {
           // small diagrams are scaled up to the page width, so render them sharper
           pixelRatio: Math.max(2, Math.min(4, 3000 / imgW)),
           style: { width: `${imgW}px`, height: `${imgH}px`, transform: `translate(${vp.x}px, ${vp.y}px) scale(${vp.zoom})` },
-          filter: (node: HTMLElement) => !node.classList?.contains('react-flow__resize-control'),
+          filter: exportable,
         });
       } finally {
         restorePaint();
@@ -1241,11 +1246,34 @@ function Editor({ config }: { config: EditorConfig }) {
   const objectKeys = useMemo(() => [...placedKeys], [placedKeys]);
   const issues = useMemo(() => (analysis ? checkData(searchable, graphEdges) : []), [analysis, searchable, graphEdges]);
 
+  useEffect(() => {
+    if (!prtgAvailable || !prtgOn) {
+      setPrtgStatus({});
+      return undefined;
+    }
+    let lastError = '';
+    const load = async () => {
+      try {
+        const { entries, error } = splitStatus(await api.prtgStatus());
+        setPrtgStatus(entries);
+        if (error && error !== lastError) notify(t('PRTG status: {error}', { error }), 'danger');
+        lastError = error;
+      } catch (e) {
+        const error = (e as Error).message;
+        if (error !== lastError) notify(t('PRTG status: {error}', { error }), 'danger');
+        lastError = error;
+      }
+    };
+    void load();
+    const timer = window.setInterval(() => void load(), PRTG_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [api, notify, prtgAvailable, prtgOn]);
+
   const contextValue: EditorContextValue = useMemo(() => ({
     api, perms, readOnly, grid, netboxBase, updateGroup, deleteGroup, updateNote, deleteNote, removeNode: removeFromCanvas,
     resetNodeSize, notify, edgesEditable: layoutEditable && canSaveLayout, setEdgeStyle, defaultLine, protocols,
-    stepCount, playing, renumberMarker, deleteMarker, integrations: config.integrations ?? {},
-  }), [config.integrations, stepCount, playing, api, perms, readOnly, grid, netboxBase, updateGroup, deleteGroup, updateNote, deleteNote, removeFromCanvas, resetNodeSize, notify,
+    stepCount, playing, renumberMarker, deleteMarker, integrations: config.integrations ?? {}, prtgStatus,
+  }), [config.integrations, prtgStatus, stepCount, playing, api, perms, readOnly, grid, netboxBase, updateGroup, deleteGroup, updateNote, deleteNote, removeFromCanvas, resetNodeSize, notify,
     layoutEditable, canSaveLayout, setEdgeStyle, defaultLine, protocols, renumberMarker, deleteMarker]);
 
   if (loadError) {
@@ -1292,6 +1320,8 @@ function Editor({ config }: { config: EditorConfig }) {
           onToggleRunsOn={toggleRunsOn}
           showCables={showCables}
           onToggleCables={toggleCables}
+          prtgOn={prtgOn}
+          onTogglePrtg={prtgAvailable ? togglePrtg : undefined}
           sidebar={sidebar}
           onToggleSidebar={toggleSidebar}
           onAddGroup={addGroup}

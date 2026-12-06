@@ -24,7 +24,7 @@ from utilities.views import (ConditionalLoginRequiredMixin, ViewTab,
                              register_model_view)
 from virtualization.models import VirtualMachine
 
-from . import filtersets, forms, graph, graylog, nodes, revisions, sharing, tables, thumbnail
+from . import filtersets, forms, graph, graylog, nodes, prtg_status, revisions, sharing, tables, thumbnail
 from .choices import ConnectionDirectionChoices, ConnectionProtocolChoices
 from .compat import TitledTemplatePanel
 from .constants import EDGE_LINE_STYLES
@@ -810,6 +810,8 @@ def _integrations(instance):
     result = {}
     if graylog.installed():
         result["graylog_url"] = reverse("plugins:netbox_service_canvas:canvas_graylog", kwargs={"pk": instance.pk})
+    if prtg_status.installed():
+        result["prtg"] = True
     return result
 
 

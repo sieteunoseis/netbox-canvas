@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { Api } from './api';
+import type { PrtgEntry } from './prtg';
 import type { EdgeStyle, Integrations, LineShape, Perms } from './types';
 
 export interface GroupUpdate {
@@ -35,6 +36,8 @@ export interface EditorContextValue {
   protocols: Array<[string, string]>;
   /** Optional integrations with other installed plugins (Graylog tab link, PRTG overlay). */
   integrations: Integrations;
+  /** PRTG status per box key while the overlay is on (empty otherwise). */
+  prtgStatus: Record<string, PrtgEntry>;
   /** Change the look of a connection line on this canvas (saved with the layout). */
   setEdgeStyle: (flowId: number, update: Partial<EdgeStyle>) => void;
   /** Remove an object node from the canvas (the NetBox object stays). */

@@ -151,6 +151,11 @@ export class Api {
     return `${this.plugin}canvases/${this.canvasId}/${suffix}${query(params)}`;
   }
 
+  /** PRTG status per box (netbox-prtg installed), or {error}. */
+  prtgStatus() {
+    return request<Record<string, unknown>>('GET', this.canvasUrl('status/'));
+  }
+
   graph(include: string[] = []) {
     return request<GraphResponse>('GET', this.canvasUrl('graph/', { include: include.join(',') || undefined }));
   }

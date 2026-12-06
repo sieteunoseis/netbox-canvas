@@ -4,6 +4,7 @@ import type { ObjectNode as ObjectNodeType } from '../graph';
 import { useEditor } from '../context';
 import { NO_CONNECTION_TYPES, type ObjectDescriptor } from '../types';
 import { t } from '../i18n';
+import { prtgLabel } from '../prtg';
 import { Icon } from './Icon';
 
 export const NODE_ICONS: Record<string, string> = {
@@ -59,7 +60,8 @@ export function statusColorVar(color: string | null | undefined): string {
 }
 
 function ObjectNodeComponent({ id, data, selected }: NodeProps<ObjectNodeType>) {
-  const { readOnly, perms, removeNode, resetNodeSize } = useEditor();
+  const { readOnly, perms, removeNode, resetNodeSize, prtgStatus } = useEditor();
+  const prtg = prtgStatus[data.key];
   const desc = data.desc;
   const removable = !readOnly && perms.edit_layout;
   // Only a size set by resizing counts (the node's own width/height); NodeProps also carries the measured size,
@@ -144,6 +146,16 @@ function ObjectNodeComponent({ id, data, selected }: NodeProps<ObjectNodeType>) 
     >
       {toolbar}
       {resizer}
+      {prtg && (
+        <a
+          className={`nsc-prtg-dot nsc-prtg-${prtg.status} nsc-no-export nodrag`}
+          href={prtg.url}
+          target="_blank"
+          rel="noreferrer"
+          title={t('PRTG: {status}', { status: t(prtgLabel(prtg.status)) })}
+          onClick={(e) => e.stopPropagation()}
+        />
+      )}
       <Handle type="target" position={Position.Left} isConnectable={connectable} />
       <div className="nsc-node-head">
         <Icon name={nodeIcon(desc)} color={desc.shape?.color} />

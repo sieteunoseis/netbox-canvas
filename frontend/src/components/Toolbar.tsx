@@ -36,6 +36,9 @@ interface Props {
   onToggleRunsOn: () => void;
   showCables: boolean;
   onToggleCables: () => void;
+  /** PRTG status overlay; the toggle is absent when netbox-prtg is not installed. */
+  prtgOn?: boolean;
+  onTogglePrtg?: () => void;
   sidebar: boolean;
   onToggleSidebar: () => void;
   onAddGroup: () => void;
@@ -208,6 +211,10 @@ export function Toolbar(p: Props) {
         <ToggleButton active={p.minimap} onClick={p.onToggleMinimap} icon="mdi-map-outline" title={t('Minimap')} />
         <ToggleButton active={p.showRunsOn} onClick={p.onToggleRunsOn} icon="mdi-link-variant" title={t('Show "runs on" edges')} />
         <ToggleButton active={p.showCables} onClick={p.onToggleCables} icon="mdi-ethernet-cable" title={t('Show cables (physical layer)')} />
+        {p.onTogglePrtg && (
+          <ToggleButton active={!!p.prtgOn} onClick={p.onTogglePrtg} icon="mdi-traffic-light"
+            title={t('PRTG status (informational, refreshed every 5 minutes)')} />
+        )}
         <ToggleButton
           active={p.fullWindow}
           onClick={p.onToggleFullWindow}

@@ -2,7 +2,7 @@ from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.db.models import Count
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils.text import slugify
 from django.utils.translation import gettext as _
@@ -16,7 +16,7 @@ from rest_framework.routers import APIRootView
 from netbox.api.viewsets import NetBoxModelViewSet
 from netbox.plugins import get_plugin_config
 
-from .. import canvas_yaml, filtersets, graph, replace, revisions
+from .. import canvas_yaml, filtersets, graph, prtg_status, replace, revisions
 from ..models import (
     Application,
     Canvas,
@@ -464,6 +464,18 @@ class CanvasViewSet(NetBoxModelViewSet):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         return Response(replace.replace_object(request.user, canvas, data['old'], data['new'], data['everywhere']))
+
+    @extend_schema(responses={200: dict})
+    @action(detail=True, methods=['get'], url_path='status')
+    def status(self, request, pk=None):
+        """
+        PRTG status of the objects on the canvas (needs netbox-prtg), for the editor's informational overlay:
+        {"<app.model:pk>": {"status": "down|warning|up|paused|unknown", "url": "<PRTG device page>"}}, or
+        {"error": "..."} when PRTG cannot be read. Served from netbox-prtg's cache (300 s by default).
+        """
+        if not prtg_status.installed():
+            raise Http404("netbox-prtg is not installed")
+        return Response(prtg_status.canvas_status(self.get_object(), request.user))
 
     @extend_schema(responses={(200, 'application/yaml'): str})
     @action(detail=True, methods=['get'], url_path='export')
