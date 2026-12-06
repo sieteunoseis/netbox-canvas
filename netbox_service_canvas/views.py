@@ -6,6 +6,7 @@ from django.db.models import Case, CharField, Count, Q, Value, When
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
+from django.utils.text import slugify
 from django.utils.translation import get_language, gettext_lazy as _
 from django.views import View
 from extras.ui.panels import CustomFieldsPanel, TagsPanel
@@ -21,7 +22,7 @@ from utilities.views import (ConditionalLoginRequiredMixin, ViewTab,
                              register_model_view)
 from virtualization.models import VirtualMachine
 
-from . import filtersets, forms, graph, revisions, sharing, tables, thumbnail
+from . import filtersets, forms, graph, nodes, revisions, sharing, tables, thumbnail
 from .choices import ConnectionDirectionChoices, ConnectionProtocolChoices
 from .compat import TitledTemplatePanel
 from .constants import EDGE_LINE_STYLES
@@ -698,6 +699,45 @@ class CanvasEditorView(generic.ObjectView):
 
     def get_extra_context(self, request, instance):
         return {"editor_config": editor_config(request, instance)}
+
+
+@register_model_view(Canvas, "nodes", path="nodes")
+class CanvasNodesView(generic.ObjectView):
+    """
+    The objects on the canvas with their hosts and IPs, and the connections between them (source, target, IPs,
+    protocol, port): e.g. to request firewall or VPN access for a contractor. `?export=nodes|flows` downloads CSV.
+    """
+
+    queryset = Canvas.objects.all()
+    template_name = "netbox_service_canvas/canvas_nodes.html"
+    tab = ViewTab(
+        label=_("Nodes"),
+        badge=lambda canvas: canvas.nodes.count(),
+        permission="netbox_service_canvas.view_canvas",
+        weight=10100,  # after Changelog (10000)
+    )
+
+    def get(self, request, **kwargs):
+        export = request.GET.get("export")
+        if export in ("nodes", "flows"):
+            instance = self.get_object(**kwargs)
+            if export == "nodes":
+                body = nodes.to_csv(nodes.node_rows(instance, request.user), nodes.NODE_COLUMNS)
+            else:
+                body = nodes.to_csv(nodes.flow_rows(instance, request.user), nodes.FLOW_COLUMNS)
+            response = HttpResponse(body, content_type="text/csv")
+            filename = f"{slugify(instance.name) or 'canvas'}-{export}.csv"
+            response["Content-Disposition"] = f'attachment; filename="{filename}"'
+            return response
+        return super().get(request, **kwargs)
+
+    def get_extra_context(self, request, instance):
+        return {
+            "node_cells": nodes.node_cells(nodes.node_rows(instance, request.user)),
+            "flow_cells": nodes.flow_cells(nodes.flow_rows(instance, request.user)),
+            "node_columns": nodes.NODE_COLUMNS,
+            "flow_columns": nodes.FLOW_COLUMNS,
+        }
 
 
 def _extra_types(user):

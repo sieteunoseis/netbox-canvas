@@ -1,0 +1,57 @@
+{% extends 'generic/object.html' %}
+{% load i18n %}
+
+{% block content %}
+  <div class="row mb-3">
+    <div class="col col-12">
+      <div class="card">
+        <h2 class="card-header d-flex justify-content-between align-items-center">
+          <span>{% trans "Nodes" %} <span class="badge text-bg-secondary ms-1">{{ node_cells|length }}</span></span>
+          {% if node_cells %}
+            <a href="?export=nodes" class="btn btn-sm btn-primary"><i class="mdi mdi-download"></i> {% trans "Export CSV" %}</a>
+          {% endif %}
+        </h2>
+        {% if node_cells %}
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead><tr>{% for c in node_columns %}<th>{% trans c %}</th>{% endfor %}</tr></thead>
+              <tbody>
+                {% for cells in node_cells %}
+                  <tr>{% for value, url in cells %}<td>{% if url %}<a href="{{ url }}">{{ value }}</a>{% else %}{{ value|default:"—" }}{% endif %}</td>{% endfor %}</tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="card-body text-muted">{% trans "No objects on this canvas." %}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="row mb-3">
+    <div class="col col-12">
+      <div class="card">
+        <h2 class="card-header d-flex justify-content-between align-items-center">
+          <span>{% trans "Flows" %} <span class="badge text-bg-secondary ms-1">{{ flow_cells|length }}</span></span>
+          {% if flow_cells %}
+            <a href="?export=flows" class="btn btn-sm btn-primary"><i class="mdi mdi-download"></i> {% trans "Export CSV" %}</a>
+          {% endif %}
+        </h2>
+        {% if flow_cells %}
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead><tr>{% for c in flow_columns %}<th>{% trans c %}</th>{% endfor %}</tr></thead>
+              <tbody>
+                {% for cells in flow_cells %}
+                  <tr>{% for value, url in cells %}<td>{% if url %}<a href="{{ url }}">{{ value }}</a>{% else %}{{ value|default:"—" }}{% endif %}</td>{% endfor %}</tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="card-body text-muted">{% trans "No connections between the objects on this canvas." %}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock content %}
