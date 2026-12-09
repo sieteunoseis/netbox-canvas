@@ -867,6 +867,16 @@ class ClusterGraphAPITest(APITestCase):
         self.assertEqual(cluster['hosts'], [self.h2])
         self.assertEqual(cluster['floating'], [self.vm])
 
+    def test_missing_offers_cluster_members(self):
+        """A cluster on the canvas offers its VMs (also those without a fixed host) and hosts in "add missing"."""
+        self.grant_view()
+        canvas = Canvas.objects.create(name='Cluster only')
+        CanvasNode.objects.create(canvas=canvas, object=self.cluster, x=0, y=0)
+        url = reverse(f'{NAMESPACE}-api:canvas-missing', kwargs={'pk': canvas.pk})
+        response = self.client.get(url, **self.header)
+        self.assertHttpStatus(response, status.HTTP_200_OK)
+        self.assertTrue({self.vm, self.h1, self.h2} <= set(response.data['objects']))
+
     def test_collapsed_group_in_layout(self):
         self.add_permissions(
             'netbox_service_canvas.view_canvas', 'netbox_service_canvas.change_canvas',

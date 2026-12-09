@@ -922,6 +922,7 @@ def missing_keys(user, node_keys):
       * the other endpoint of every connection touching an object on the canvas
       * devices cabled to devices on the canvas (switches, routers, …)
       * devices/VMs in prefixes and VLANs on the canvas, the VLAN of a prefix and the prefixes of a VLAN
+      * VMs and hosts of clusters on the canvas
       * the device/VM an IP address on the canvas is configured on
       * DNS records of IP addresses on the canvas, and the IP addresses of DNS records on the canvas
       * the switch an endpoint (netbox-endpoints) is plugged into, and the wired endpoints of devices on the canvas
@@ -1001,6 +1002,20 @@ def missing_keys(user, node_keys):
             pk__in=vm_pks, device__isnull=False
         ).values_list("device_id", flat=True):
             found.add(make_key("dcim.device", device_id))
+    cluster_pks = keys_by_label.get(CLUSTER)
+    if cluster_pks:
+        for pk in (
+            _visible(VirtualMachine.objects.all(), user)
+            .filter(cluster__in=cluster_pks)
+            .values_list("pk", flat=True)
+        ):
+            found.add(make_key("virtualization.virtualmachine", pk))
+        for pk in (
+            _visible(Device.objects.all(), user)
+            .filter(cluster__in=cluster_pks)
+            .values_list("pk", flat=True)
+        ):
+            found.add(make_key(DEVICE, pk))
 
     service_pks = keys_by_label.get("ipam.service")
     if service_pks:

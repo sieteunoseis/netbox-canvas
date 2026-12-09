@@ -510,4 +510,8 @@ export const DE: Record<string, string> = {
   "Expand group": "Gruppe aufklappen",
   "Collapse group (hide its objects)": "Gruppe einklappen (Objekte ausblenden)",
   "{count} objects": "{count} Objekte",
+  "Add missing objects": "Fehlende Objekte hinzufügen",
+  "Objects related to what is on the canvas but not placed yet. Choose which kinds to add.": "Objekte, die mit dem Canvas-Inhalt zusammenhängen, aber noch nicht platziert sind. Wähle, welche Arten hinzugefügt werden.",
+  "Add {count} object(s)": "{count} Objekt(e) hinzufügen",
+  "and {count} more": "und {count} weitere",
 };

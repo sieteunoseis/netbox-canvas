@@ -42,6 +42,7 @@ import { CanvasWizard, type ScaffoldResult } from './components/CanvasWizard';
 import { scaffoldLayout } from './scaffold';
 import { checkData } from './datacheck';
 import { looksLikeProxy } from './templates';
+import { AddMissingModal } from './components/AddMissingModal';
 import { ReplaceModal } from './components/ReplaceModal';
 import { PreviewCard } from './components/PreviewCard';
 import { ImportModal } from './components/ImportModal';
@@ -198,6 +199,7 @@ function Editor({ config }: { config: EditorConfig }) {
   const [snapToGrid, toggleSnap] = useStoredFlag('nsc:snap', true);
   const [showGuides, toggleGuides] = useStoredFlag('nsc:guides', true);
   const [replaceTarget, setReplaceTarget] = useState<ObjectDescriptor | null>(null);
+  const [missing, setMissing] = useState<{ objects: Record<string, ObjectDescriptor>; keys: string[] } | null>(null);
   const [importing, setImporting] = useState(false);
   const [guides, setGuides] = useState<{ vertical: number | null; horizontal: number | null }>({
     vertical: null, horizontal: null,
@@ -831,15 +833,21 @@ function Editor({ config }: { config: EditorConfig }) {
         notify(t('Nothing to add: all related objects are already on the canvas.'), 'info');
         return;
       }
-      if (keys.length > 40 && !window.confirm(t('Add {count} objects?', { count: keys.length }))) return;
-      addNodes(placeNew(nodesRef.current, keys, objects, grid), objects);
-      notify(t('{count} object(s) added.', { count: keys.length }), 'success');
+      setMissing({ objects, keys });
     } catch (e) {
       notify((e as Error).message, 'danger');
     } finally {
       setBusy(false);
     }
-  }, [addNodes, api, grid, notify]);
+  }, [api, notify]);
+
+  /** Places the objects chosen in the "Add missing" dialog. */
+  const addChosenMissing = useCallback((keys: string[]) => {
+    if (!missing) return;
+    addNodes(placeNew(nodesRef.current, keys, missing.objects, grid), missing.objects);
+    notify(t('{count} object(s) added.', { count: keys.length }), 'success');
+    setMissing(null);
+  }, [addNodes, grid, missing, notify]);
 
   /** Canvas assistant: one group per site, objects in columns, right of what is already on the canvas. */
   const applyScaffold = useCallback((result: ScaffoldResult) => {
@@ -1669,6 +1677,14 @@ function Editor({ config }: { config: EditorConfig }) {
               }), 'success');
               void initialLoad();
             }}
+          />
+        )}
+        {missing && (
+          <AddMissingModal
+            objects={missing.objects}
+            keys={missing.keys}
+            onClose={() => setMissing(null)}
+            onAdd={addChosenMissing}
           />
         )}
         {replaceTarget && (

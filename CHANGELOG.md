@@ -5,6 +5,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.19.1] – 2026-12-09
+
+### Changed
+- *Add missing* opens a dialog instead of adding everything at once (or asking with a browser prompt above 40
+  objects): the related objects are listed by type with their count and names, and only the ticked types are added.
+  Virtual machines and devices are ticked by default; services, IP addresses, applications and connection ends are
+  opt-in.
+
+### Added
+- *Add missing* offers the VMs and hosts of clusters on the canvas, including VMs without a fixed host.
+
 ## [0.19.0] – 2026-12-09
 
 ### Added
