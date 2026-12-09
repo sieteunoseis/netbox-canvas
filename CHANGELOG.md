@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.20.0] – 2026-12-09
+
+### Added
+- Setting `exclude_statuses` (default empty): device and VM statuses that *Add missing* and the canvas assistant never
+  suggest, e.g. `["decommissioning", "offline"]` to keep retired VMs of a cluster off the canvas. Boxes already on a
+  canvas are not affected.
+
 ## [0.19.1] – 2026-12-09
 
 ### Changed

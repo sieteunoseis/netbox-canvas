@@ -24,6 +24,7 @@ from ..models import (
     ConnectionHop,
     ServiceConnection,
 )
+from .test_auto_revisions import plugin_settings
 from .utils import create_base_objects, create_connection, create_test_device
 from ..thumbnail import canvas_svg
 
@@ -876,6 +877,20 @@ class ClusterGraphAPITest(APITestCase):
         response = self.client.get(url, **self.header)
         self.assertHttpStatus(response, status.HTTP_200_OK)
         self.assertTrue({self.vm, self.h1, self.h2} <= set(response.data['objects']))
+
+    def test_missing_skips_excluded_statuses(self):
+        """Setting exclude_statuses: decommissioned VMs and hosts of a cluster are not suggested."""
+        self.grant_view()
+        VirtualMachine.objects.filter(pk=self.o['vm1'].pk).update(status='decommissioning')
+        type(self.o['device2']).objects.filter(pk=self.o['device2'].pk).update(status='offline')
+        canvas = Canvas.objects.create(name='Active only')
+        CanvasNode.objects.create(canvas=canvas, object=self.cluster, x=0, y=0)
+        url = reverse(f'{NAMESPACE}-api:canvas-missing', kwargs={'pk': canvas.pk})
+        with plugin_settings(exclude_statuses=['decommissioning', 'offline']):
+            keys = set(self.client.get(url, **self.header).data['objects'])
+        self.assertIn(self.h1, keys)
+        self.assertNotIn(self.vm, keys)
+        self.assertNotIn(self.h2, keys)
 
     def test_collapsed_group_in_layout(self):
         self.add_permissions(

@@ -912,6 +912,29 @@ def _network_neighbours(user, keys_by_label):
     return found
 
 
+def excluded_statuses():
+    """Device/VM statuses that "add missing" and the canvas assistant never suggest (setting exclude_statuses)."""
+    from netbox.plugins import get_plugin_config
+
+    return [str(v) for v in (get_plugin_config("netbox_service_canvas", "exclude_statuses") or [])]
+
+
+def _without_excluded(keys):
+    """Drops devices and VMs with an excluded status from `keys` (placed boxes are never touched)."""
+    statuses = excluded_statuses()
+    if not statuses:
+        return keys
+    drop = set()
+    for label, model in ((DEVICE, Device), (VM, VirtualMachine)):
+        pks = [int(k.split(":", 1)[1]) for k in keys if k.startswith(label + ":")]
+        if pks:
+            drop.update(
+                make_key(label, pk)
+                for pk in model.objects.filter(pk__in=pks, status__in=statuses).values_list("pk", flat=True)
+            )
+    return [k for k in keys if k not in drop]
+
+
 def missing_keys(user, node_keys):
     """
     Objects related to the nodes of a canvas that are not on it yet:
@@ -926,6 +949,7 @@ def missing_keys(user, node_keys):
       * the device/VM an IP address on the canvas is configured on
       * DNS records of IP addresses on the canvas, and the IP addresses of DNS records on the canvas
       * the switch an endpoint (netbox-endpoints) is plugged into, and the wired endpoints of devices on the canvas
+    Devices and VMs with a status in the setting exclude_statuses are never suggested.
     """
     present = set(node_keys)
     keys_by_label = parse_keys(node_keys)
@@ -1057,7 +1081,7 @@ def missing_keys(user, node_keys):
             found.add(make_key(ct_label(conn.source_type), conn.source_id))
             found.add(make_key(ct_label(conn.target_type), conn.target_id))
 
-    return sorted(found - present)
+    return _without_excluded(sorted(found - present))
 
 
 SCAFFOLD_LIMIT = 500
@@ -1125,6 +1149,10 @@ def scaffold(user, site_id=None, cluster_id=None, tag_id=None, services=True, ap
             pk for pk in VirtualMachine.objects.filter(pk__in=vm_pks, device__isnull=False)
             .values_list("device_id", flat=True)
         )
+    statuses = excluded_statuses()
+    if statuses:
+        device_pks -= set(Device.objects.filter(pk__in=device_pks, status__in=statuses).values_list("pk", flat=True))
+        vm_pks -= set(VirtualMachine.objects.filter(pk__in=vm_pks, status__in=statuses).values_list("pk", flat=True))
     if services:
         for label, pks in ((DEVICE, device_pks), (VM, vm_pks)):
             if not pks:

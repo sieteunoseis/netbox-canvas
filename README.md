@@ -160,6 +160,7 @@ PLUGINS_CONFIG = {
         "auto_revision_window": 30,    # minutes: one automatic revision per author and canvas for a series of changes
         "graylog_max_hosts": 50,       # Graylog tab: at most this many hosts in one query
         "graylog_port_fields": [],     # Graylog fields holding a port, e.g. ["dst_port"]: narrows connection logs to it
+        "exclude_statuses": [],        # device/VM statuses Add missing and the assistant never suggest, e.g. ["decommissioning"]
     },
 }
 ```

@@ -1,6 +1,6 @@
 from netbox.plugins import PluginConfig
 
-__version__ = '0.19.1'
+__version__ = '0.20.0'
 
 
 class ServiceCanvasConfig(PluginConfig):
@@ -35,6 +35,9 @@ class ServiceCanvasConfig(PluginConfig):
         # Graylog message fields holding a port, e.g. ["dst_port", "port"]: a connection's logs are then narrowed to
         # its port. Empty: only to the two hosts.
         "graylog_port_fields": [],
+        # Device/VM statuses never suggested by "Add missing" and the canvas assistant, e.g. ["decommissioning",
+        # "offline"]. Boxes already on a canvas are not affected.
+        "exclude_statuses": [],
     }
 
     def ready(self):
