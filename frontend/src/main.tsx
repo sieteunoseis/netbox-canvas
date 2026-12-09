@@ -12,7 +12,7 @@ function mount() {
   const configId = root.dataset.configId ?? 'nsc-editor-config';
   const raw = document.getElementById(configId)?.textContent;
   if (!raw) {
-    root.textContent = 'Service Canvas: configuration missing.';
+    root.textContent = 'Canvas: configuration missing.';
     return;
   }
   const config = JSON.parse(raw) as EditorConfig;

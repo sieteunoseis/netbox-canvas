@@ -5,6 +5,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.20.1] – 2026-12-09
+
+### Changed
+- Renamed to *Canvas* in the UI: sidebar menu, plugin name, REST API root and the "NetBox Canvas" footer of
+  PDF/YAML exports and the share image.
+- Sidebar menu: two groups instead of three, *Drawing* (Canvases, Applications, Shapes) and *Connections*, so no
+  heading repeats the item below it.
+
 ## [0.20.0] – 2026-12-09
 
 ### Added

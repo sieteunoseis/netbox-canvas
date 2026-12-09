@@ -44,7 +44,7 @@ def create_revision(canvas, user, note=''):
 
 def revision_yaml(revision):
     header = (
-        f'# NetBox Service Canvas export of "{revision.canvas.name}", revision {revision.number} '
+        f'# NetBox Canvas export of "{revision.canvas.name}", revision {revision.number} '
         f'({revision.created:%Y-%m-%d}{", " + revision.author if revision.author else ""}).\n'
         '# Import it in the editor toolbar to restore this revision or to copy it onto another canvas.\n'
     )

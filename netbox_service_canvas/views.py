@@ -503,7 +503,7 @@ class CanvasShareImageView(View):
         '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="60" viewBox="0 0 420 60" '
         'font-family="Helvetica, Arial, sans-serif"><rect x="1" y="1" width="418" height="58" rx="6" fill="#f8f9fa" '
         'stroke="#adb5bd" stroke-dasharray="6 4"/><text x="210" y="27" font-size="14" text-anchor="middle" '
-        'fill="#495057">NetBox Service Canvas: this image link is no longer valid</text>'
+        'fill="#495057">NetBox Canvas: this image link is no longer valid</text>'
         '<text x="210" y="45" font-size="11" '
         'text-anchor="middle" fill="#868e96">It was revoked or regenerated. Ask for a new link.</text></svg>'
     )

@@ -76,7 +76,7 @@ there, read [No plugins installed yet?](#no-plugins-installed-yet) first.
    docker compose up -d
    ```
 
-5. Check: the menu shows *Plugins → Service Canvas*. Create a canvas and open its *Editor* tab. If the editor stays at
+5. Check: the menu shows *Canvas* (or *Plugins → Canvas* with `top_level_menu: False`). Create a canvas and open its *Editor* tab. If the editor stays at
    "Loading canvas…", see [Troubleshooting](#troubleshooting).
 
 #### No plugins installed yet?
@@ -231,7 +231,7 @@ Then reload the editor once with Ctrl+F5.
 
 ## How it works
 
-1. Go to *Plugins → Service Canvas → Canvases → Add* and give the canvas a name, for example *Homelab*.
+1. Go to *Canvas → Canvases → Add* and give the canvas a name, for example *Homelab*.
 2. Open the *Editor* tab.
 3. Drag devices and VMs from the sidebar onto the canvas, then click **Add missing** to pull in their services.
 4. Drag from the dot on the right of a node to another node to create a connection.

@@ -1100,7 +1100,7 @@ function Editor({ config }: { config: EditorConfig }) {
       pdf.setFontSize(9);
       pdf.setTextColor(102, 115, 130);
       pdf.text(t('As of {date}', { date: new Date().toLocaleString(locale()) }), margin, margin + 11.5);
-      pdf.text('NetBox Service Canvas', pageW - margin, margin + 6, { align: 'right' });
+      pdf.text('NetBox Canvas', pageW - margin, margin + 6, { align: 'right' });
       pdf.setDrawColor(220, 225, 231);
       pdf.line(margin, margin + headerH - 2, pageW - margin, margin + headerH - 2);
 

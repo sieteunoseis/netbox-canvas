@@ -50,7 +50,7 @@ class ActionPermission(BasePermission):
 
 class ServiceCanvasRootView(APIRootView):
     def get_view_name(self):
-        return 'Service Canvas'
+        return 'Canvas'
 
 
 class ApplicationViewSet(NetBoxModelViewSet):

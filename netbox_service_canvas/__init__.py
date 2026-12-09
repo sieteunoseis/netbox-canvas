@@ -1,11 +1,11 @@
 from netbox.plugins import PluginConfig
 
-__version__ = '0.20.0'
+__version__ = '0.20.1'
 
 
 class ServiceCanvasConfig(PluginConfig):
     name = "netbox_service_canvas"
-    verbose_name = "Service Canvas"
+    verbose_name = "Canvas"
     description = (
         "Interactive canvas for services, their hosts and the connections between them"
     )
@@ -20,7 +20,7 @@ class ServiceCanvasConfig(PluginConfig):
         "grid_size": 10,
         # Default shape of connection lines: "curved", "straight" or "step". Single lines can override it in the editor.
         "edge_line_style": "curved",
-        # True: own sidebar menu "Service Canvas". False: items listed under NetBox's shared "Plugins" menu.
+        # True: own sidebar menu "Canvas". False: items listed under NetBox's shared "Plugins" menu.
         "top_level_menu": True,
         # Device node icons by role slug, e.g. {"core-switch": "mdi-switch"}; other roles are guessed
         "role_icons": {},
