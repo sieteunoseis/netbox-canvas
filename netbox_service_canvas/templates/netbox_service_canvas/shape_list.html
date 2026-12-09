@@ -1,0 +1,111 @@
+{% extends 'generic/object_list.html' %}
+{% load helpers i18n service_canvas %}
+{% comment %}
+  Shape list as cards: a preview drawn like the shape appears on a canvas (a box, or a large icon with a label),
+  with its style, URL, Docker binding and the number of canvases it is on. A toggle switches to NetBox's regular
+  table (?view=table), which keeps bulk edit, export and table configuration. Filters work in both views.
+{% endcomment %}
+
+{% block extra_controls %}
+  <div class="btn-group" role="group" aria-label="{% trans 'View' %}">
+    <a href="{% canvas_querystring view=None page=None %}" class="btn btn-sm {% if request.GET.view != 'table' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+      <i class="mdi mdi-view-grid-outline"></i> {% trans "Cards" %}
+    </a>
+    <a href="{% canvas_querystring view='table' %}" class="btn btn-sm {% if request.GET.view == 'table' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+      <i class="mdi mdi-table"></i> {% trans "Table" %}
+    </a>
+  </div>
+{% endblock extra_controls %}
+
+{% block content %}
+  {% if request.GET.view == 'table' %}
+    {{ block.super }}
+  {% else %}
+    {% include 'netbox_service_canvas/inc/card_styles.html' %}
+    <div class="tab-pane show active" id="object-list" role="tabpanel" aria-labelledby="object-list-tab">
+      <form method="get" class="mb-3" role="search">
+        {% for key, values in request.GET.lists %}
+          {% if key != 'q' and key != 'page' %}
+            {% for value in values %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+          {% endif %}
+        {% endfor %}
+        <div class="input-group" style="max-width: 32rem;">
+          <span class="input-group-text"><i class="mdi mdi-magnify"></i></span>
+          <input type="search" name="q" class="form-control" value="{{ request.GET.q }}"
+                 placeholder="{% trans 'Search shapes' %}" aria-label="{% trans 'Search' %}"
+                 {% if not request.GET.q %}autofocus{% endif %}>
+          {% if request.GET.q %}
+            <a href="{% canvas_querystring q=None page=None %}" class="btn btn-outline-secondary" title="{% trans 'Clear search' %}"><i class="mdi mdi-close"></i></a>
+          {% endif %}
+          <button type="submit" class="btn btn-primary">{% trans "Search" %}</button>
+        </div>
+      </form>
+      {% if filter_form %}
+        {% applied_filters model filter_form request.GET %}
+      {% endif %}
+      <div class="row row-cards g-3">
+        {% placed_counts table.page.object_list as counts %}
+        {% for row in table.page.object_list %}
+          {% with shape=row.record used=counts|stale_for:row.record.pk %}
+            <div class="col-12 col-md-6 col-xl-4 col-xxl-3">
+              <div class="card h-100">
+                <a href="{{ shape.get_absolute_url }}" class="nsc-shape-preview rounded-top border-bottom text-reset text-decoration-none"
+                   style="--nsc-shape-color: {% if shape.color %}#{{ shape.color }}{% else %}var(--tblr-primary){% endif %};">
+                  {% if shape.style == 'icon' %}
+                    <div class="nsc-shape-big"><i class="mdi {{ shape|card_icon }}"></i><span>{{ shape.name }}</span></div>
+                  {% else %}
+                    <div class="nsc-shape-box"><i class="mdi {{ shape|card_icon }}"></i><span>{{ shape.name }}</span></div>
+                  {% endif %}
+                </a>
+                <div class="card-body d-flex flex-column">
+                  <h3 class="card-title mb-1">
+                    <a href="{{ shape.get_absolute_url }}">{{ shape.name }}</a>
+                    <span class="badge text-bg-secondary ms-1">{{ shape.get_style_display }}</span>
+                    {% if shape.compose_service %}<span class="badge text-bg-info ms-1" title="{% trans 'Bound to Docker containers' %}"><i class="mdi mdi-docker"></i> Docker</span>{% endif %}
+                  </h3>
+                  {% if shape.description %}<div class="text-muted small mb-2">{{ shape.description|truncatechars:140 }}</div>{% endif %}
+                  {% if shape.compose_service %}
+                    <div class="small text-muted mb-2"><i class="mdi mdi-docker"></i>
+                      {{ shape.compose_service }}{% if shape.compose_project %} &middot; {{ shape.compose_project }}{% endif %}{% if shape.docker_host %} &middot; {{ shape.docker_host }}{% else %} &middot; {% trans "any host" %}{% endif %}
+                    </div>
+                  {% endif %}
+                  {% if shape.web_url %}
+                    <div class="small mb-2 text-truncate"><i class="mdi mdi-open-in-new"></i> <a href="{{ shape.web_url }}" target="_blank" rel="noopener">{{ shape.web_url }}</a></div>
+                  {% endif %}
+                  <div class="small text-muted mt-auto">
+                    <i class="mdi mdi-vector-square"></i> {% blocktrans count count=used|default:0 %}on {{ count }} canvas{% plural %}on {{ count }} canvases{% endblocktrans %}
+                    &middot; {% trans "updated" %} {{ shape.last_updated|timesince }} {% trans "ago" %}
+                  </div>
+                </div>
+                <div class="card-footer d-flex gap-2">
+                  <a href="{{ shape.get_absolute_url }}" class="btn btn-sm btn-outline-secondary"><i class="mdi mdi-information-outline"></i> {% trans "Details" %}</a>
+                  {% if perms.netbox_service_canvas.change_shape %}
+                    <a href="{% url 'plugins:netbox_service_canvas:shape_edit' pk=shape.pk %}" class="btn btn-sm btn-outline-primary"><i class="mdi mdi-pencil"></i> {% trans "Edit" %}</a>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% endwith %}
+        {% empty %}
+          <div class="col-12"><div class="card card-body text-muted">{% trans "No shapes found." %}</div></div>
+        {% endfor %}
+      </div>
+      {% if table.page.has_other_pages %}
+        <div class="d-flex justify-content-between align-items-center mt-3">
+          <div class="text-muted small">
+            {% blocktrans with start=table.page.start_index end=table.page.end_index total=table.page.paginator.count %}{{ start }}–{{ end }} of {{ total }}{% endblocktrans %}
+          </div>
+          <div class="btn-group">
+            {% if table.page.has_previous %}<a class="btn btn-sm btn-outline-secondary" href="{% canvas_querystring page=table.page.previous_page_number %}"><i class="mdi mdi-chevron-left"></i> {% trans "Previous" %}</a>{% endif %}
+            {% if table.page.has_next %}<a class="btn btn-sm btn-outline-secondary" href="{% canvas_querystring page=table.page.next_page_number %}">{% trans "Next" %} <i class="mdi mdi-chevron-right"></i></a>{% endif %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+    {% if filter_form %}
+      <div class="tab-pane show" id="filters-form" role="tabpanel" aria-labelledby="filters-form-tab">
+        {% include 'inc/filter_list.html' %}
+      </div>
+    {% endif %}
+  {% endif %}
+{% endblock content %}

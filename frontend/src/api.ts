@@ -128,6 +128,7 @@ export interface ApplicationData {
   status?: string;
   version?: string;
   icon?: string;
+  color?: string;
   web_url?: string;
   description?: string;
   services?: number[];

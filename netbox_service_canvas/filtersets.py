@@ -6,12 +6,11 @@ from django.utils.translation import gettext as _
 from dcim.models import Device, Site
 from ipam.models import Service
 from netbox.filtersets import ChangeLoggedModelFilterSet, NetBoxModelFilterSet, PrimaryModelFilterSet
-from utilities.filters import MultiValueContentTypeFilter, MultiValueNumberFilter
+from utilities.filters import MultiValueCharFilter, MultiValueContentTypeFilter, MultiValueNumberFilter
 from utilities.filtersets import register_filterset
 from virtualization.models import Cluster, VirtualMachine
 
 from .choices import (
-    ApplicationIconChoices,
     ApplicationStatusChoices,
     ConnectionDirectionChoices,
     ConnectionKindChoices,
@@ -224,7 +223,7 @@ class CanvasNodeFilterSet(ChangeLoggedModelFilterSet):
 @register_filterset
 class ApplicationFilterSet(PrimaryModelFilterSet):
     status = django_filters.MultipleChoiceFilter(choices=ApplicationStatusChoices)
-    icon = django_filters.MultipleChoiceFilter(choices=ApplicationIconChoices)
+    icon = MultiValueCharFilter()
     service_id = django_filters.ModelMultipleChoiceFilter(
         field_name='services',
         queryset=Service.objects.all(),

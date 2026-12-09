@@ -34,3 +34,35 @@ def canvas_stale_issues(context, rows):
 @register.filter
 def stale_for(issues, pk):
     return issues.get(pk) if issues else None
+
+
+@register.simple_tag
+def placed_counts(rows):
+    """{pk: number of canvases the object is placed on} for the shapes or applications of a table page (one query)."""
+    from django.contrib.contenttypes.models import ContentType
+    from django.db.models import Count
+
+    from ..models import CanvasNode
+
+    records = [getattr(row, 'record', row) for row in rows]
+    if not records:
+        return {}
+    ct = ContentType.objects.get_for_model(type(records[0]))
+    return dict(
+        CanvasNode.objects.filter(object_type=ct, object_id__in=[r.pk for r in records])
+        .values('object_id')
+        .annotate(n=Count('canvas', distinct=True))
+        .values_list('object_id', 'n')
+    )
+
+
+@register.filter
+def card_icon(obj):
+    """MDI icon class of a shape or application for server-rendered cards; brand logos (si-…) live only in the editor
+    bundle and show a generic icon here."""
+    default = 'mdi-apps' if obj._meta.model_name == 'application' else 'mdi-shape-outline'
+    if getattr(obj, 'compose_service', '') and not obj.icon:
+        return 'mdi-docker'
+    if not obj.icon or obj.icon.startswith('si-'):
+        return default
+    return obj.icon

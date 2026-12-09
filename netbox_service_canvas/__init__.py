@@ -1,6 +1,6 @@
 from netbox.plugins import PluginConfig
 
-__version__ = '0.20.1'
+__version__ = '0.21.0'
 
 
 class ServiceCanvasConfig(PluginConfig):

@@ -3,8 +3,10 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from netbox.models import PrimaryModel
+from utilities.fields import ColorField
 
-from ..choices import ApplicationIconChoices, ApplicationStatusChoices
+from ..choices import ApplicationStatusChoices
+from .shapes import SHAPE_ICON_VALIDATOR
 
 __all__ = (
     'Application',
@@ -39,12 +41,21 @@ class Application(PrimaryModel):
         blank=True,
         help_text=_('Where users reach the application, e.g. https://grafana.example.com'),
     )
+    # Any Material Design icon or Simple Icons brand logo, like shapes; the editor's picker suggests common ones
     icon = models.CharField(
         verbose_name=_('icon'),
-        max_length=50,
-        choices=ApplicationIconChoices,
+        max_length=100,
         blank=True,
-        help_text=_('Icon shown on the canvas'),
+        validators=(SHAPE_ICON_VALIDATOR,),
+        help_text=_('e.g. mdi-database, mdi-web or si-cisco'),
+    )
+    # db_default: netbox-dev and prod share one database; prod on an older release inserts applications without it
+    color = ColorField(
+        verbose_name=_('color'),
+        blank=True,
+        default='',
+        db_default='',
+        help_text=_('Icon color; empty uses the brand color or the theme color'),
     )
     services = models.ManyToManyField(
         to='ipam.Service',
@@ -53,7 +64,7 @@ class Application(PrimaryModel):
         verbose_name=_('services'),
     )
 
-    clone_fields = ('status', 'version', 'icon')
+    clone_fields = ('status', 'version', 'icon', 'color')
 
     class Meta:
         ordering = ('name',)

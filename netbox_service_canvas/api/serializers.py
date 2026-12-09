@@ -66,7 +66,7 @@ class ApplicationSerializer(PrimaryModelSerializer):
     class Meta:
         model = Application
         fields = (
-            'id', 'url', 'display_url', 'display', 'name', 'status', 'version', 'icon', 'web_url', 'services',
+            'id', 'url', 'display_url', 'display', 'name', 'status', 'version', 'icon', 'color', 'web_url', 'services',
             'description', 'owner', 'comments', 'tags', 'custom_fields', 'created', 'last_updated',
         )
         brief_fields = ('id', 'url', 'display', 'name', 'status', 'version', 'icon', 'description')

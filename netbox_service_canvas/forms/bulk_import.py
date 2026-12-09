@@ -14,7 +14,6 @@ from utilities.forms.fields import (
 from virtualization.models import Cluster
 
 from ..choices import (
-    ApplicationIconChoices,
     ApplicationStatusChoices,
     ConnectionDirectionChoices,
     ConnectionKindChoices,
@@ -137,11 +136,11 @@ class ApplicationImportForm(PrimaryModelImportForm):
         required=False,
         help_text=_('active (default), planned, staging, decommissioning or offline'),
     )
-    icon = CSVChoiceField(
+    icon = forms.CharField(
         label=_('Icon'),
-        choices=ApplicationIconChoices,
+        max_length=100,
         required=False,
-        help_text=_('Icon name, e.g. mdi-database'),
+        help_text=_('Icon name, e.g. mdi-database or si-cisco'),
     )
     services = CSVModelMultipleChoiceField(
         label=_('Services (IDs)'),
@@ -154,7 +153,8 @@ class ApplicationImportForm(PrimaryModelImportForm):
     class Meta:
         model = Application
         fields = (
-            'name', 'status', 'version', 'icon', 'web_url', 'services', 'description', 'owner', 'comments', 'tags',
+            'name', 'status', 'version', 'icon', 'color', 'web_url', 'services', 'description', 'owner', 'comments',
+            'tags',
         )
 
     def clean_status(self):

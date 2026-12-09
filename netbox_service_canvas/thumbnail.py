@@ -200,7 +200,7 @@ def _node_style(desc, pal):
     if kind == "service":
         return pal["card_alt"], status, 14, False, status
     if kind == "application":
-        return pal["app"], status, 10, True, "#9c27b0"
+        return pal["app"], status, 10, True, _color((desc.get("application") or {}).get("color"), "#9c27b0")
     if kind in ("prefix", "vlan"):
         return pal["net"], "#0d9488", 6, True, "#0d9488"
     if kind == "dnsrecord":

@@ -33,6 +33,8 @@ export interface ApplicationInfo {
   version: string;
   /** Material Design icon class, e.g. "mdi-database"; empty = default icon. */
   icon?: string;
+  /** Icon color (hex without "#"); empty = brand or theme color. */
+  color?: string;
   web_url: string;
   description: string;
   service_keys: string[];

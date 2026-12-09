@@ -195,6 +195,7 @@ class ApplicationListView(generic.ObjectListView):
     filterset = filtersets.ApplicationFilterSet
     filterset_form = forms.ApplicationFilterForm
     table = tables.ApplicationTable
+    template_name = "netbox_service_canvas/application_list.html"
 
 
 @register_model_view(Application)
@@ -261,6 +262,7 @@ class ShapeListView(generic.ObjectListView):
     filterset = filtersets.ShapeFilterSet
     filterset_form = forms.ShapeFilterForm
     table = tables.ShapeTable
+    template_name = "netbox_service_canvas/shape_list.html"
 
 
 @register_model_view(Shape)

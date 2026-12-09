@@ -4,6 +4,7 @@ import { useEditor } from '../context';
 import { SHAPE_LABEL, makeKey } from '../graph';
 import { t } from '../i18n';
 import { Modal } from './Modal';
+import { ColorInput } from './ColorInput';
 import { ShapeIconPicker } from './ShapeIconPicker';
 
 interface FieldsProps {
@@ -59,22 +60,7 @@ export function ShapeFields({ value, onChange, disabled }: FieldsProps) {
       </div>
       <div className="mb-3">
         <span className="form-label d-block">{t('Color')} <span className="text-muted">({t('optional')})</span></span>
-        <div className="d-flex align-items-center gap-2">
-          <input
-            type="color"
-            className="form-control form-control-color"
-            value={`#${value.color || '607d8b'}`}
-            disabled={disabled}
-            onChange={(e) => set({ color: e.target.value.slice(1).toLowerCase() })}
-          />
-          {value.color ? (
-            <button type="button" className="btn btn-sm btn-ghost-secondary" disabled={disabled} onClick={() => set({ color: '' })}>
-              {t('Use default')}
-            </button>
-          ) : (
-            <span className="text-muted small">{t('Default: brand color or theme color')}</span>
-          )}
-        </div>
+        <ColorInput value={value.color ?? ''} disabled={disabled} onChange={(color) => set({ color })} />
       </div>
       <div className="mb-3">
         <label className="form-label" htmlFor="nsc-shape-url">URL <span className="text-muted">({t('optional')})</span></label>

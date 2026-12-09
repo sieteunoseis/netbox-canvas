@@ -1,0 +1,13 @@
+{% comment %}Styles of the shape and application cards: a preview drawn like the object on a canvas.{% endcomment %}
+<style>
+  .nsc-shape-preview { height: 150px; display: flex; align-items: center; justify-content: center;
+    background: var(--tblr-bg-surface-secondary, rgba(127, 127, 127, .08)); }
+  .nsc-shape-box { display: flex; align-items: center; gap: .6rem; min-width: 180px; max-width: 85%;
+    padding: .6rem .8rem; border: 1px solid var(--tblr-border-color); border-left: 4px solid var(--nsc-shape-color);
+    border-radius: .4rem; background: var(--tblr-bg-surface); box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
+  .nsc-shape-box i { font-size: 1.8rem; color: var(--nsc-shape-color); }
+  .nsc-shape-box span { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nsc-shape-big { display: flex; flex-direction: column; align-items: center; max-width: 85%; }
+  .nsc-shape-big i { font-size: 4.5rem; line-height: 1; color: var(--nsc-shape-color); }
+  .nsc-shape-big span { font-size: .8rem; font-weight: 600; text-align: center; overflow-wrap: anywhere; }
+</style>

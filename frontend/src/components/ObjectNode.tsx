@@ -160,7 +160,7 @@ function ObjectNodeComponent({ id, data, selected }: NodeProps<ObjectNodeType>) 
       )}
       <Handle type="target" position={Position.Left} isConnectable={connectable} />
       <div className="nsc-node-head">
-        <Icon name={nodeIcon(desc)} color={desc.shape?.color} />
+        <Icon name={nodeIcon(desc)} color={desc.shape?.color || desc.application?.color} />
         <span className="nsc-node-name" title={desc.name}>{desc.name}</span>
         <span className="nsc-node-type">{nodeTypeLabel(desc)}</span>
       </div>

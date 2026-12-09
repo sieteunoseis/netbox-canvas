@@ -5,6 +5,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.21.0] – 2026-12-09
+
+### Changed
+- Application icons are no longer limited to a fixed list; the icon filter takes any value.
+
+### Added
+- Shapes list as cards (default; *Table* toggle keeps NetBox's table with bulk edit and export): each card previews
+  the shape the way it is drawn on a canvas (a box, or a large icon with its label) in its color, with its style,
+  description, URL, Docker binding and the number of canvases it is on. Brand logos (`si-…`) show a generic icon
+  here; they are drawn only in the editor.
+- Applications list as cards too: status, version, services, URL and canvases, with a preview in the application's
+  icon and color.
+- Applications take any icon like shapes: every Material Design icon or a Simple Icons brand logo (e.g. `si-cisco`),
+  picked in the editor from the application icons, brands or a typed `mdi-…` name. New optional icon *color*
+  (migration 0019, with a database default for the shared database), shown on the canvas and in the preview image.
+
 ## [0.20.1] – 2026-12-09
 
 ### Changed

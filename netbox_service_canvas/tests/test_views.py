@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.contrib.contenttypes.models import ContentType
 from django.test import override_settings
 from django.urls import reverse
@@ -18,6 +19,7 @@ from ..models import (
     CanvasRevision,
     ConnectionHop,
     ServiceConnection,
+    Shape,
 )
 from .utils import create_base_objects, create_connection
 
@@ -511,6 +513,45 @@ class CanvasTilesTest(TestCase):
         table = self.client.get(url + '?view=table')
         self.assertNotContains(table, 'nsc-canvas-tiles')
         self.assertContains(table, 'Tiles')
+
+    def test_shape_cards_and_table(self):
+        self.add_permissions('netbox_service_canvas.view_shape')
+        cloud = Shape.objects.create(name='Vendor cloud', icon='mdi-cloud-outline', color='2196f3', style='icon')
+        Shape.objects.create(name='Worker', compose_service='windmill_worker')
+        CanvasNode.objects.create(canvas=self.canvas, object=cloud, x=0, y=0)
+        url = reverse('plugins:netbox_service_canvas:shape_list')
+        cards = self.client.get(url)
+        self.assertHttpStatus(cards, 200)
+        self.assertContains(cards, 'nsc-shape-big')        # large icon style
+        self.assertContains(cards, 'nsc-shape-box')        # card style
+        self.assertContains(cards, 'mdi-cloud-outline')
+        self.assertContains(cards, 'mdi-docker')           # Docker shape without an icon
+        self.assertContains(cards, 'on 1 canvas')
+        table = self.client.get(url + '?view=table')
+        self.assertNotContains(table, 'nsc-shape-box')
+        self.assertContains(table, 'Vendor cloud')
+
+    def test_application_cards_and_table(self):
+        self.add_permissions('netbox_service_canvas.view_application')
+        app = Application.objects.create(name='Catalyst Center', icon='si-cisco', color='1ba0d7', version='2.3')
+        Application.objects.create(name='Grafana', icon='mdi-chart-line')
+        CanvasNode.objects.create(canvas=self.canvas, object=app, x=0, y=0)
+        url = reverse('plugins:netbox_service_canvas:application_list')
+        cards = self.client.get(url)
+        self.assertHttpStatus(cards, 200)
+        self.assertContains(cards, 'class="nsc-shape-box"', count=2)
+        self.assertContains(cards, 'mdi-chart-line')
+        self.assertContains(cards, 'mdi-apps')            # brand logo falls back to the generic icon
+        self.assertContains(cards, '#1ba0d7')
+        self.assertContains(cards, 'on 1 canvas')
+        table = self.client.get(url + '?view=table')
+        self.assertNotContains(table, 'nsc-shape-box')
+
+    def test_application_icon_validation(self):
+        app = Application(name='Bad icon', icon='fa-cog')
+        with self.assertRaises(DjangoValidationError):
+            app.full_clean()
+        Application(name='Brand', icon='si-cisco').full_clean()
 
     def test_dashboard_widget(self):
         from django.test import RequestFactory

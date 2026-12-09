@@ -67,6 +67,7 @@ HopObjectUnion = Annotated[
 
 @strawberry_django.type(models.Application, fields='__all__', filters=ApplicationFilter, pagination=True)
 class ApplicationType(PrimaryObjectType):
+    color: str
     services: list[ServiceT]
 
 

@@ -201,6 +201,7 @@ def describe(obj, label=None):
         data["application"] = {
             "version": obj.version,
             "icon": obj.icon,
+            "color": obj.color,
             "web_url": obj.web_url,
             "description": obj.description,
             "service_keys": [make_key(SERVICE, pk) for pk in sorted(service_ids)],

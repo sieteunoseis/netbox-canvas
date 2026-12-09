@@ -4,7 +4,9 @@ import { APPLICATION_STATUSES } from '../choices';
 import { useEditor } from '../context';
 import { APPLICATION_LABEL, makeKey } from '../graph';
 import { Modal, Section } from './Modal';
-import { IconPicker } from './IconPicker';
+import { APPLICATION_ICONS } from '../choices';
+import { ColorInput } from './ColorInput';
+import { ShapeIconPicker } from './ShapeIconPicker';
 import { MultiObjectPicker } from './ObjectPicker';
 import { t } from '../i18n';
 
@@ -21,6 +23,7 @@ export function NewApplicationModal({ initialServices, onClose, onCreated }: Pro
   const [status, setStatus] = useState('active');
   const [version, setVersion] = useState('');
   const [icon, setIcon] = useState('');
+  const [color, setColor] = useState('');
   const [webUrl, setWebUrl] = useState('');
   const [description, setDescription] = useState('');
   const [services, setServices] = useState(initialServices);
@@ -40,6 +43,7 @@ export function NewApplicationModal({ initialServices, onClose, onCreated }: Pro
         status,
         version: version.trim(),
         icon,
+        color,
         web_url: webUrl.trim(),
         description: description.trim(),
         services: services.map((s) => s.id),
@@ -115,7 +119,11 @@ export function NewApplicationModal({ initialServices, onClose, onCreated }: Pro
           </div>
           <div className="mb-3">
             <span className="form-label d-block">{t('Icon')}</span>
-            <IconPicker value={icon} onChange={setIcon} idPrefix="nsc-app-icon" />
+            <ShapeIconPicker value={icon} onChange={setIcon} color={color} generic={APPLICATION_ICONS} defaultIcon="mdi-apps" />
+          </div>
+          <div className="mb-3">
+            <span className="form-label d-block">{t('Color')} <span className="text-muted">({t('optional')})</span></span>
+            <ColorInput value={color} onChange={setColor} />
           </div>
           <div>
             <label className="form-label" htmlFor="nsc-app-description">{t('Description')} <span className="text-muted">({t('optional')})</span></label>

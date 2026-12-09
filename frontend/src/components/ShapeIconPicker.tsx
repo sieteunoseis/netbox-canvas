@@ -9,21 +9,27 @@ interface Props {
   onChange: (icon: string) => void;
   color?: string;
   disabled?: boolean;
+  /** Icons on the "Generic" tab; default: the shape icons. */
+  generic?: Array<[string, string]>;
+  /** Icon used when the value is empty (picking it stores ""). */
+  defaultIcon?: string;
 }
 
 const MAX_BRANDS = 120;
 
-/** Icon picker for shapes: generic icons, brand logos (searchable) or any "mdi-…" name typed in. */
-export function ShapeIconPicker({ value, onChange, color, disabled }: Props) {
+/** Icon picker for shapes and applications: generic icons, brand logos (searchable) or any "mdi-…" name typed in. */
+export function ShapeIconPicker({
+  value, onChange, color, disabled, generic: genericIcons = GENERIC_SHAPE_ICONS, defaultIcon = DEFAULT_SHAPE_ICON,
+}: Props) {
   const [tab, setTab] = useState<'generic' | 'brands'>(value.startsWith('si-') ? 'brands' : 'generic');
   const [q, setQ] = useState('');
   const brands = useBrandIcons(tab === 'brands');
-  const current = value || DEFAULT_SHAPE_ICON;
+  const current = value || defaultIcon;
   const needle = q.trim().toLowerCase();
 
   const generic = useMemo(
-    () => GENERIC_SHAPE_ICONS.filter(([icon, label]) => !needle || label.toLowerCase().includes(needle) || icon.includes(needle)),
-    [needle],
+    () => genericIcons.filter(([icon, label]) => !needle || label.toLowerCase().includes(needle) || icon.includes(needle)),
+    [genericIcons, needle],
   );
   const brandList = useMemo(() => {
     const mdi = MDI_BRAND_ICONS.filter(([icon, label]) => !needle || label.toLowerCase().includes(needle) || icon.includes(needle));
@@ -76,7 +82,7 @@ export function ShapeIconPicker({ value, onChange, color, disabled }: Props) {
             className={`nsc-icon-option${current === icon ? ' active' : ''}`}
             title={`${t(label)} (${icon})`}
             disabled={disabled}
-            onClick={() => onChange(icon === DEFAULT_SHAPE_ICON ? '' : icon)}
+            onClick={() => onChange(icon === defaultIcon ? '' : icon)}
           >
             <Icon name={icon} />
           </button>

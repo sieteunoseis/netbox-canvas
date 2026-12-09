@@ -10,7 +10,6 @@ from utilities.forms.widgets import BulkEditNullBooleanSelect
 from virtualization.models import Cluster
 
 from ..choices import (
-    ApplicationIconChoices,
     ApplicationStatusChoices,
     ConnectionDirectionChoices,
     ConnectionKindChoices,
@@ -135,17 +134,22 @@ class ApplicationBulkEditForm(PrimaryModelBulkEditForm):
         required=False,
     )
 
-    icon = forms.ChoiceField(
+    icon = forms.CharField(
         label=_('Icon'),
-        choices=add_blank_choice(ApplicationIconChoices),
+        max_length=100,
+        required=False,
+        validators=(SHAPE_ICON_VALIDATOR,),
+    )
+    color = ColorField(
+        label=_('Color'),
         required=False,
     )
 
     model = Application
     fieldsets = (
-        FieldSet('status', 'version', 'icon', 'description'),
+        FieldSet('status', 'version', 'icon', 'color', 'description'),
     )
-    nullable_fields = ('version', 'icon', 'description', 'comments')
+    nullable_fields = ('version', 'icon', 'color', 'description', 'comments')
 
 
 class ShapeBulkEditForm(PrimaryModelBulkEditForm):

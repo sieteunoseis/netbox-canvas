@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ApiError, type ShapeData } from '../api';
-import { APPLICATION_STATUSES, SERVICE_TRANSPORTS } from '../choices';
+import { APPLICATION_ICONS, APPLICATION_STATUSES, SERVICE_TRANSPORTS } from '../choices';
 import { useEditor } from '../context';
 import { hasLogs, logsUrl } from '../integrations';
 import { flowLabel } from '../graph';
@@ -8,7 +8,8 @@ import type { Cable, Flow, ObjectDescriptor, Portal } from '../types';
 import { parsePorts } from '../util';
 import { MultiObjectPicker } from './ObjectPicker';
 import { nodeIcon, nodeTypeLabel, statusColorVar } from './ObjectNode';
-import { IconPicker } from './IconPicker';
+import { ColorInput } from './ColorInput';
+import { ShapeIconPicker } from './ShapeIconPicker';
 import { Icon } from './Icon';
 import { ShapeFields, cleanShape, dockerValid, shapeUrlValid } from './ShapeModal';
 import { t } from '../i18n';
@@ -183,7 +184,7 @@ function ShapeEditor({ desc, onChanged }: { desc: ObjectDescriptor; onChanged: (
 function ApplicationEditor({ desc, onChanged }: { desc: ObjectDescriptor; onChanged: () => void }) {
   const { api, notify } = useEditor();
   const [form, setForm] = useState<{
-    name: string; status: string; version: string; icon: string; web_url: string; description: string;
+    name: string; status: string; version: string; icon: string; color: string; web_url: string; description: string;
     services: Array<{ id: number; display: string }>;
   } | null>(null);
   const [initial, setInitial] = useState<string>('');
@@ -201,6 +202,7 @@ function ApplicationEditor({ desc, onChanged }: { desc: ObjectDescriptor; onChan
             ? (app.status as { value: string }).value : String(app.status ?? 'active'),
           version: app.version ?? '',
           icon: app.icon ?? '',
+          color: app.color ?? '',
           web_url: app.web_url ?? '',
           description: app.description ?? '',
           services: app.services.map((s) => ({ id: s.id, display: s.display })),
@@ -228,6 +230,7 @@ function ApplicationEditor({ desc, onChanged }: { desc: ObjectDescriptor; onChan
         status: form.status,
         version: form.version.trim(),
         icon: form.icon,
+        color: form.color,
         web_url: form.web_url.trim(),
         description: form.description.trim(),
         services: form.services.map((s) => s.id),
@@ -265,7 +268,12 @@ function ApplicationEditor({ desc, onChanged }: { desc: ObjectDescriptor; onChan
       </div>
       <div className="mb-2">
         <span className="form-label small d-block">{t('Icon')}</span>
-        <IconPicker value={form.icon} idPrefix="nsc-node-app-icon" onChange={(icon) => setForm({ ...form, icon })} />
+        <ShapeIconPicker value={form.icon} color={form.color} generic={APPLICATION_ICONS} defaultIcon="mdi-apps"
+          onChange={(icon) => setForm({ ...form, icon })} />
+      </div>
+      <div className="mb-2">
+        <span className="form-label small d-block">{t('Color')}</span>
+        <ColorInput value={form.color} onChange={(color) => setForm({ ...form, color })} />
       </div>
       <div className="mb-2">
         <label className="form-label small" htmlFor="nsc-node-app-url">URL</label>
