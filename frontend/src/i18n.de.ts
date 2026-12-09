@@ -502,4 +502,12 @@ export const DE: Record<string, string> = {
   "Renumber": "Umnummerieren",
   "Delete step": "Schritt löschen",
   "Step badges: each click on the canvas places the next number (on a box: attached to it); Esc ends": "Schrittmarken: jeder Klick auf die Fläche setzt die nächste Nummer (auf ein Kästchen: daran angeheftet); Esc beendet",
+  "Clusters": "Cluster",
+  "Virtualization cluster from NetBox (VMware, Proxmox, …). Its hosts and VMs are linked automatically. VMs without a fixed host keep running while at least one host of the cluster is up (degraded).": "Virtualisierungs-Cluster aus NetBox (VMware, Proxmox, …). Seine Hosts und VMs werden automatisch verbunden. VMs ohne festen Host laufen weiter, solange mindestens ein Host des Clusters läuft (eingeschränkt).",
+  "in cluster": "im Cluster",
+  "Degraded (less redundancy)": "Eingeschränkt (weniger Redundanz)",
+  "degraded (cluster lost some hosts)": "eingeschränkt (Cluster hat Hosts verloren)",
+  "Expand group": "Gruppe aufklappen",
+  "Collapse group (hide its objects)": "Gruppe einklappen (Objekte ausblenden)",
+  "{count} objects": "{count} Objekte",
 };

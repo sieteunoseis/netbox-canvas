@@ -188,7 +188,7 @@ def _layout_data(canvas):
         'groups': [
             {
                 'id': g.pk, 'name': g.name, 'color': g.color,
-                'x': g.x, 'y': g.y, 'width': g.width, 'height': g.height,
+                'x': g.x, 'y': g.y, 'width': g.width, 'height': g.height, 'collapsed': g.collapsed,
             }
             for g in canvas.groups.all()
         ],
@@ -311,6 +311,8 @@ class LayoutWriter:
             }
             if 'color' in data:
                 values['color'] = data['color']
+            if 'collapsed' in data:
+                values['collapsed'] = data['collapsed']
             if data.get('id'):
                 group = self.groups.get(data['id'])
                 if group is None:

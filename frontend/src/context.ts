@@ -8,6 +8,7 @@ export interface GroupUpdate {
   color?: string;
   width?: number;
   height?: number;
+  collapsed?: boolean;
 }
 
 export interface NoteUpdate {

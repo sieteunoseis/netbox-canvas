@@ -55,6 +55,7 @@ const TYPE_HINTS: Record<string, string> = {
   dnsrecord: 'DNS record (netbox-vitalqip, synced from QIP), e.g. a CNAME for a GSLB name. Linked to the IP addresses (VIPs) it resolves to; unreachable once all of them are down.',
   endpoint: 'Endpoint (netbox-endpoints), e.g. a badge, phone or operator PC. Can be a connection source or target; a wired endpoint is drawn on the switch it is plugged into and fails with it.',
   shape: 'Generic box for something that is not in NetBox (cloud, PCs, camera, SaaS vendor). Reusable on other canvases; can be a connection source or target.',
+  cluster: 'Virtualization cluster from NetBox (VMware, Proxmox, …). Its hosts and VMs are linked automatically. VMs without a fixed host keep running while at least one host of the cluster is up (degraded).',
   canvas: 'Link to another canvas. Double-click to open it. Connections to objects that are only on that canvas are drawn to this node.',
 };
 

@@ -38,6 +38,7 @@ KINDS = {
     "ipam.vlan": "vlan",
     "ipam.ipaddress": "ip",
     "circuits.circuit": "circuit",
+    "virtualization.cluster": "cluster",
     "netbox_service_canvas.canvas": "canvas",
     "netbox_vitalqip.dnsrecord": "dnsrecord",
     "netbox_endpoints.endpoint": "endpoint",
@@ -89,6 +90,8 @@ def _qualifier(label, obj):
         return obj.site.slug if obj.site_id else ""
     if label == "virtualization.virtualmachine":
         return obj.cluster.name if obj.cluster_id else ""
+    if label == "virtualization.cluster":
+        return obj.group.name if obj.group_id else ""
     if label in ("ipam.prefix", "ipam.ipaddress"):
         return obj.vrf.name if obj.vrf_id else ""
     if label == "ipam.vlan":
@@ -285,6 +288,7 @@ def export_canvas(canvas, user):
                 "y": _num(g.y),
                 "width": _num(g.width),
                 "height": _num(g.height),
+                **({"collapsed": True} if g.collapsed else {}),
             }
             for g in sorted(groups.values(), key=lambda g: g.pk)
         ],
@@ -444,6 +448,7 @@ def _import_groups(canvas, items, summary):
             "y": _num_field(item, "y", where, 0),
             "width": _num_field(item, "width", where, 400),
             "height": _num_field(item, "height", where, 300),
+            "collapsed": bool(item.get("collapsed", False)),
         }
         if item.get("color"):
             values["color"] = str(item["color"])

@@ -289,6 +289,10 @@ several canvases. If an object is deleted in NetBox, it disappears from every ca
   - **affected** (orange): everything that depends on one of them, or whose connection runs through a failed hop,
   - **unreachable** (yellow): everything behind a failed proxy, behind a switch that was its only cable, or whose
     networks on the canvas have all failed. A prefix fails with its VLAN; a failing member never takes a network down.
+  - **degraded** (less redundancy): a VM that only has a cluster (no fixed host) while some hosts of its cluster are
+    still up. It fails once all of them are down; a VM pinned to a host fails with that host.
+- **Clusters** from NetBox can be placed on a canvas; their hosts and VMs are linked automatically. Groups can be
+  collapsed into a compact box, so a cluster with hundreds of VMs stays readable.
 - Everything comes from the documentation in NetBox. Nothing is pinged or measured, see
   [What this is not](#what-this-is-not).
 

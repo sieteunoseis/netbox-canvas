@@ -5,6 +5,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.19.0] – 2026-12-09
+
+### Added
+- Virtualization clusters as a node type (sidebar, replace, YAML `cluster`, preview image, canvas assistant), ported
+  from upstream netbox-service-canvas 0.9.0 (#20). Hosts (`Device.cluster`) and VMs (`VirtualMachine.cluster`) on
+  the canvas are linked to their cluster by derived "in cluster" lines. A host that a VM of the cluster is pinned to
+  counts as a cluster host too, also without `Device.cluster`.
+- Impact analysis follows VM → host → cluster: a failed cluster takes its VMs down; a VM without a fixed host is
+  **degraded** while at least one host of its cluster is left and fails once all are down.
+- Collapsible groups: a group can be drawn as a compact box showing how many objects it hides and their worst
+  impact, so clusters with hundreds of VMs stay readable (`CanvasGroup.collapsed`).
+
+### Changed
+- Migration 0018: `CanvasGroup.collapsed` (with a database default, so older releases on a shared database keep
+  working) and clusters added to the node types (limit_choices_to only).
+
 ## [0.18.0] – 2026-12-06
 
 ### Added
