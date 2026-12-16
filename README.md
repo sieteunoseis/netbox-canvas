@@ -274,6 +274,11 @@ several canvases. If an object is deleted in NetBox, it disappears from every ca
   camera or a SaaS vendor. Pick a generic icon or one of about 3,500 brand logos
   ([Simple Icons](https://simpleicons.org), plus Microsoft, AWS, Slack and other logos from NetBox's icon font), with an
   optional color and URL. Shapes are reusable across canvases and can be connected like any other object.
+- **Custom icons**: upload your own pictures (PNG, SVG, WebP or JPEG, at most 512 KB) under *Canvas → Custom
+  Icons*, e.g. product logos that neither set carries, and use them on shapes, applications and canvas links as
+  `custom-<slug>` or from the *Custom* tab of the editor's icon picker. Square pictures with a transparent background
+  look best. Uploaded pictures keep their own colors; the preview image and draw.io/Excalidraw exports show a generic
+  icon instead.
 - **Connections** between services, devices, VMs, applications, shapes, IP addresses (e.g. load balancer VIPs) and circuits, with direction, protocol, port, a description of
   the data and status (active, planned, …).
 - **Proxy connections**: mark a connection as *Proxy* when the target is only reachable through the source, for
@@ -302,6 +307,9 @@ several canvases. If an object is deleted in NetBox, it disappears from every ca
 - **Physical layer**: the cables documented in NetBox are drawn between devices, with the interface names as label.
   Paths through patch panels count as one link. Toggle it in the toolbar. Click a cable to see its links and to bend
   it, attach its ends to other points or give it a color on this canvas; the cables themselves are edited in NetBox.
+- **Canvas links**: place another canvas on a canvas as a box that opens it; connections to its objects end at the
+  box. Each canvas sets how links to it look: an icon (generic, brand logo or custom icon), a color, and card or large
+  icon style.
 - **Search** in the toolbar: find an object by name, host, IP or port and jump to it.
 - **Node panel**: details, connections and cables of the selected object, quick edit for services and applications,
   links to the NetBox pages.
@@ -380,6 +388,8 @@ application in the same dialog.
 | New service, "runs on", quick edit | `add` / `change` on *ipam › service* |
 | Applications | `add` / `change` on *application* |
 | Shapes | `add` / `change` on *shape* |
+| Custom icons | `add` / `change` / `delete` on *custom icon* |
+| Icon and style of a linked canvas (from its box) | `change` on *canvas* |
 
 Users without change permission see the canvas in view-only mode.
 

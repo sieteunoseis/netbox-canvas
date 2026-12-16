@@ -53,4 +53,6 @@ The token's user needs, in `netbox_service_canvas`: `change_canvas`; add, change
 - Give every connection's `source` and `target` a box in the same file. The import does not check this: an end that
   is not on the canvas still creates a real connection in NetBox, just not drawn here.
 - Keep notes short; they are sticky notes on the drawing, not documentation.
-- `watermark` (e.g. `CONFIDENTIAL`) and `footer: {show: true}` are canvas settings — set them only when asked.
+- `watermark` (e.g. `CONFIDENTIAL`), `footer: {show: true}` and `link` (icon/color/style other canvases draw a link
+  to this one with) are canvas settings — set them only when asked. Icons `custom-<slug>` must already be uploaded
+  (Canvas → Custom Icons); never invent a slug.
