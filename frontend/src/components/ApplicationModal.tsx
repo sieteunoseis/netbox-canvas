@@ -7,6 +7,7 @@ import { Modal, Section } from './Modal';
 import { APPLICATION_ICONS } from '../choices';
 import { ColorInput } from './ColorInput';
 import { ShapeIconPicker } from './ShapeIconPicker';
+import { StyleToggle } from './ShapeModal';
 import { MultiObjectPicker } from './ObjectPicker';
 import { t } from '../i18n';
 
@@ -24,6 +25,7 @@ export function NewApplicationModal({ initialServices, onClose, onCreated }: Pro
   const [version, setVersion] = useState('');
   const [icon, setIcon] = useState('');
   const [color, setColor] = useState('');
+  const [style, setStyle] = useState('card');
   const [webUrl, setWebUrl] = useState('');
   const [description, setDescription] = useState('');
   const [services, setServices] = useState(initialServices);
@@ -44,6 +46,7 @@ export function NewApplicationModal({ initialServices, onClose, onCreated }: Pro
         version: version.trim(),
         icon,
         color,
+        style,
         web_url: webUrl.trim(),
         description: description.trim(),
         services: services.map((s) => s.id),
@@ -124,6 +127,10 @@ export function NewApplicationModal({ initialServices, onClose, onCreated }: Pro
           <div className="mb-3">
             <span className="form-label d-block">{t('Color')} <span className="text-muted">({t('optional')})</span></span>
             <ColorInput value={color} onChange={setColor} />
+          </div>
+          <div className="mb-3">
+            <span className="form-label d-block">{t('Style')}</span>
+            <StyleToggle value={style} onChange={setStyle} />
           </div>
           <div>
             <label className="form-label" htmlFor="nsc-app-description">{t('Description')} <span className="text-muted">({t('optional')})</span></label>

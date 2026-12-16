@@ -161,13 +161,20 @@ def _icon(name, x, y, size, color):
     return f'<path transform="translate({x:.1f},{y:.1f}) scale({k:.3f})" d="{d}" fill="{color}"/>'
 
 
+def _icon_info(desc):
+    """Shape or application data of a node that can be drawn as a large icon."""
+    if not desc:
+        return {}
+    return desc.get("shape") or desc.get("application") or {}
+
+
 def _is_icon_shape(desc):
-    return bool(desc) and desc.get("type") == "shape" and (desc.get("shape") or {}).get("style") == "icon"
+    return bool(desc) and desc.get("type") in ("shape", "application") and _icon_info(desc).get("style") == "icon"
 
 
 def _icon_shape(desc, x, y, w, h, pal):
-    """A shape in the large icon style: no box, a big icon filling the space above a centred caption."""
-    color = _color((desc.get("shape") or {}).get("color"), pal["fg"])
+    """A shape or application in the large icon style: no box, a big icon filling the space above a centred caption."""
+    color = _color(_icon_info(desc).get("color"), pal["fg"])
     docker = desc.get("docker")
     caption_h = 16 + (14 if docker else 0)
     size = max(16, min(w - 8, h - caption_h - 6))
@@ -573,12 +580,19 @@ def canvas_svg(canvas, user, theme="light"):
 
     for kind, spec in DERIVED.items():
         for edge in edges.get(kind, []):
+            # Cable lines keep the bends, attachment points and color drawn in the editor (key = cable edge id)
+            style = (styles.get(edge["id"]) or {}) if kind == "cables" else {}
+            dash = spec["dash"]
+            if kind == "cables" and not edge.get("active", True):
+                dash = "8 4"
             line(
                 edge["source"],
                 edge["target"],
-                spec["color"],
+                _color(style.get("color"), spec["color"]),
                 spec["width"],
-                spec["dash"],
+                dash,
+                points=style.get("points") or (),
+                sides=(style.get("from"), style.get("to")),
             )
 
     for flow in edges.get("flows", []):

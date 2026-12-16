@@ -251,7 +251,8 @@ several canvases. If an object is deleted in NetBox, it disappears from every ca
 ### Model your services
 
 - **Applications**: a new NetBox object for software made of one or more services, for example Grafana, with status,
-  version, URL and one of 24 icons (database, web, DNS, backup, media, …).
+  version, URL, any icon or brand logo and a color. Like shapes, an application is drawn as a card or as a large icon
+  with its name under it.
 - **Shapes**: a generic box for anything that is not in NetBox, such as the internet, a cloud, operator PCs, a
   camera or a SaaS vendor. Pick a generic icon or one of about 3,500 brand logos
   ([Simple Icons](https://simpleicons.org), plus Microsoft, AWS, Slack and other logos from NetBox's icon font), with an
@@ -270,6 +271,10 @@ several canvases. If an object is deleted in NetBox, it disappears from every ca
   and routers of what is already on the canvas. Groups, sticky notes, automatic layout, minimap and autosave.
 - **Bendable, colourable lines**: drag the + points of a selected line to route it around other nodes, and pick a
   colour and a shape (curved, straight or step) per line and canvas.
+- **Attachment points**: each box has six points to attach a line to (two on the top and bottom edges, one on the
+  left and right). Draw a new connection from the point it should start at and drop it on the point it should end at,
+  or anywhere on the target box to let it pick the nearest point. Select a line and click a point on either box to
+  move that end; lines without a chosen point attach to the side facing the other box.
 - **Networks**: place prefixes and VLANs on the canvas. Devices and VMs with an IP address in a prefix, or an
   interface in a VLAN, are linked to it automatically ("member of"), and a prefix is linked to its VLAN. Only the most
   specific prefix on the canvas counts, so a /16 and a /24 do not both get a line. **Add missing** on a network pulls
@@ -278,7 +283,8 @@ several canvases. If an object is deleted in NetBox, it disappears from every ca
   VIP runs on the device or VM it is configured on and is linked to its prefix; draw a **Proxy** connection from the
   VIP to its backends. Circuits are drawn as nodes or used as hops.
 - **Physical layer**: the cables documented in NetBox are drawn between devices, with the interface names as label.
-  Paths through patch panels count as one link. Toggle it in the toolbar.
+  Paths through patch panels count as one link. Toggle it in the toolbar. Click a cable to see its links and to bend
+  it, attach its ends to other points or give it a color on this canvas; the cables themselves are edited in NetBox.
 - **Search** in the toolbar: find an object by name, host, IP or port and jump to it.
 - **Node panel**: details, connections and cables of the selected object, quick edit for services and applications,
   links to the NetBox pages.

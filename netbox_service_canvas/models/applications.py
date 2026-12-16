@@ -6,7 +6,7 @@ from netbox.models import PrimaryModel
 from utilities.fields import ColorField
 
 from ..choices import ApplicationStatusChoices
-from .shapes import SHAPE_ICON_VALIDATOR
+from .shapes import SHAPE_ICON_VALIDATOR, ShapeStyleChoices
 
 __all__ = (
     'Application',
@@ -57,6 +57,15 @@ class Application(PrimaryModel):
         db_default='',
         help_text=_('Icon color; empty uses the brand color or the theme color'),
     )
+    # Drawn like a shape: a box, or a large icon with the name under it. db_default for the shared database (above)
+    style = models.CharField(
+        verbose_name=_('style'),
+        max_length=10,
+        choices=ShapeStyleChoices.choices,
+        default=ShapeStyleChoices.CARD,
+        db_default=ShapeStyleChoices.CARD,
+        help_text=_('Card: a box like other objects. Large icon: a big icon with a small label under it.'),
+    )
     services = models.ManyToManyField(
         to='ipam.Service',
         related_name='service_canvas_applications',
@@ -64,7 +73,7 @@ class Application(PrimaryModel):
         verbose_name=_('services'),
     )
 
-    clone_fields = ('status', 'version', 'icon', 'color')
+    clone_fields = ('status', 'version', 'icon', 'color', 'style')
 
     class Meta:
         ordering = ('name',)

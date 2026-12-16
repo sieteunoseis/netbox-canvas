@@ -255,21 +255,9 @@ def export_canvas(canvas, user):
             ]
             if hops:
                 item["hops"] = hops
-            style = styles.get(str(conn.pk))
-            if style:
-                line = {}
-                if style.get("points"):
-                    line["points"] = [
-                        [_num(p["x"]), _num(p["y"])] for p in style["points"]
-                    ]
-                for field in ("color", "line"):
-                    if style.get(field):
-                        line["shape" if field == "line" else field] = style[field]
-                for field in ("animate", "from", "to", "step"):
-                    if style.get(field):
-                        line[field] = style[field]
-                if line:
-                    item["line"] = line
+            line = _line_from_style(styles.get(str(conn.pk)))
+            if line:
+                item["line"] = line
             connections.append(item)
 
     return {
@@ -305,7 +293,102 @@ def export_canvas(canvas, user):
             for n in canvas.notes.order_by("pk")
         ],
         "connections": connections,
+        **({"cables": cables} if (cables := _export_cables(styles, user)) else {}),
     }
+
+
+def _line_from_style(style):
+    """The "line" entry of a connection or cable in the YAML file, from its stored edge style."""
+    if not style:
+        return {}
+    line = {}
+    if style.get("points"):
+        line["points"] = [[_num(p["x"]), _num(p["y"])] for p in style["points"]]
+    for field in ("color", "line"):
+        if style.get(field):
+            line["shape" if field == "line" else field] = style[field]
+    for field in ("animate", "from", "to", "step"):
+        if style.get(field):
+            line[field] = style[field]
+    return line
+
+
+def _style_from_line(line):
+    """Stored edge style of a "line" entry of the YAML file (empty dict: nothing to store)."""
+    line = line or {}
+    style = {}
+    if line.get("points"):
+        style["points"] = [{"x": float(pt[0]), "y": float(pt[1])} for pt in line["points"]]
+    if line.get("color"):
+        style["color"] = str(line["color"]).lstrip("#")
+    if line.get("shape"):
+        style["line"] = str(line["shape"])
+    if line.get("animate"):
+        style["animate"] = True
+    for field in ("from", "to"):
+        if line.get(field) in EDGE_SIDES:
+            style[field] = line[field]
+    if line.get("step"):
+        style["step"] = int(line["step"])
+    if style:
+        style.setdefault("points", [])
+    return style
+
+
+def _export_cables(styles, user):
+    """
+    Look of the cable lines drawn on this canvas (bends, attachment points, color), keyed by the two devices: cables
+    themselves come from NetBox. Stored under "cable:<lower device pk>-<higher device pk>"; that one is listed first.
+    """
+    from dcim.models import Device
+
+    keyed = {}
+    for key, style in styles.items():
+        match = graph.CABLE_KEY.fullmatch(str(key))
+        if match:
+            keyed[(int(match[1]), int(match[2]))] = style
+    if not keyed:
+        return []
+    pks = {pk for pair in keyed for pk in pair}
+    qs = Device.objects.all() if user is None else Device.objects.restrict(user, "view")
+    devices = {d.pk: d for d in qs.filter(pk__in=pks)}
+    result = []
+    for (a, b), style in sorted(keyed.items()):
+        line = _line_from_style(style)
+        if a in devices and b in devices and line:
+            result.append(
+                {
+                    "devices": [ref("dcim.device", devices[a]), ref("dcim.device", devices[b])],
+                    "line": line,
+                }
+            )
+    return result
+
+
+def _import_cables(user, items):
+    """Edge styles of the "cables" entries; the devices may have other pks here, so the key and ends are rebuilt."""
+    styles = {}
+    for index, item in enumerate(items):
+        where = f"cables[{index}]"
+        devices = (item or {}).get("devices")
+        if not isinstance(devices, list) or len(devices) != 2:
+            raise ValidationError({where: _('Expected "devices" with two devices.')})
+        ends = [resolve(d, user, f"{where}.devices[{i}]") for i, d in enumerate(devices)]
+        if any(label != "dcim.device" for label, _obj in ends):
+            raise ValidationError({where: _("Cables join two devices.")})
+        style = _style_from_line(item.get("line"))
+        if not style:
+            continue
+        a, b = ends[0][1].pk, ends[1][1].pk
+        if a == b:
+            continue
+        if a > b:  # listed the other way round here: the line starts at the second device
+            a, b = b, a
+            style["from"], style["to"] = style.pop("to", None), style.pop("from", None)
+            style = {k: v for k, v in style.items() if v is not None}
+            style["points"] = list(reversed(style["points"]))
+        styles[f"cable:{a}-{b}"] = style
+    return styles
 
 
 def export_yaml(canvas, user):
@@ -406,7 +489,13 @@ def import_canvas(canvas, user, data, dry_run=False):
         styles = _import_connections(
             canvas, user, data.get("connections") or [], placed, summary
         )
+        if "cables" in data:
+            styles.update(_import_cables(user, data.get("cables") or []))
         canvas.refresh_from_db()
+        if "cables" not in data:  # files from before 0.22.0: keep the cable lines' look drawn here
+            styles.update(
+                {k: v for k, v in (canvas.edge_styles or {}).items() if graph.CABLE_KEY.fullmatch(str(k))}
+            )
         canvas.snapshot()
         canvas.edge_styles = styles
         meta = data.get("canvas") or {}
@@ -599,25 +688,8 @@ def _import_connections(canvas, user, items, placed, summary):
                 summary["connections"]["unchanged"] += 1
         if "hops" in item:
             _import_hops(conn, user, item["hops"] or [], where)
-        line = item.get("line") or {}
-        style = {}
-        if line.get("points"):
-            style["points"] = [
-                {"x": float(pt[0]), "y": float(pt[1])} for pt in line["points"]
-            ]
-        if line.get("color"):
-            style["color"] = str(line["color"]).lstrip("#")
-        if line.get("shape"):
-            style["line"] = str(line["shape"])
-        if line.get("animate"):
-            style["animate"] = True
-        for field in ("from", "to"):
-            if line.get(field) in EDGE_SIDES:
-                style[field] = line[field]
-        if line.get("step"):
-            style["step"] = int(line["step"])
+        style = _style_from_line(item.get("line"))
         if style:
-            style.setdefault("points", [])
             styles[str(conn.pk)] = style
     return styles
 

@@ -5,6 +5,31 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.22.0] – 2026-12-16
+
+### Added
+- Cable lines can be selected ([#5](https://github.com/sieteunoseis/netbox-canvas/issues/5)): click one to open its
+  panel with the links it stands for (each linked to its NetBox cable), and to bend it, attach either end to one of
+  the six points of its box, give it a color or another line shape on this canvas. Stored in the canvas's line styles
+  under the cable id (`cable:<device>-<device>`), drawn in the preview image and exported to YAML as `cables:` (keyed by
+  the two devices). YAML files without `cables:` keep the cable lines' look already drawn.
+- Applications can be drawn as a large icon like shapes ([#7](https://github.com/sieteunoseis/netbox-canvas/issues/7)):
+  new *style* (Card / Large icon, migration 0020 with a database default for the shared database) in the NetBox form,
+  bulk edit and import, the REST API, GraphQL filter, list table, the editor's new-application dialog and node panel,
+  the application cards and the preview image.
+
+### Changed
+- Drawing a connection is easier ([#5](https://github.com/sieteunoseis/netbox-canvas/issues/5)): every box has a dot
+  at each of the six attachment points (larger, and shown on all boxes while a line is drawn). A line drawn from one
+  dot to another keeps those points as its ends; dropping it anywhere on the target box connects too, attached to the
+  nearest point. Dots snap within 30 px.
+- The line color, shape and attachment-point controls are shared by the connection and cable panels.
+
+### Fixed
+- Brand logos (`si-…`) on the shape and application cards: a small script (`brands.js`, < 1 kB) swaps the generic icon
+  for the Simple Icons logo, sharing the editor's icon chunk, which only loads on pages with a brand icon. Without an
+  own color the card's accent takes the brand color.
+
 ## [0.21.0] – 2026-12-09
 
 ### Changed

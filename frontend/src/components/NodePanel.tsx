@@ -11,7 +11,7 @@ import { nodeIcon, nodeTypeLabel, statusColorVar } from './ObjectNode';
 import { ColorInput } from './ColorInput';
 import { ShapeIconPicker } from './ShapeIconPicker';
 import { Icon } from './Icon';
-import { ShapeFields, cleanShape, dockerValid, shapeUrlValid } from './ShapeModal';
+import { ShapeFields, StyleToggle, cleanShape, dockerValid, shapeUrlValid } from './ShapeModal';
 import { t } from '../i18n';
 
 interface Props {
@@ -184,8 +184,8 @@ function ShapeEditor({ desc, onChanged }: { desc: ObjectDescriptor; onChanged: (
 function ApplicationEditor({ desc, onChanged }: { desc: ObjectDescriptor; onChanged: () => void }) {
   const { api, notify } = useEditor();
   const [form, setForm] = useState<{
-    name: string; status: string; version: string; icon: string; color: string; web_url: string; description: string;
-    services: Array<{ id: number; display: string }>;
+    name: string; status: string; version: string; icon: string; color: string; style: string; web_url: string;
+    description: string; services: Array<{ id: number; display: string }>;
   } | null>(null);
   const [initial, setInitial] = useState<string>('');
   const [busy, setBusy] = useState(false);
@@ -203,6 +203,7 @@ function ApplicationEditor({ desc, onChanged }: { desc: ObjectDescriptor; onChan
           version: app.version ?? '',
           icon: app.icon ?? '',
           color: app.color ?? '',
+          style: app.style || 'card',
           web_url: app.web_url ?? '',
           description: app.description ?? '',
           services: app.services.map((s) => ({ id: s.id, display: s.display })),
@@ -231,6 +232,7 @@ function ApplicationEditor({ desc, onChanged }: { desc: ObjectDescriptor; onChan
         version: form.version.trim(),
         icon: form.icon,
         color: form.color,
+        style: form.style,
         web_url: form.web_url.trim(),
         description: form.description.trim(),
         services: form.services.map((s) => s.id),
@@ -274,6 +276,10 @@ function ApplicationEditor({ desc, onChanged }: { desc: ObjectDescriptor; onChan
       <div className="mb-2">
         <span className="form-label small d-block">{t('Color')}</span>
         <ColorInput value={form.color} onChange={(color) => setForm({ ...form, color })} />
+      </div>
+      <div className="mb-2">
+        <span className="form-label small d-block">{t('Style')}</span>
+        <StyleToggle value={form.style} onChange={(style) => setForm({ ...form, style })} />
       </div>
       <div className="mb-2">
         <label className="form-label small" htmlFor="nsc-node-app-url">URL</label>

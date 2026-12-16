@@ -17,6 +17,29 @@ export function shapeUrlValid(url: string | undefined): boolean {
   return !url || /^https?:\/\/\S+$/i.test(url.trim());
 }
 
+/** Card or large icon: how a shape or an application is drawn on the canvas. */
+export function StyleToggle({ value, onChange, disabled, small }: {
+  value: string | undefined; onChange: (style: string) => void; disabled?: boolean; small?: boolean;
+}) {
+  return (
+    <div className="btn-group btn-group-sm" role="radiogroup">
+      {([['card', 'Card', 'mdi-card-outline'], ['icon', 'Large icon', 'mdi-image-outline']] as const).map(([v, label, icon]) => (
+        <button
+          key={v}
+          type="button"
+          role="radio"
+          aria-checked={(value || 'card') === v}
+          className={`btn btn-outline-secondary${(value || 'card') === v ? ' active' : ''}${small ? ' py-0' : ''}`}
+          disabled={disabled}
+          onClick={() => onChange(v)}
+        >
+          <i className={`mdi ${icon}`} /> {t(label)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /** Name, icon, color, URL and description of a shape (used by the "new shape" dialog and the node panel). */
 export function ShapeFields({ value, onChange, disabled }: FieldsProps) {
   const set = (patch: Partial<ShapeData>) => onChange({ ...value, ...patch });
@@ -42,21 +65,7 @@ export function ShapeFields({ value, onChange, disabled }: FieldsProps) {
       </div>
       <div className="mb-3">
         <span className="form-label d-block">{t('Style')}</span>
-        <div className="btn-group btn-group-sm" role="radiogroup">
-          {([['card', 'Card', 'mdi-card-outline'], ['icon', 'Large icon', 'mdi-image-outline']] as const).map(([v, label, icon]) => (
-            <button
-              key={v}
-              type="button"
-              role="radio"
-              aria-checked={(value.style || 'card') === v}
-              className={`btn btn-outline-secondary${(value.style || 'card') === v ? ' active' : ''}`}
-              disabled={disabled}
-              onClick={() => set({ style: v })}
-            >
-              <i className={`mdi ${icon}`} /> {t(label)}
-            </button>
-          ))}
-        </div>
+        <StyleToggle value={value.style} disabled={disabled} onChange={(style) => set({ style })} />
       </div>
       <div className="mb-3">
         <span className="form-label d-block">{t('Color')} <span className="text-muted">({t('optional')})</span></span>

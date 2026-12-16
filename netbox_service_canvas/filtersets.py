@@ -240,7 +240,7 @@ class ApplicationFilterSet(PrimaryModelFilterSet):
 
     class Meta:
         model = Application
-        fields = ('id', 'name', 'version', 'web_url', 'description')
+        fields = ('id', 'name', 'version', 'style', 'web_url', 'description')
 
     def search(self, queryset, name, value):
         if not value.strip():

@@ -61,6 +61,26 @@ export function statusColorVar(color: string | null | undefined): string {
   return `var(--tblr-${color}, ${color})`;
 }
 
+/**
+ * The four attachment points on the top and bottom edge (left/right are the two main handles). A line drawn from or to
+ * one of them is attached there; the ids are the side names stored in a line's "from"/"to" (ends.ts).
+ */
+const CORNERS = [
+  ['top-left', Position.Top, '25%'], ['top-right', Position.Top, '75%'],
+  ['bottom-left', Position.Bottom, '25%'], ['bottom-right', Position.Bottom, '75%'],
+] as const;
+
+function CornerDots({ connectable }: { connectable: boolean }) {
+  if (!connectable) return null;
+  return (
+    <>
+      {CORNERS.map(([id, position, left]) => (
+        <Handle key={id} type="source" id={id} position={position} style={{ left }} isConnectable />
+      ))}
+    </>
+  );
+}
+
 function ObjectNodeComponent({ id, data, selected }: NodeProps<ObjectNodeType>) {
   const { readOnly, perms, removeNode, resetNodeSize, prtgStatus } = useEditor();
   const prtg = prtgStatus[data.key];
@@ -101,27 +121,30 @@ function ObjectNodeComponent({ id, data, selected }: NodeProps<ObjectNodeType>) 
     return (
       <div className={`nsc-node nsc-node-missing${selected ? ' selected' : ''}${impactClass}`} title={data.key}>
         {toolbar}
-        <Handle type="target" position={Position.Left} isConnectable={false} />
+        <Handle type="target" id="left" position={Position.Left} isConnectable={false} />
         <div className="nsc-node-head">
           <i className="mdi mdi-help-circle-outline" />
           <span className="nsc-node-name">{t('Not available')}</span>
         </div>
         <div className="nsc-node-sub">{data.key}: {t('deleted or no permission')}</div>
-        <Handle type="source" position={Position.Right} isConnectable={false} />
+        <Handle type="source" id="right" position={Position.Right} isConnectable={false} />
       </div>
     );
   }
 
-  if (desc.shape?.style === 'icon') {
+  // Shapes and applications can be drawn as a large icon with the name under it
+  const iconOnly = desc.shape?.style === 'icon' || (desc.type === 'application' && desc.application?.style === 'icon');
+  if (iconOnly) {
+    const iconColor = desc.shape?.color || desc.application?.color;
     return (
       <div
-        className={`nsc-node nsc-node-shape nsc-node-icononly${selected ? ' selected' : ''}${data.focused ? ' focused' : ''}${impactClass}${sized ? ' nsc-node-sized' : ''}`}
-        title={desc.subtitle || desc.name}
+        className={`nsc-node nsc-node-${desc.type} nsc-node-icononly${selected ? ' selected' : ''}${data.focused ? ' focused' : ''}${impactClass}${sized ? ' nsc-node-sized' : ''}`}
+        title={desc.status ? `${desc.name} · ${desc.status.label}` : (desc.subtitle || desc.name)}
       >
         {toolbar}
         {resizer}
-        <Handle type="target" position={Position.Left} isConnectable={connectable} />
-        <div className="nsc-node-bigicon"><Icon name={nodeIcon(desc)} color={desc.shape.color} /></div>
+        <Handle type="target" id="left" position={Position.Left} isConnectable={connectable} />
+        <div className="nsc-node-bigicon"><Icon name={nodeIcon(desc)} color={iconColor} /></div>
         <div className="nsc-node-caption" title={desc.name}>{desc.name}</div>
         {desc.docker && (
           <div className="nsc-node-docker" style={{ ['--nsc-status' as string]: statusColorVar(desc.status?.color) }}>
@@ -129,7 +152,8 @@ function ObjectNodeComponent({ id, data, selected }: NodeProps<ObjectNodeType>) 
           </div>
         )}
         {data.impact === 'root' && <span className="nsc-impact-badge"><i className="mdi mdi-lightning-bolt" /> {t('Failure')}</span>}
-        <Handle type="source" position={Position.Right} isConnectable={connectable} />
+        <Handle type="source" id="right" position={Position.Right} isConnectable={connectable} />
+        <CornerDots connectable={connectable} />
       </div>
     );
   }
@@ -158,7 +182,7 @@ function ObjectNodeComponent({ id, data, selected }: NodeProps<ObjectNodeType>) 
           onClick={(e) => e.stopPropagation()}
         />
       )}
-      <Handle type="target" position={Position.Left} isConnectable={connectable} />
+      <Handle type="target" id="left" position={Position.Left} isConnectable={connectable} />
       <div className="nsc-node-head">
         <Icon name={nodeIcon(desc)} color={desc.shape?.color || desc.application?.color} />
         <span className="nsc-node-name" title={desc.name}>{desc.name}</span>
@@ -181,7 +205,8 @@ function ObjectNodeComponent({ id, data, selected }: NodeProps<ObjectNodeType>) 
         {desc.subtitle && !app && <span className="text-truncate">{desc.subtitle}</span>}
       </div>
       {data.impact === 'root' && <span className="nsc-impact-badge"><i className="mdi mdi-lightning-bolt" /> {t('Failure')}</span>}
-      <Handle type="source" position={Position.Right} isConnectable={connectable} />
+      <Handle type="source" id="right" position={Position.Right} isConnectable={connectable} />
+      <CornerDots connectable={connectable} />
     </div>
   );
 }

@@ -153,8 +153,8 @@ class ApplicationImportForm(PrimaryModelImportForm):
     class Meta:
         model = Application
         fields = (
-            'name', 'status', 'version', 'icon', 'color', 'web_url', 'services', 'description', 'owner', 'comments',
-            'tags',
+            'name', 'status', 'version', 'icon', 'color', 'style', 'web_url', 'services', 'description', 'owner',
+            'comments', 'tags',
         )
 
     def clean_status(self):

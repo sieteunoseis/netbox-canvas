@@ -129,6 +129,8 @@ export interface ApplicationData {
   version?: string;
   icon?: string;
   color?: string;
+  /** "card" or "icon" (large icon), like shapes. */
+  style?: string;
   web_url?: string;
   description?: string;
   services?: number[];

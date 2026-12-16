@@ -144,10 +144,15 @@ class ApplicationBulkEditForm(PrimaryModelBulkEditForm):
         label=_('Color'),
         required=False,
     )
+    style = forms.ChoiceField(
+        label=_('Style'),
+        choices=add_blank_choice(ShapeStyleChoices.choices),
+        required=False,
+    )
 
     model = Application
     fieldsets = (
-        FieldSet('status', 'version', 'icon', 'color', 'description'),
+        FieldSet('status', 'version', 'icon', 'color', 'style', 'description'),
     )
     nullable_fields = ('version', 'icon', 'color', 'description', 'comments')
 

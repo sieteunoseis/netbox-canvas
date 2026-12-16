@@ -85,7 +85,7 @@ export type FlowEdgeData =
   | { kind: 'member_of'; memberOf: MemberOf }
   | { kind: 'in_cluster'; inCluster: InCluster }
   | { kind: 'portal'; portal: Portal; flow: Flow; points: EdgeStyle['points']; color?: string; line?: EdgeStyle['line']; animate?: boolean; from?: Side; to?: Side; lane?: number; step?: number }
-  | { kind: 'cable'; cable: Cable };
+  | { kind: 'cable'; cable: Cable; points: EdgeStyle['points']; color?: string; line?: EdgeStyle['line']; from?: Side; to?: Side; lane?: number };
 export type CanvasEdge = Edge<FlowEdgeData>;
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -568,21 +568,37 @@ export function cableLabel(cable: Cable): string {
   return `${a} ↔ ${b}${more > 0 ? ` +${more}` : ''}`;
 }
 
-export function cableEdge(c: Cable): CanvasEdge {
+/**
+ * Style key of a cable line: its edge id ("cable:<device>-<device>"). Connection lines use their connection id, so the
+ * two never collide in Canvas.edge_styles.
+ */
+export const isCableKey = (key: string) => key.startsWith('cable:');
+
+/**
+ * A cable between two devices. Like a connection line it can be selected, bent and attached to one of the six points
+ * of each box; its look is stored under the cable edge id. Cables stay straight unless a shape is chosen.
+ */
+export function cableEdge(c: Cable, style?: EdgeStyle): CanvasEdge {
   return {
     id: c.id,
     source: c.source,
     target: c.target,
-    type: 'straight',
+    type: 'cable',
     className: `nsc-edge-cable${c.active ? '' : ' nsc-edge-cable-inactive'}`,
-    style: { strokeWidth: 3, ...(c.active ? {} : { strokeDasharray: '8 4' }) },
+    style: {
+      strokeWidth: 3,
+      ...(style?.color ? { stroke: `#${style.color}` } : {}),
+      ...(c.active ? {} : { strokeDasharray: '8 4' }),
+    },
     label: cableLabel(c),
     labelBgPadding: [4, 2] as [number, number],
     labelBgBorderRadius: 3,
-    selectable: false,
     focusable: false,
     deletable: false,
-    data: { kind: 'cable', cable: c },
+    data: {
+      kind: 'cable', cable: c, points: style?.points ?? [], color: style?.color, line: style?.line,
+      from: style?.from, to: style?.to, lane: 0,
+    },
   };
 }
 
@@ -595,7 +611,7 @@ export function buildEdges(
   const result: CanvasEdge[] = [];
   if (options.showCables ?? true) {
     for (const c of edges.cables ?? []) {
-      if (present.has(c.source) && present.has(c.target)) result.push(cableEdge(c));
+      if (present.has(c.source) && present.has(c.target)) result.push(cableEdge(c, styles[c.id]));
     }
   }
   if (options.showRunsOn) {
