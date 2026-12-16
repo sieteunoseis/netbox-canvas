@@ -225,14 +225,16 @@
   color: var(--nsc-fg);
 }
 .nsc-root .nsc-node .react-flow__handle {
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   opacity: 0;
   transition: opacity 0.15s;
 }
-/* Lines attach to the nearest side, so the connect dots only show where they are used: hovering or selecting a box */
+/* Lines attach to the nearest side, so the connect dots only show where they are used: hovering or selecting a box.
+   While a line is being drawn, every box shows its dots, so the end can be dropped on the point it should attach to. */
 .nsc-root .react-flow__node:hover .nsc-node .react-flow__handle,
-.nsc-root .react-flow__node.selected .nsc-node .react-flow__handle {
+.nsc-root .react-flow__node.selected .nsc-node .react-flow__handle,
+.nsc-root .react-flow.nsc-connecting .nsc-node .react-flow__handle.connectable {
   opacity: 1;
 }
 .nsc-root .nsc-readonly .nsc-node .react-flow__handle {

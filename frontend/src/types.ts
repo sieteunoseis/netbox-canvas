@@ -35,6 +35,8 @@ export interface ApplicationInfo {
   icon?: string;
   /** Icon color (hex without "#"); empty = brand or theme color. */
   color?: string;
+  /** "card" (default) or "icon": drawn as a large icon with the name under it, like a shape. */
+  style?: string;
   web_url: string;
   description: string;
   service_keys: string[];

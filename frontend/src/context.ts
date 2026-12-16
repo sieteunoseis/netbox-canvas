@@ -40,7 +40,8 @@ export interface EditorContextValue {
   /** PRTG status per box key while the overlay is on (empty otherwise). */
   prtgStatus: Record<string, PrtgEntry>;
   /** Change the look of a connection line on this canvas (saved with the layout). */
-  setEdgeStyle: (flowId: number, update: Partial<EdgeStyle>) => void;
+  /** Update the look of a line: key = connection id, or the cable edge id ("cable:…"). */
+  setEdgeStyle: (key: number | string, update: Partial<EdgeStyle>) => void;
   /** Remove an object node from the canvas (the NetBox object stays). */
   removeNode: (key: string) => void;
   /** Give a resized object node its default size again. */

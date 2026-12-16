@@ -7,6 +7,7 @@ cluster") and, for Prefix and VLAN nodes, the IP addresses and interface VLANs o
 Object keys have the form "<app_label>.<model>:<pk>", e.g. "ipam.service:12".
 """
 
+import re
 from collections import defaultdict
 
 from circuits.models import Circuit
@@ -51,6 +52,8 @@ NODE_TYPE = {
     "netbox_service_canvas.shape": "shape",
 }
 APPLICATION = "netbox_service_canvas.application"
+# Key of a cable line in Canvas.edge_styles: "cable:<lower device pk>-<higher device pk>" (the cable edge id)
+CABLE_KEY = re.compile(r"cable:(\d+)-(\d+)")
 SERVICE = "ipam.service"
 PREFIX = "ipam.prefix"
 VLAN_LABEL = "ipam.vlan"
@@ -202,6 +205,7 @@ def describe(obj, label=None):
             "version": obj.version,
             "icon": obj.icon,
             "color": obj.color,
+            "style": obj.style,
             "web_url": obj.web_url,
             "description": obj.description,
             "service_keys": [make_key(SERVICE, pk) for pk in sorted(service_ids)],

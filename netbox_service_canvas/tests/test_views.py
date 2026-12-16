@@ -163,6 +163,7 @@ class ApplicationViewTest(PluginURLMixin, ViewTestCases.PrimaryObjectViewTestCas
             'name': 'Home Assistant',
             'status': 'planned',
             'version': '2026.11',
+            'style': 'icon',
             'web_url': 'https://ha.example.com',
             'services': [o['speedtest'].pk, o['traefik'].pk],
             'description': 'Smart home',
@@ -542,6 +543,8 @@ class CanvasTilesTest(TestCase):
         self.assertContains(cards, 'class="nsc-shape-box"', count=2)
         self.assertContains(cards, 'mdi-chart-line')
         self.assertContains(cards, 'mdi-apps')            # brand logo falls back to the generic icon
+        self.assertContains(cards, 'data-nsc-brand="cisco" data-nsc-color="1ba0d7"')  # swapped by brands.js
+        self.assertContains(cards, 'dist/brands.js')
         self.assertContains(cards, '#1ba0d7')
         self.assertContains(cards, 'on 1 canvas')
         table = self.client.get(url + '?view=table')

@@ -25,10 +25,11 @@ export default defineConfig(({ mode }) => ({
     modulePreload: false,
     chunkSizeWarningLimit: 1600,
     rollupOptions: {
-      input: resolve(__dirname, 'src/main.tsx'),
+      // canvas.js: the editor; brands.js: brand logos on the shape/application card pages (shares the icon chunk)
+      input: { canvas: resolve(__dirname, 'src/main.tsx'), brands: resolve(__dirname, 'src/brands.ts') },
       output: {
         format: 'es',
-        entryFileNames: 'canvas.js',
+        entryFileNames: '[name].js',
         chunkFileNames: 'chunks/[name]-[hash].js',
         assetFileNames: (info) =>
           (info.names?.[0] ?? info.name ?? '').endsWith('.css') ? 'canvas.css' : 'assets/[name][extname]',

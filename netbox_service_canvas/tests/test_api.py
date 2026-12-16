@@ -110,7 +110,7 @@ class ConnectionHopAPITest(APIViewTestCases.APIViewTestCase):
 class ApplicationAPITest(APIViewTestCases.APIViewTestCase):
     model = Application
     view_namespace = NAMESPACE
-    brief_fields = ['description', 'display', 'icon', 'id', 'name', 'status', 'url', 'version']
+    brief_fields = ['color', 'description', 'display', 'icon', 'id', 'name', 'status', 'style', 'url', 'version']
     graphql_base_name = 'service_canvas_application'
     bulk_update_data = {
         'status': 'planned',
@@ -125,7 +125,7 @@ class ApplicationAPITest(APIViewTestCases.APIViewTestCase):
         cls.create_data = [
             {
                 'name': 'Paperless', 'version': '2.14', 'web_url': 'https://paperless.example.com',
-                'icon': 'mdi-database',
+                'icon': 'mdi-database', 'style': 'icon',
             },
             {'name': 'Traefik', 'status': 'active', 'services': [o['traefik'].pk]},
             {'name': 'Home Assistant', 'status': 'planned', 'services': [o['speedtest'].pk, o['traefik'].pk]},
@@ -385,6 +385,17 @@ class CanvasEdgeStylesAPITest(APITestCase):
         payload = {'edge_styles': {'abc': {'points': []}}}
         response = self.client.put(self.url(), payload, format='json', **self.header)
         self.assertHttpStatus(response, status.HTTP_400_BAD_REQUEST)
+
+    def test_edge_styles_accept_cable_keys(self):
+        self.add_permissions('netbox_service_canvas.view_canvas', 'netbox_service_canvas.change_canvas')
+        payload = {'edge_styles': {'cable:3-7': {'points': [{'x': 10, 'y': 20}], 'from': 'top-left'}}}
+        response = self.client.put(self.url(), payload, format='json', **self.header)
+        self.assertHttpStatus(response, status.HTTP_200_OK)
+        self.canvas.refresh_from_db()
+        self.assertEqual(self.canvas.edge_styles, {'cable:3-7': {'points': [{'x': 10, 'y': 20}], 'from': 'top-left'}})
+        for bad in ('cable:abc', 'cable:3', 'cable:3-7x'):
+            response = self.client.put(self.url(), {'edge_styles': {bad: {'points': []}}}, format='json', **self.header)
+            self.assertHttpStatus(response, status.HTTP_400_BAD_REQUEST)
 
     def test_edge_styles_line_shape(self):
         self.add_permissions('netbox_service_canvas.view_canvas', 'netbox_service_canvas.change_canvas')
@@ -722,6 +733,7 @@ class ApplicationGraphAPITest(APITestCase):
         desc = response.data['objects'][app_key]
         self.assertEqual(desc['type'], 'application')
         self.assertEqual(desc['application']['service_keys'], [grafana])
+        self.assertEqual(desc['application']['style'], 'card')
         self.assertEqual(desc['status']['value'], 'active')
         self.assertEqual(response.data['edges']['part_of'], [
             {'id': f'part_of:{grafana}:{app_key}', 'source': grafana, 'target': app_key},
@@ -1293,6 +1305,37 @@ class CanvasYamlAPITest(APITestCase):
         self.assertEqual((conn['source'], conn['target'], conn['port']), ({'device': 'Device 1'},
                                                                           {'service': 'grafana@Device 2'}, 3000))
         self.assertEqual(conn['line'], {'points': [[500, 70]], 'color': 'd63939'})
+
+    def test_cable_line_style_round_trip(self):
+        self.grant()
+        d1, d2 = sorted((self.o['device1'], self.o['device2']), key=lambda d: d.pk)
+        key = f'cable:{d1.pk}-{d2.pk}'
+        style = {'points': [{'x': 300, 'y': 50}, {'x': 400, 'y': 60}], 'from': 'bottom-left', 'to': 'top-right'}
+        self.canvas.edge_styles = {**self.canvas.edge_styles, key: style}
+        self.canvas.save()
+        data = yaml.safe_load(self.export())
+        self.assertEqual(data['cables'], [{
+            'devices': [{'device': d1.name}, {'device': d2.name}],
+            'line': {'points': [[300, 50], [400, 60]], 'from': 'bottom-left', 'to': 'top-right'},
+        }])
+        # Listed the other way round: the ends and bends are turned around to the stored orientation
+        data['cables'][0]['devices'].reverse()
+        data['cables'][0]['line'] = {'points': [[400, 60], [300, 50]], 'from': 'top-right', 'to': 'bottom-left'}
+        copy = Canvas.objects.create(name='Copy')
+        response = self.do_import(copy, yaml.safe_dump(data))
+        self.assertHttpStatus(response, status.HTTP_200_OK)
+        copy.refresh_from_db()
+        self.assertEqual(copy.edge_styles[key], style)
+
+    def test_import_without_cables_keeps_cable_line_styles(self):
+        self.grant()
+        text = self.export()
+        self.canvas.edge_styles = {**self.canvas.edge_styles, 'cable:1-2': {'points': [], 'color': 'd63939'}}
+        self.canvas.save()
+        response = self.do_import(self.canvas, text)
+        self.assertHttpStatus(response, status.HTTP_200_OK)
+        self.canvas.refresh_from_db()
+        self.assertEqual(self.canvas.edge_styles['cable:1-2'], {'points': [], 'color': 'd63939'})
 
     def test_round_trip_into_a_new_canvas(self):
         self.grant()

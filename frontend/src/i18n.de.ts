@@ -514,4 +514,10 @@ export const DE: Record<string, string> = {
   "Objects related to what is on the canvas but not placed yet. Choose which kinds to add.": "Objekte, die mit dem Canvas-Inhalt zusammenhängen, aber noch nicht platziert sind. Wähle, welche Arten hinzugefügt werden.",
   "Add {count} object(s)": "{count} Objekt(e) hinzufügen",
   "and {count} more": "und {count} weitere",
+  "{count} cables": "{count} Kabel",
+  "Cable": "Kabel",
+  "Not connected": "Nicht verbunden",
+  "Via patch panel": "Über Patchpanel",
+  "Cables come from NetBox; change them there.": "Kabel kommen aus NetBox; dort werden sie geändert.",
+  "Color of cables": "Farbe der Kabel",
 };

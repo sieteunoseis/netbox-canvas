@@ -15,6 +15,7 @@ import {
   useReactFlow,
   type Connection,
   type Edge,
+  type FinalConnectionState,
   type OnBeforeDelete,
   type NodeChange,
   type OnNodeDrag,
@@ -27,6 +28,7 @@ import { NewApplicationModal } from './components/ApplicationModal';
 import { NewShapeModal } from './components/ShapeModal';
 import { AnalysisPanel, type AnalysisTab } from './components/AnalysisPanel';
 import { ConnectDialog } from './components/ConnectDialog';
+import { CablePanel } from './components/CablePanel';
 import { EdgePanel } from './components/EdgePanel';
 import { Footer } from './components/Footer';
 import { Watermark } from './components/Watermark';
@@ -93,6 +95,7 @@ import {
   type NoteNode as NoteNodeType,
   type ObjectNode as ObjectNodeType,
 } from './graph';
+import { SIDES, type Side } from './ends';
 import { autoLayout } from './layout';
 import { undoKey, useUndoHistory } from './history';
 import { LINE_SHAPES, PROTOCOLS } from './choices';
@@ -106,7 +109,7 @@ import { sceneFromCanvas, toExcalidraw } from './excalidraw';
 import { locale, t } from './i18n';
 
 const nodeTypes = { object: ObjectNode, group: GroupNode, note: NoteNode, marker: MarkerNode };
-const edgeTypes = { flow: FlowEdge, portal: FlowEdge };
+const edgeTypes = { flow: FlowEdge, portal: FlowEdge, cable: FlowEdge };
 const EMPTY_PAYLOAD: LayoutPayload = {
   groups: [], nodes: [], notes: [], deleted_nodes: [], deleted_groups: [], deleted_notes: [],
 };
@@ -239,6 +242,10 @@ function Editor({ config }: { config: EditorConfig }) {
   const savedMarkersRef = useRef('[]');
 
   const [selectedFlowId, setSelectedFlowId] = useState<number | null>(null);
+  /** Selected cable line (edge id "cable:…"): its panel sets attachment points, bends and color. */
+  const [selectedCableId, setSelectedCableId] = useState<string | null>(null);
+  /** A line is being drawn: every box shows its dots. */
+  const [connecting, setConnecting] = useState(false);
   const [selectedNodeKey, setSelectedNodeKey] = useState<string | null>(null);
   const [impactRoots, setImpactRoots] = useState<string[]>([]);
   const [analysis, setAnalysis] = useState<AnalysisTab | null>(null);
@@ -246,7 +253,10 @@ function Editor({ config }: { config: EditorConfig }) {
   const [canvasWizard, setCanvasWizard] = useState(false);
   const [newShape, setNewShape] = useState(false);
   const [newApplication, setNewApplication] = useState<{ services: Array<{ id: number; display: string }> } | null>(null);
-  const [pendingConnect, setPendingConnect] = useState<{ source: ObjectDescriptor; target: ObjectDescriptor } | null>(null);
+  /** A line drawn between two boxes, waiting for the connect dialog; `from`/`to` = the points it was drawn between. */
+  const [pendingConnect, setPendingConnect] = useState<{
+    source: ObjectDescriptor; target: ObjectDescriptor; from?: Side; to?: Side;
+  } | null>(null);
   const [newService, setNewService] = useState<{ parent: { label: string; id: number; name?: string } | null } | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
 
@@ -396,9 +406,9 @@ function Editor({ config }: { config: EditorConfig }) {
     return () => window.clearTimeout(timer);
   }, [nodes, edgeStyles, autosave, readOnly, loading, canSaveLayout, grid, save]);
 
-  const setEdgeStyle = useCallback((flowId: number, update: Partial<EdgeStyle>) => {
+  const setEdgeStyle = useCallback((id: number | string, update: Partial<EdgeStyle>) => {
     setEdgeStyles((styles) => {
-      const key = String(flowId);
+      const key = String(id);
       const next: EdgeStyle = { ...styles[key], ...update, points: update.points ?? styles[key]?.points ?? [] };
       const copy = { ...styles };
       if (!next.line) delete next.line;
@@ -500,6 +510,9 @@ function Editor({ config }: { config: EditorConfig }) {
       if ((e.data?.kind === 'flow' || e.data?.kind === 'portal') && e.data.flow.id === selectedFlowId) {
         edge = { ...edge, selected: true, className: `${edge.className} nsc-edge-selected` };
       }
+      if (e.data?.kind === 'cable' && e.id === selectedCableId) {
+        edge = { ...edge, selected: true, className: `${edge.className} nsc-edge-selected` };
+      }
       if (impact && failed) {
         const down = (k: string) => failed.has(k) || impact.unreachable.has(k);
         const hit = e.data?.kind === 'flow'
@@ -516,7 +529,7 @@ function Editor({ config }: { config: EditorConfig }) {
       }
       return edge;
     });
-  }, [baseEdges, selectedFlowId, impact, spotlight]);
+  }, [baseEdges, selectedFlowId, selectedCableId, impact, spotlight]);
 
   /** Nodes as rendered: impact highlight and per-type draggability are derived, not stored. */
   const displayNodes = useMemo(() => {
@@ -790,14 +803,44 @@ function Editor({ config }: { config: EditorConfig }) {
   const onConnect = useCallback((c: Connection) => {
     const source = descriptorFor(c.source);
     const target = descriptorFor(c.target);
-    if (source && target && source.key !== target.key) setPendingConnect({ source, target });
+    if (!source || !target || source.key === target.key) return;
+    // The dots a line was drawn between become its attachment points (drawn onto the box itself: nearest point)
+    const side = (h: string | null | undefined) => (h && (SIDES as string[]).includes(h) ? h as Side : undefined);
+    setPendingConnect({ source, target, from: side(c.sourceHandle), to: side(c.targetHandle) });
   }, [descriptorFor]);
+
+  /**
+   * A line dropped on a box instead of exactly on one of its dots still connects: hitting a 10 px dot is hard, the
+   * box is not. The end then attaches to the nearest point, like any line without a chosen point.
+   */
+  const onConnectEnd = useCallback((event: MouseEvent | TouchEvent, state: FinalConnectionState) => {
+    setConnecting(false);
+    if (state.isValid || !state.fromNode || !state.fromHandle) return;
+    const at = 'changedTouches' in event ? event.changedTouches[0] : event;
+    const el = document.elementFromPoint(at.clientX, at.clientY)?.closest('.react-flow__node');
+    const id = el?.getAttribute('data-id');
+    if (!id || id === state.fromNode.id) return;
+    const fromIsSource = state.fromHandle.type === 'source';
+    const c: Connection = fromIsSource
+      ? { source: state.fromNode.id, sourceHandle: state.fromHandle.id ?? null, target: id, targetHandle: null }
+      : { source: id, sourceHandle: null, target: state.fromNode.id, targetHandle: state.fromHandle.id ?? null };
+    if (isValidConnection(c)) onConnect(c);
+  }, [isValidConnection, onConnect]);
 
   const selectedFlow = useMemo(
     () => graphEdges.flows.find((f) => f.id === selectedFlowId)
       ?? (graphEdges.portals ?? []).find((p) => p.flow.id === selectedFlowId)?.flow
       ?? null,
     [graphEdges, selectedFlowId],
+  );
+
+  // Gone when cables are hidden or one of its devices leaves the canvas
+  const selectedCable = useMemo(
+    () => (showCables && selectedCableId
+      ? (graphEdges.cables ?? []).find((c) => c.id === selectedCableId
+        && placedKeys.has(c.source) && placedKeys.has(c.target)) ?? null
+      : null),
+    [graphEdges, selectedCableId, showCables, placedKeys],
   );
 
   // -------------------------------------------------------------------------------------------------------------------
@@ -1396,7 +1439,7 @@ function Editor({ config }: { config: EditorConfig }) {
               </div>
             )}
             <ReactFlow<CanvasNode, CanvasEdge>
-              className={stepActive ? 'nsc-step-mode' : undefined}
+              className={[stepActive && 'nsc-step-mode', connecting && 'nsc-connecting'].filter(Boolean).join(' ') || undefined}
               nodes={displayNodes}
               edges={edges}
               nodeTypes={nodeTypes}
@@ -1408,11 +1451,19 @@ function Editor({ config }: { config: EditorConfig }) {
               }}
               onBeforeDelete={onBeforeDelete}
               onConnect={onConnect}
+              onConnectStart={() => setConnecting(true)}
+              onConnectEnd={onConnectEnd}
+              connectionRadius={30}
               isValidConnection={isValidConnection}
               connectionMode={ConnectionMode.Loose}
               onEdgeClick={(_, edge) => {
                 if (edge.data?.kind === 'flow' || edge.data?.kind === 'portal') {
                   setSelectedFlowId(edge.data.flow.id);
+                  setSelectedCableId(null);
+                  setSelectedNodeKey(null);
+                } else if (edge.data?.kind === 'cable') {
+                  setSelectedCableId(edge.id);
+                  setSelectedFlowId(null);
                   setSelectedNodeKey(null);
                 }
               }}
@@ -1429,11 +1480,13 @@ function Editor({ config }: { config: EditorConfig }) {
                 if (isObjectNode(node)) {
                   setSelectedNodeKey(node.id);
                   setSelectedFlowId(null);
+                  setSelectedCableId(null);
                 }
               }}
               onPaneClick={(event) => {
                 if (stepActive) placeMarker(event);
                 setSelectedFlowId(null);
+                setSelectedCableId(null);
                 setSelectedNodeKey(null);
               }}
               nodesDraggable={layoutEditable || notesEditable}
@@ -1507,6 +1560,17 @@ function Editor({ config }: { config: EditorConfig }) {
                 .filter(Boolean))]}
             />
           )}
+          {!preview && !selectedFlow && selectedCable && (
+            <CablePanel
+              key={selectedCable.id}
+              cable={selectedCable}
+              edgeStyle={edgeStyles[selectedCable.id]}
+              onEdgeStyle={(update) => setEdgeStyle(selectedCable.id, update)}
+              source={descriptorFor(selectedCable.source)}
+              target={descriptorFor(selectedCable.target)}
+              onClose={() => setSelectedCableId(null)}
+            />
+          )}
           {preview && selectedNodeDesc && (
             <PreviewCard
               desc={selectedNodeDesc}
@@ -1514,7 +1578,7 @@ function Editor({ config }: { config: EditorConfig }) {
               onClose={() => setSelectedNodeKey(null)}
             />
           )}
-          {!preview && !selectedFlow && selectedNodeDesc && (
+          {!preview && !selectedFlow && !selectedCable && selectedNodeDesc && (
             <NodePanel
               key={selectedNodeDesc.key}
               desc={selectedNodeDesc}
@@ -1625,8 +1689,10 @@ function Editor({ config }: { config: EditorConfig }) {
             describe={descriptorFor}
             flows={graphEdges.flows}
             onDone={async ({ connectionId, message }) => {
+              const { from, to } = pendingConnect;
               setPendingConnect(null);
               notify(message, 'success');
+              if (connectionId && (from || to) && layoutEditable && canSaveLayout) setEdgeStyle(connectionId, { from, to });
               await refreshGraph();
               if (connectionId) setSelectedFlowId(connectionId);
             }}

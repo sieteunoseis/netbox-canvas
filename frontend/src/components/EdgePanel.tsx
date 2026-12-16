@@ -17,11 +17,11 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError } from '../api';
-import { SIDES, type Side } from '../ends';
-import { DIRECTIONS, HOP_TYPES, KINDS, LINE_COLORS, LINE_SHAPES, STATUSES } from '../choices';
+import { DIRECTIONS, HOP_TYPES, KINDS, STATUSES } from '../choices';
 import { useEditor } from '../context';
 import { logsUrl } from '../integrations';
 import type { EdgeStyle, Flow, Hop, ObjectDescriptor } from '../types';
+import { LineStyleControls } from './LineStyleControls';
 import { ObjectPicker } from './ObjectPicker';
 import { t } from '../i18n';
 
@@ -80,15 +80,10 @@ function SortableHop({ hop, canMove, canDelete, onDelete }: {
   );
 }
 
-const SIDE_LABELS: Record<Side, string> = {
-  'top-left': 'Top left', 'top-right': 'Top right', right: 'Right', 'bottom-right': 'Bottom right',
-  'bottom-left': 'Bottom left', left: 'Left', top: 'Top (middle)', bottom: 'Bottom (middle)',
-};
-
 export function EdgePanel({
   flow, edgeStyle, onEdgeStyle, source, target, onClose, onChanged, groupSuggestions = [],
 }: Props) {
-  const { api, perms, readOnly, notify, edgesEditable, defaultLine, protocols, integrations } = useEditor();
+  const { api, perms, readOnly, notify, edgesEditable, protocols, integrations } = useEditor();
   const canChange = !readOnly && perms.change_connection;
   const canDelete = !readOnly && perms.delete_connection;
   const canAddHop = !readOnly && perms.add_hop;
@@ -334,69 +329,7 @@ export function EdgePanel({
         )}
 
         <h6 className="small text-uppercase text-muted">{t('Line on this canvas')}</h6>
-        <div className="nsc-color-row mb-1" role="group" aria-label={t('Line color')}>
-          <button
-            type="button"
-            className={`nsc-color-swatch nsc-color-auto${edgeStyle?.color ? '' : ' active'}`}
-            title={t('Color of the status')}
-            disabled={!edgesEditable}
-            onClick={() => onEdgeStyle({ color: undefined })}
-          />
-          {LINE_COLORS.map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              className={`nsc-color-swatch${edgeStyle?.color === value ? ' active' : ''}`}
-              style={{ background: `#${value}` }}
-              title={t(label)}
-              disabled={!edgesEditable}
-              onClick={() => onEdgeStyle({ color: value })}
-            />
-          ))}
-        </div>
-        <div className="btn-group btn-group-sm mb-2 nsc-line-shapes" role="group" aria-label={t('Line shape')}>
-          <button
-            type="button"
-            className={`btn btn-outline-secondary${edgeStyle?.line ? '' : ' active'}`}
-            title={t('Default of the canvas: {shape}', { shape: t(LINE_SHAPES.find(([v]) => v === defaultLine)?.[1] ?? 'Curved') })}
-            disabled={!edgesEditable}
-            onClick={() => onEdgeStyle({ line: undefined })}
-          >
-            {t('Default')}
-          </button>
-          {LINE_SHAPES.map(([shape, label, icon]) => (
-            <button
-              key={shape}
-              type="button"
-              className={`btn btn-outline-secondary${edgeStyle?.line === shape ? ' active' : ''}`}
-              title={t(label)}
-              aria-label={t(label)}
-              disabled={!edgesEditable}
-              onClick={() => onEdgeStyle({ line: shape })}
-            >
-              <i className={`mdi ${icon}`} />
-            </button>
-          ))}
-        </div>
-        <div className="d-flex gap-2 mb-2">
-          {([['from', t('Starts at')], ['to', t('Ends at')]] as const).map(([end, label]) => (
-            <label key={end} className="small flex-fill">
-              <span className="text-muted">{label}</span>
-              <select
-                className="form-select form-select-sm"
-                value={edgeStyle?.[end] ?? ''}
-                disabled={!edgesEditable}
-                onChange={(e) => onEdgeStyle({ [end]: (e.target.value || undefined) as Side | undefined })}
-              >
-                <option value="">{t('Nearest point')}</option>
-                {SIDES.map((side) => <option key={side} value={side}>{t(SIDE_LABELS[side])}</option>)}
-                {edgeStyle?.[end] && !SIDES.includes(edgeStyle[end]!) && (
-                  <option value={edgeStyle[end]}>{t(SIDE_LABELS[edgeStyle[end]!])}</option>
-                )}
-              </select>
-            </label>
-          ))}
-        </div>
+        <LineStyleControls edgeStyle={edgeStyle} onEdgeStyle={onEdgeStyle} />
         <label className="small d-flex align-items-center gap-2 mb-2">
           <span className="text-muted flex-grow-1">{t('Step in the message path')}</span>
           <input

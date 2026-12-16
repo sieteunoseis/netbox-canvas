@@ -182,6 +182,9 @@ class ApplicationTable(PrimaryModelTable):
     color = columns.ColorColumn(
         verbose_name=_('Color'),
     )
+    style = columns.ChoiceFieldColumn(
+        verbose_name=_('Style'),
+    )
     tags = columns.TagColumn(
         url_name='plugins:netbox_service_canvas:application_list',
     )
@@ -189,7 +192,7 @@ class ApplicationTable(PrimaryModelTable):
     class Meta(PrimaryModelTable.Meta):
         model = Application
         fields = (
-            'pk', 'id', 'name', 'status', 'version', 'icon', 'color', 'web_url', 'services', 'service_count',
+            'pk', 'id', 'name', 'status', 'version', 'icon', 'color', 'style', 'web_url', 'services', 'service_count',
             'description', 'comments', 'tags', 'created', 'last_updated',
         )
         default_columns = ('pk', 'name', 'status', 'version', 'web_url', 'services', 'description')

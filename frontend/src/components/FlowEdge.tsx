@@ -9,8 +9,8 @@ import type { FlowEdgeData } from '../graph';
 import { t } from '../i18n';
 import type { LineShape, Point } from '../types';
 
-/** Connection lines and lines to a linked canvas share the drawing and the bend-point editing. */
-type FlowEdgeType = Edge<Extract<FlowEdgeData, { kind: 'flow' | 'portal' }>, 'flow' | 'portal'>;
+/** Connection lines, lines to a linked canvas and cables share the drawing and the bend-point editing. */
+type FlowEdgeType = Edge<Extract<FlowEdgeData, { kind: 'flow' | 'portal' | 'cable' }>, 'flow' | 'portal' | 'cable'>;
 
 /**
  * Smooth path through all points (Catmull-Rom spline converted to cubic Bézier segments). With only start and end it
@@ -203,9 +203,11 @@ function FlowEdgeComponent(props: EdgeProps<FlowEdgeType>) {
   const { screenToFlowPosition } = useReactFlow();
   // Handles keep the same size on screen at every zoom level
   const zoom = useStore((s) => s.transform[2]);
-  const flowId = data?.flow.id;
+  // Where this line's look is stored: connection id, or the cable edge id
+  const styleKey = data?.kind === 'cable' ? id : data?.flow.id;
   const points = data?.points ?? [];
-  const shape: LineShape = data?.line ?? defaultLine;
+  // Cables are physical links: straight unless a shape was chosen for this one
+  const shape: LineShape = data?.line ?? (data?.kind === 'cable' ? 'straight' : defaultLine);
 
   // Ends sit on the side of each box that faces the other one (or the side chosen for this line), not on fixed handles
   const sourceRect = nodeRect(useInternalNode(source));
@@ -236,15 +238,15 @@ function FlowEdgeComponent(props: EdgeProps<FlowEdgeType>) {
 
   /** Drag the bend point at `index` (inserted first when `insert` is set) until the pointer is released. */
   const startDrag = useCallback((event: ReactPointerEvent, index: number, insert: boolean) => {
-    if (flowId === undefined) return;
+    if (styleKey === undefined) return;
     event.stopPropagation();
     event.preventDefault();
     let current = [...points];
     if (insert) current.splice(index, 0, round(screenToFlowPosition({ x: event.clientX, y: event.clientY })));
-    setEdgeStyle(flowId, { points: current });
+    setEdgeStyle(styleKey, { points: current });
     const move = (e: PointerEvent) => {
       current = current.map((p, i) => (i === index ? round(screenToFlowPosition({ x: e.clientX, y: e.clientY })) : p));
-      setEdgeStyle(flowId, { points: current });
+      setEdgeStyle(styleKey, { points: current });
     };
     const up = () => {
       window.removeEventListener('pointermove', move);
@@ -252,18 +254,18 @@ function FlowEdgeComponent(props: EdgeProps<FlowEdgeType>) {
     };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
-  }, [flowId, points, screenToFlowPosition, setEdgeStyle]);
+  }, [styleKey, points, screenToFlowPosition, setEdgeStyle]);
 
   /** Attach one end to a point of its box; clicking the point it is already fixed to lets it follow the other box. */
   const pickEnd = useCallback((end: 'from' | 'to', side: Side) => {
-    if (flowId === undefined) return;
-    setEdgeStyle(flowId, { [end]: data?.[end] === side ? undefined : side });
-  }, [flowId, data, setEdgeStyle]);
+    if (styleKey === undefined) return;
+    setEdgeStyle(styleKey, { [end]: data?.[end] === side ? undefined : side });
+  }, [styleKey, data, setEdgeStyle]);
 
   const removePoint = useCallback((index: number) => {
-    if (flowId === undefined) return;
-    setEdgeStyle(flowId, { points: points.filter((_, i) => i !== index) });
-  }, [flowId, points, setEdgeStyle]);
+    if (styleKey === undefined) return;
+    setEdgeStyle(styleKey, { points: points.filter((_, i) => i !== index) });
+  }, [styleKey, points, setEdgeStyle]);
 
   const showHandles = selected && edgesEditable;
   const scale = 1 / (zoom || 1);
@@ -299,7 +301,7 @@ function FlowEdgeComponent(props: EdgeProps<FlowEdgeType>) {
         labelBgBorderRadius={labelBgBorderRadius}
         interactionWidth={interactionWidth ?? 20}
       />
-      {playing && data?.step && data.flow.status !== 'disabled' ? (
+      {playing && data?.kind !== 'cable' && data?.step && data.flow.status !== 'disabled' ? (
         <MessageDot path={path} step={data.step} steps={stepCount} color={(style?.stroke as string) ?? 'currentColor'} />
       ) : null}
       {showHandles && (

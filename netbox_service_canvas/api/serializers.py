@@ -16,6 +16,7 @@ from netbox.api.serializers import (
 )
 from virtualization.api.serializers import ClusterSerializer
 
+from .. import graph
 from ..choices import (
     ApplicationStatusChoices,
     ConnectionDirectionChoices,
@@ -66,10 +67,11 @@ class ApplicationSerializer(PrimaryModelSerializer):
     class Meta:
         model = Application
         fields = (
-            'id', 'url', 'display_url', 'display', 'name', 'status', 'version', 'icon', 'color', 'web_url', 'services',
+            'id', 'url', 'display_url', 'display', 'name', 'status', 'version', 'icon', 'color', 'style', 'web_url',
+            'services',
             'description', 'owner', 'comments', 'tags', 'custom_fields', 'created', 'last_updated',
         )
-        brief_fields = ('id', 'url', 'display', 'name', 'status', 'version', 'icon', 'description')
+        brief_fields = ('id', 'url', 'display', 'name', 'status', 'version', 'icon', 'color', 'style', 'description')
 
 
 class ServiceConnectionSerializer(PrimaryModelSerializer):
@@ -305,8 +307,11 @@ class CanvasLayoutSerializer(serializers.Serializer):
     step_markers = LayoutStepMarkerSerializer(many=True, required=False)
 
     def validate_edge_styles(self, value):
-        if len(value) > 5000 or any(not str(key).isdigit() for key in value):
-            raise serializers.ValidationError(_('Keys must be connection IDs.'))
+        # Connection ids, or cable lines ("cable:<device pk>-<device pk>")
+        if len(value) > 5000 or any(
+            not (str(key).isdigit() or graph.CABLE_KEY.fullmatch(str(key))) for key in value
+        ):
+            raise serializers.ValidationError(_('Keys must be connection or cable IDs.'))
         return value
 
     def validate_step_markers(self, value):
