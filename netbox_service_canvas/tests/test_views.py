@@ -127,6 +127,8 @@ class CanvasViewTest(PluginURLMixin, ViewTestCases.PrimaryObjectViewTestCase):
         cls.form_data = {
             'name': 'Canvas X',
             'description': 'Homelab',
+            'icon': 'custom-vocera',
+            'style': 'icon',
             'tags': [t.pk for t in Tag.objects.all()],
         }
         cls.csv_data = (
@@ -391,7 +393,7 @@ class NavigationMenuTest(TestCase):
             [item.link for item in navigation.menu_items],
             [
                 'plugins:netbox_service_canvas:canvas_list', 'plugins:netbox_service_canvas:application_list',
-                'plugins:netbox_service_canvas:shape_list',
+                'plugins:netbox_service_canvas:shape_list', 'plugins:netbox_service_canvas:customicon_list',
                 'plugins:netbox_service_canvas:serviceconnection_list',
                 'plugins:netbox_service_canvas:connectionhop_list',
             ],

@@ -35,6 +35,7 @@ from ..models import (
     ConnectionHop,
     ServiceConnection,
     Shape,
+    CustomIcon,
 )
 
 __all__ = (
@@ -51,6 +52,7 @@ __all__ = (
     'ReplaceObjectSerializer',
     'ServiceConnectionSerializer',
     'ShapeSerializer',
+    'CustomIconSerializer',
 )
 
 
@@ -139,7 +141,8 @@ class CanvasSerializer(PrimaryModelSerializer):
         model = Canvas
         fields = (
             'id', 'url', 'display_url', 'display', 'name', 'site', 'cluster', 'node_count', 'show_footer', 'footer',
-            'watermark', 'description', 'owner', 'comments', 'tags', 'custom_fields', 'created', 'last_updated',
+            'watermark', 'icon', 'color', 'style', 'description', 'owner', 'comments', 'tags', 'custom_fields',
+            'created', 'last_updated',
         )
         brief_fields = ('id', 'url', 'display', 'name', 'description')
 
@@ -353,3 +356,15 @@ class ShapeSerializer(PrimaryModelSerializer):
             'created', 'last_updated',
         )
         brief_fields = ('id', 'url', 'display', 'name', 'icon', 'color', 'style', 'description')
+
+
+class CustomIconSerializer(PrimaryModelSerializer):
+    reference = serializers.CharField(read_only=True)
+
+    class Meta:
+        model = CustomIcon
+        fields = (
+            'id', 'url', 'display_url', 'display', 'name', 'slug', 'reference', 'image', 'description', 'owner',
+            'comments', 'tags', 'custom_fields', 'created', 'last_updated',
+        )
+        brief_fields = ('id', 'url', 'display', 'name', 'slug', 'reference', 'image', 'description')

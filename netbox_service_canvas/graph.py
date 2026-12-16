@@ -325,6 +325,10 @@ def describe(obj, label=None):
         data["canvas_link"] = {
             "detail_url": obj.get_absolute_url(),
             "node_count": getattr(obj, "node_count", None),
+            # How the linked canvas is drawn here: its own icon (empty = generic link icon), color and style
+            "icon": obj.icon,
+            "color": obj.color,
+            "style": obj.style,
         }
     return data
 

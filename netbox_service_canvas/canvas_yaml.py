@@ -267,6 +267,12 @@ def export_canvas(canvas, user):
             "description": canvas.description,
             "footer": {"show": canvas.show_footer},
             **({"watermark": canvas.watermark} if canvas.watermark else {}),
+            # How other canvases draw a link to this one (only when not the default card with the generic icon)
+            **(
+                {"link": {"icon": canvas.icon, "color": canvas.color, "style": canvas.style}}
+                if canvas.icon or canvas.color or canvas.style != "card"
+                else {}
+            ),
         },
         "groups": [
             {
@@ -506,6 +512,11 @@ def import_canvas(canvas, user, data, dry_run=False):
             canvas.show_footer = bool(footer["show"])
         if "watermark" in meta:
             canvas.watermark = str(meta["watermark"] or "")[:40]
+        link = meta.get("link")
+        if isinstance(link, dict):
+            canvas.icon = str(link.get("icon") or "")
+            canvas.color = str(link.get("color") or "").lstrip("#").lower()
+            canvas.style = str(link.get("style") or "card")
         _save(canvas)
         if dry_run:
             transaction.set_rollback(True)

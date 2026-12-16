@@ -3,7 +3,7 @@ from django.utils.translation import gettext_lazy as _
 
 from netbox.tables import NetBoxTable, PrimaryModelTable, columns
 
-from .models import Application, Canvas, ConnectionHop, ServiceConnection, Shape
+from .models import Application, Canvas, ConnectionHop, CustomIcon, ServiceConnection, Shape
 
 __all__ = (
     'ApplicationTable',
@@ -12,6 +12,7 @@ __all__ = (
     'ObjectServiceConnectionTable',
     'ServiceConnectionTable',
     'ShapeTable',
+    'CustomIconTable',
 )
 
 RELATION_TEMPLATE = (
@@ -146,6 +147,12 @@ class CanvasTable(PrimaryModelTable):
     node_count = tables.Column(
         verbose_name=_('Nodes'),
     )
+    color = columns.ColorColumn(
+        verbose_name=_('Link color'),
+    )
+    style = columns.ChoiceFieldColumn(
+        verbose_name=_('Link style'),
+    )
     tags = columns.TagColumn(
         url_name='plugins:netbox_service_canvas:canvas_list',
     )
@@ -153,8 +160,8 @@ class CanvasTable(PrimaryModelTable):
     class Meta(PrimaryModelTable.Meta):
         model = Canvas
         fields = (
-            'pk', 'id', 'name', 'site', 'cluster', 'node_count', 'show_footer', 'watermark', 'description',
-            'comments', 'tags', 'created',
+            'pk', 'id', 'name', 'site', 'cluster', 'node_count', 'show_footer', 'watermark', 'icon', 'color', 'style',
+            'description', 'comments', 'tags', 'created',
             'last_updated',
         )
         default_columns = ('pk', 'name', 'site', 'cluster', 'node_count', 'description')
@@ -228,3 +235,32 @@ class ShapeTable(PrimaryModelTable):
             'last_updated',
         )
         default_columns = ('pk', 'name', 'icon', 'color', 'style', 'web_url', 'description')
+
+
+class CustomIconTable(PrimaryModelTable):
+    preview = tables.TemplateColumn(
+        template_code='{% if record.image %}<img src="{{ record.image.url }}" alt="" '
+                      'style="width:1.75rem;height:1.75rem;object-fit:contain">{% endif %}',
+        verbose_name=_('Icon'),
+        orderable=False,
+    )
+    name = tables.Column(
+        verbose_name=_('Name'),
+        linkify=True,
+    )
+    reference = tables.TemplateColumn(
+        template_code='<code>{{ record.reference }}</code>',
+        verbose_name=_('Reference'),
+        order_by=('slug',),
+    )
+    tags = columns.TagColumn(
+        url_name='plugins:netbox_service_canvas:customicon_list',
+    )
+
+    class Meta(PrimaryModelTable.Meta):
+        model = CustomIcon
+        fields = (
+            'pk', 'id', 'preview', 'name', 'slug', 'reference', 'description', 'comments', 'tags', 'created',
+            'last_updated',
+        )
+        default_columns = ('pk', 'preview', 'name', 'reference', 'description')

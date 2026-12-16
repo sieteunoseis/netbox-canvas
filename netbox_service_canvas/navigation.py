@@ -4,7 +4,7 @@ from django.utils.translation import gettext_lazy as _
 from netbox.plugins import PluginMenu, PluginMenuButton, PluginMenuItem
 
 
-def _item(model, label, url_base):
+def _item(model, label, url_base, import_button=True):
     return PluginMenuItem(
         link=f'plugins:netbox_service_canvas:{url_base}_list',
         link_text=label,
@@ -16,13 +16,14 @@ def _item(model, label, url_base):
                 icon_class='mdi mdi-plus-thick',
                 permissions=[f'netbox_service_canvas.add_{model}'],
             ),
+        ) + ((
             PluginMenuButton(
                 link=f'plugins:netbox_service_canvas:{url_base}_bulk_import',
                 title=_('Import'),
                 icon_class='mdi mdi-upload',
                 permissions=[f'netbox_service_canvas.add_{model}'],
             ),
-        ),
+        ) if import_button else ()),
     )
 
 
@@ -31,6 +32,7 @@ _groups = (
         _item('canvas', _('Canvases'), 'canvas'),
         _item('application', _('Applications'), 'application'),
         _item('shape', _('Shapes'), 'shape'),
+        _item('customicon', _('Custom Icons'), 'customicon', import_button=False),
     )),
     (_('Connections'), (
         _item('serviceconnection', _('Service Connections'), 'serviceconnection'),

@@ -162,15 +162,19 @@ def _icon(name, x, y, size, color):
     return f'<path transform="translate({x:.1f},{y:.1f}) scale({k:.3f})" d="{d}" fill="{color}"/>'
 
 
+# Where the icon, color and style of a box that can be drawn as a large icon live in its descriptor
+ICON_INFO_KEYS = {"shape": "shape", "application": "application", "canvas": "canvas_link"}
+
+
 def _icon_info(desc):
-    """Shape or application data of a node that can be drawn as a large icon."""
+    """Shape, application or linked canvas data of a node that can be drawn as a large icon."""
     if not desc:
         return {}
-    return desc.get("shape") or desc.get("application") or {}
+    return desc.get(ICON_INFO_KEYS.get(desc.get("type"), "")) or {}
 
 
 def _is_icon_shape(desc):
-    return bool(desc) and desc.get("type") in ("shape", "application") and _icon_info(desc).get("style") == "icon"
+    return bool(desc) and desc.get("type") in ICON_INFO_KEYS and _icon_info(desc).get("style") == "icon"
 
 
 def _icon_shape(desc, x, y, w, h, pal):
@@ -253,11 +257,15 @@ def _node_icon(desc):
         return "mdi-scale-balance"
     icon = (
         (desc.get("application") or {}).get("icon")
+        or (desc.get("canvas_link") or {}).get("icon")
         or desc.get("icon")
         or TYPE_ICONS.get(desc.get("type"), "mdi-shape-outline")
     )
-    # Brand logos (Simple Icons) exist only in the editor bundle; the share image falls back to a generic icon
-    return TYPE_ICONS["shape"] if icon.startswith("si-") else icon
+    # Brand logos (Simple Icons) exist only in the editor bundle and uploaded pictures are not embedded; the share
+    # image falls back to the generic icon of the type
+    if icon.startswith(("si-", "custom-")):
+        return TYPE_ICONS.get(desc.get("type"), TYPE_ICONS["shape"])
+    return icon
 
 
 LANE_GAP = 16
@@ -683,7 +691,7 @@ def canvas_svg(canvas, user, theme="light"):
         type_color = type_colors.get((desc or {}).get("type")) or {}
         if _is_icon_shape(desc):
             if not own and type_color.get("color"):  # plugin setting node_colors, below the object's own color
-                desc = {**desc, desc["type"]: {**_icon_info(desc), "color": type_color["color"]}}
+                desc = {**desc, ICON_INFO_KEYS[desc["type"]]: {**_icon_info(desc), "color": type_color["color"]}}
             out.append(_icon_shape(desc, x, y, w, h, pal))
             continue
         fill, status, radius, top_accent, accent = _node_style(desc, pal)

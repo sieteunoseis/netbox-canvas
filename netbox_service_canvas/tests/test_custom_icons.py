@@ -9,11 +9,15 @@ import tempfile
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
+from django.urls import reverse
 from PIL import Image
 from utilities.exceptions import AbortRequest
-from utilities.testing import TestCase
+from rest_framework import status
+from utilities.testing import APITestCase, TestCase
 
-from ..models import Application, Canvas, CustomIcon, Shape
+from .. import canvas_yaml, graph, thumbnail
+from ..mdi_paths import PATHS
+from ..models import Application, Canvas, CanvasNode, CustomIcon, Shape
 from ..models.icons import validate_icon_file
 from ..models.shapes import SHAPE_ICON_VALIDATOR
 
@@ -127,3 +131,145 @@ class CustomIconModelTest(TestCase):
         self.assertTrue(storage.exists(second))
         icon.delete()
         self.assertFalse(storage.exists(second))
+
+
+@override_settings(MEDIA_ROOT=MEDIA)
+class CustomIconViewTest(TestCase):
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.icon = CustomIcon.objects.create(name='Vocera', slug='vocera', image=upload('v.png', raster()))
+
+    def test_list_cards_and_table(self):
+        self.add_permissions('netbox_service_canvas.view_customicon')
+        url = reverse('plugins:netbox_service_canvas:customicon_list')
+        cards = self.client.get(url)
+        self.assertHttpStatus(cards, 200)
+        self.assertContains(cards, 'custom-vocera')
+        self.assertContains(cards, self.icon.image.url)
+        self.assertHttpStatus(self.client.get(url + '?view=table'), 200)
+
+    def test_detail(self):
+        self.add_permissions('netbox_service_canvas.view_customicon')
+        response = self.client.get(self.icon.get_absolute_url())
+        self.assertHttpStatus(response, 200)
+        self.assertContains(response, self.icon.image.url)
+
+    def test_upload(self):
+        self.add_permissions('netbox_service_canvas.add_customicon')
+        response = self.client.post(reverse('plugins:netbox_service_canvas:customicon_add'), {
+            'name': 'Spok', 'slug': 'spok', 'image': upload('spok.webp', raster('WEBP')),
+        })
+        self.assertHttpStatus(response, 302)
+        self.assertTrue(CustomIcon.objects.filter(slug='spok', image__startswith='netbox-canvas-icons/').exists())
+
+    def test_upload_unsafe_svg_refused(self):
+        self.add_permissions('netbox_service_canvas.add_customicon')
+        response = self.client.post(reverse('plugins:netbox_service_canvas:customicon_add'), {
+            'name': 'Bad', 'slug': 'bad', 'image': upload('bad.svg', SVG_UNSAFE['onload']),
+        })
+        self.assertHttpStatus(response, 200)  # form shown again with the error
+        self.assertFalse(CustomIcon.objects.filter(slug='bad').exists())
+
+    def test_delete_in_use_shows_error(self):
+        self.add_permissions('netbox_service_canvas.delete_customicon')
+        Shape.objects.create(name='Badge', icon='custom-vocera')
+        url = reverse('plugins:netbox_service_canvas:customicon_delete', kwargs={'pk': self.icon.pk})
+        self.client.post(url, {'confirm': True})
+        self.assertTrue(CustomIcon.objects.filter(pk=self.icon.pk).exists())
+
+    def test_shape_cards_show_custom_picture(self):
+        self.add_permissions('netbox_service_canvas.view_shape')
+        Shape.objects.create(name='Badge', icon='custom-vocera', style='icon')
+        response = self.client.get(reverse('plugins:netbox_service_canvas:shape_list'))
+        self.assertContains(response, f'<img class="nsc-custom-icon" src="{self.icon.image.url}"')
+
+    def test_editor_config_lists_custom_icons(self):
+        canvas = Canvas.objects.create(name='Homelab')
+        self.add_permissions('netbox_service_canvas.view_canvas')
+        response = self.client.get(reverse('plugins:netbox_service_canvas:canvas_editor', kwargs={'pk': canvas.pk}))
+        config = response.context['editor_config']
+        self.assertEqual(config['custom_icons'], [{'slug': 'vocera', 'name': 'Vocera', 'url': self.icon.image.url}])
+        self.assertFalse(config['perms']['add_customicon'])
+        self.assertFalse(config['perms']['change_linked_canvas'])
+        self.assertEqual(config['urls']['custom_icon_add'], reverse('plugins:netbox_service_canvas:customicon_add'))
+
+
+@override_settings(MEDIA_ROOT=MEDIA)
+class CustomIconAPITest(APITestCase):
+
+    def test_list(self):
+        icon = CustomIcon.objects.create(name='Vocera', slug='vocera', image=upload('v.png', raster()))
+        self.add_permissions('netbox_service_canvas.view_customicon')
+        response = self.client.get(reverse('plugins-api:netbox_service_canvas-api:customicon-list'), **self.header)
+        self.assertHttpStatus(response, status.HTTP_200_OK)
+        row = response.data['results'][0]
+        self.assertEqual(row['reference'], 'custom-vocera')
+        self.assertTrue(row['image'].endswith(icon.image.url))
+
+    def test_delete_in_use_refused(self):
+        icon = CustomIcon.objects.create(name='Vocera', slug='vocera', image=upload('v.png', raster()))
+        Application.objects.create(name='Vocera', icon='custom-vocera')
+        self.add_permissions('netbox_service_canvas.delete_customicon')
+        url = reverse('plugins-api:netbox_service_canvas-api:customicon-detail', kwargs={'pk': icon.pk})
+        response = self.client.delete(url, **self.header)
+        self.assertHttpStatus(response, status.HTTP_400_BAD_REQUEST)
+        self.assertTrue(CustomIcon.objects.filter(pk=icon.pk).exists())
+
+
+class CanvasLinkStyleTest(APITestCase):
+    """A canvas carries the icon, color and style other canvases draw a link to it with."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.target = Canvas.objects.create(name='UC A SIDE', icon='mdi-phone-voip', color='ff0000', style='icon')
+        cls.plain = Canvas.objects.create(name='Plain')
+        cls.canvas = Canvas.objects.create(name='Overview')
+        CanvasNode.objects.create(canvas=cls.canvas, object=cls.target, x=0, y=0)
+        CanvasNode.objects.create(canvas=cls.canvas, object=cls.plain, x=300, y=0)
+
+    def test_defaults(self):
+        self.assertEqual((self.plain.icon, self.plain.color, self.plain.style), ('', '', 'card'))
+
+    def test_icon_validation(self):
+        Canvas(name='X', icon='custom-vocera').full_clean()
+        with self.assertRaises(ValidationError):
+            Canvas(name='Y', icon='fa-cog').full_clean()
+
+    def test_descriptor(self):
+        self.add_permissions('netbox_service_canvas.view_canvas')
+        url = reverse('plugins-api:netbox_service_canvas-api:canvas-graph', kwargs={'pk': self.canvas.pk})
+        response = self.client.get(url, **self.header)
+        self.assertHttpStatus(response, status.HTTP_200_OK)
+        link = response.data['objects'][f'{graph.CANVAS_LABEL}:{self.target.pk}']['canvas_link']
+        self.assertEqual((link['icon'], link['color'], link['style']), ('mdi-phone-voip', 'ff0000', 'icon'))
+
+    def test_api_patch(self):
+        self.add_permissions('netbox_service_canvas.change_canvas')
+        url = reverse('plugins-api:netbox_service_canvas-api:canvas-detail', kwargs={'pk': self.plain.pk})
+        response = self.client.patch(url, {'icon': 'custom-spok', 'style': 'icon'}, format='json', **self.header)
+        self.assertHttpStatus(response, status.HTTP_200_OK)
+        self.plain.refresh_from_db()
+        self.assertEqual((self.plain.icon, self.plain.style), ('custom-spok', 'icon'))
+
+    def test_thumbnail_canvas_icon(self):
+        svg = thumbnail.canvas_svg(self.canvas, None)
+        self.assertIn(PATHS['mdi-phone-voip'], svg)
+        self.assertIn('fill="#ff0000"', svg)
+        self.assertNotIn('<rect x="0" y="0"', svg)  # large icon: no card box
+        self.assertIn('<rect x="300" y="0"', svg)  # the plain link stays a card
+
+    def test_thumbnail_custom_icon_falls_back(self):
+        Canvas.objects.filter(pk=self.target.pk).update(icon='custom-vocera')
+        svg = thumbnail.canvas_svg(self.canvas, None)
+        self.assertIn(PATHS[thumbnail.TYPE_ICONS['canvas']], svg)
+
+    def test_yaml_round_trip(self):
+        data = canvas_yaml.export_canvas(self.target, self.user)
+        self.assertEqual(data['canvas']['link'], {'icon': 'mdi-phone-voip', 'color': 'ff0000', 'style': 'icon'})
+        self.assertNotIn('link', canvas_yaml.export_canvas(self.plain, self.user)['canvas'])
+        self.user.is_superuser = True
+        self.user.save()
+        canvas_yaml.import_canvas(self.plain, self.user, data)
+        self.plain.refresh_from_db()
+        self.assertEqual((self.plain.icon, self.plain.color, self.plain.style), ('mdi-phone-voip', 'ff0000', 'icon'))

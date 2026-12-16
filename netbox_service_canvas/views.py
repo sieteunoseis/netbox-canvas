@@ -28,8 +28,9 @@ from . import filtersets, forms, graph, graylog, nodes, prtg_status, revisions, 
 from .choices import ConnectionDirectionChoices, ConnectionProtocolChoices
 from .compat import TitledTemplatePanel
 from .constants import EDGE_LINE_STYLES
+from .custom_icons import custom_icon_list
 from .node_colors import node_colors
-from .models import (Application, Shape, Canvas, CanvasRevision, ConnectionHop,
+from .models import (Application, Shape, Canvas, CanvasRevision, ConnectionHop, CustomIcon,
                      ServiceConnection)
 from .ui import panels
 
@@ -313,6 +314,63 @@ class ShapeBulkDeleteView(generic.BulkDeleteView):
     queryset = Shape.objects.all()
     filterset = filtersets.ShapeFilterSet
     table = tables.ShapeTable
+
+
+#
+# Custom icons
+#
+
+
+@register_model_view(CustomIcon, "list", path="", detail=False)
+class CustomIconListView(generic.ObjectListView):
+    queryset = CustomIcon.objects.all()
+    filterset = filtersets.CustomIconFilterSet
+    filterset_form = forms.CustomIconFilterForm
+    table = tables.CustomIconTable
+    template_name = "netbox_service_canvas/customicon_list.html"
+
+
+@register_model_view(CustomIcon)
+class CustomIconView(generic.ObjectView):
+    queryset = CustomIcon.objects.all()
+    template_name = "generic/object.html"
+    layout = layout.SimpleLayout(
+        left_panels=[
+            panels.CustomIconPanel(),
+        ],
+        right_panels=[
+            CustomFieldsPanel(),
+            TagsPanel(),
+            CommentsPanel(),
+        ],
+    )
+
+
+@register_model_view(CustomIcon, "add", detail=False)
+@register_model_view(CustomIcon, "edit")
+class CustomIconEditView(generic.ObjectEditView):
+    queryset = CustomIcon.objects.all()
+    form = forms.CustomIconForm
+
+
+@register_model_view(CustomIcon, "delete")
+class CustomIconDeleteView(generic.ObjectDeleteView):
+    queryset = CustomIcon.objects.all()
+
+
+@register_model_view(CustomIcon, "bulk_edit", path="edit", detail=False)
+class CustomIconBulkEditView(generic.BulkEditView):
+    queryset = CustomIcon.objects.all()
+    filterset = filtersets.CustomIconFilterSet
+    table = tables.CustomIconTable
+    form = forms.CustomIconBulkEditForm
+
+
+@register_model_view(CustomIcon, "bulk_delete", path="delete", detail=False)
+class CustomIconBulkDeleteView(generic.BulkDeleteView):
+    queryset = CustomIcon.objects.all()
+    filterset = filtersets.CustomIconFilterSet
+    table = tables.CustomIconTable
 
 
 @register_model_view(Application, "services", path="services")
@@ -855,6 +913,8 @@ def editor_config(request, instance, preview=False):
         'edge_line_style': _edge_line_style(),
         # Plugin setting node_colors: {type: {"color": "rrggbb", "background": "rrggbb" or null}}
         'node_colors': node_colors(),
+        # Uploaded icons ("custom-<slug>"): [{slug, name, url}]
+        'custom_icons': custom_icon_list(),
         # Connection protocols including FIELD_CHOICES extensions from the NetBox configuration
         "protocols": [
             [value, str(label)] for value, label in ConnectionProtocolChoices
@@ -904,9 +964,14 @@ def editor_config(request, instance, preview=False):
             ),
             "add_revision": can_change_canvas
             and has("netbox_service_canvas.add_canvasrevision"),
+            # Icon, color and style of linked canvases (edited from their box on this canvas)
+            "change_linked_canvas": has("netbox_service_canvas.change_canvas"),
+            "add_customicon": has("netbox_service_canvas.add_customicon"),
         },
         "focus": request.GET.get("focus", ""),
     }
+    config["urls"]["custom_icon_add"] = reverse("plugins:netbox_service_canvas:customicon_add")
+    config["urls"]["custom_icon_list"] = reverse("plugins:netbox_service_canvas:customicon_list")
     config["urls"]["editor"] = reverse(
         "plugins:netbox_service_canvas:canvas_editor", args=[instance.pk]
     )
