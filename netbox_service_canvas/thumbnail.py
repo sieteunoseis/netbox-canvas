@@ -10,6 +10,7 @@ from xml.sax.saxutils import escape
 
 from . import graph
 from .mdi_paths import PATHS
+from .node_colors import blend, node_colors
 
 NODE_W = 220
 NODE_MIN_H = 56
@@ -161,15 +162,19 @@ def _icon(name, x, y, size, color):
     return f'<path transform="translate({x:.1f},{y:.1f}) scale({k:.3f})" d="{d}" fill="{color}"/>'
 
 
+# Where the icon, color and style of a box that can be drawn as a large icon live in its descriptor
+ICON_INFO_KEYS = {"shape": "shape", "application": "application", "canvas": "canvas_link"}
+
+
 def _icon_info(desc):
-    """Shape or application data of a node that can be drawn as a large icon."""
+    """Shape, application or linked canvas data of a node that can be drawn as a large icon."""
     if not desc:
         return {}
-    return desc.get("shape") or desc.get("application") or {}
+    return desc.get(ICON_INFO_KEYS.get(desc.get("type"), "")) or {}
 
 
 def _is_icon_shape(desc):
-    return bool(desc) and desc.get("type") in ("shape", "application") and _icon_info(desc).get("style") == "icon"
+    return bool(desc) and desc.get("type") in ICON_INFO_KEYS and _icon_info(desc).get("style") == "icon"
 
 
 def _icon_shape(desc, x, y, w, h, pal):
@@ -252,11 +257,15 @@ def _node_icon(desc):
         return "mdi-scale-balance"
     icon = (
         (desc.get("application") or {}).get("icon")
+        or (desc.get("canvas_link") or {}).get("icon")
         or desc.get("icon")
         or TYPE_ICONS.get(desc.get("type"), "mdi-shape-outline")
     )
-    # Brand logos (Simple Icons) exist only in the editor bundle; the share image falls back to a generic icon
-    return TYPE_ICONS["shape"] if icon.startswith("si-") else icon
+    # Brand logos (Simple Icons) exist only in the editor bundle and uploaded pictures are not embedded; the share
+    # image falls back to the generic icon of the type
+    if icon.startswith(("si-", "custom-")):
+        return TYPE_ICONS.get(desc.get("type"), TYPE_ICONS["shape"])
+    return icon
 
 
 LANE_GAP = 16
@@ -675,12 +684,27 @@ def canvas_svg(canvas, user, theme="light"):
             f'<text x="{x:.0f}" y="{y + 4:.0f}" font-size="11" text-anchor="middle" fill="{pal['fg']}">{label}</text>'
         )
 
+    type_colors = node_colors()
     for key, (x, y, w, h) in boxes.items():
         desc = descriptors.get(key)
+        own = _icon_info(desc).get("color") if desc else None
+        type_color = type_colors.get((desc or {}).get("type")) or {}
         if _is_icon_shape(desc):
+            if not own and type_color.get("color"):  # plugin setting node_colors, below the object's own color
+                desc = {**desc, ICON_INFO_KEYS[desc["type"]]: {**_icon_info(desc), "color": type_color["color"]}}
             out.append(_icon_shape(desc, x, y, w, h, pal))
             continue
         fill, status, radius, top_accent, accent = _node_style(desc, pal)
+        stroke = pal["border"]
+        # Plugin setting node_colors: background, border and (without an own color) icon of the type
+        if type_color.get("background"):
+            fill = f"#{type_color['background']}"
+        elif type_color.get("color"):
+            fill = blend(type_color["color"], pal["card"])
+        if type_color.get("color"):
+            stroke = f"#{type_color['color']}"
+            if not own:
+                accent = stroke
         name = desc["name"] if desc else "Not available"
         ip_role = ((desc or {}).get("ip") or {}).get("role")
         tag = (
@@ -689,7 +713,7 @@ def canvas_svg(canvas, user, theme="light"):
         parts = [
             f"<g><title>{_attr(name)}</title>",
             f'<rect x="{x:.0f}" y="{y:.0f}" width="{w:.0f}" height="{h:.0f}" rx="{radius}" fill="{fill}" '
-            f'stroke="{pal['border']}"/>',
+            f'stroke="{stroke}"/>',
         ]
         if top_accent:
             parts.append(

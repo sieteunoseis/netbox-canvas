@@ -5,6 +5,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.23.0] – 2026-12-16
+
+### Added
+- Plugin setting `node_colors`: a color per node type (application, service, shape, device, …) for its border, icon
+  and background, in the editor and the preview image. A plain color also tints the background lightly;
+  `{"color": …, "background": …}` sets the background exactly. Status bars, own icon colors, brand logos and the
+  impact analysis keep precedence.
+- Custom icons ([#9](https://github.com/sieteunoseis/netbox-canvas/issues/9)): upload your own pictures (PNG, SVG,
+  WebP or JPEG, at most 512 KB) under *Canvas → Custom Icons* and use them on shapes, applications and canvas links as
+  `custom-<slug>`, e.g. product logos the bundled icon sets lack. New model (migration 0021), card grid, REST API
+  `/custom-icons/`, GraphQL and search. The editor's icon picker has a *Custom* tab with an upload link; shape and
+  application cards show the pictures. SVG uploads with scripts, event handlers or external references are refused,
+  and an icon cannot be deleted or renamed while something uses it. Preview image, share link and draw.io/Excalidraw
+  exports show the generic icon instead.
+- Canvas links can be drawn as a large icon like shapes and applications: each canvas has an icon, color and style
+  (card / large icon) for where other canvases link to it (migration 0021, database defaults for the shared
+  database). Set them in the canvas form, bulk edit, CSV import, REST API, YAML (`canvas.link`) or from the link box's
+  panel in the editor; the preview image draws them too.
+
 ## [0.22.0] – 2026-12-16
 
 ### Added

@@ -15,6 +15,7 @@ if TYPE_CHECKING:
 __all__ = (
     'ApplicationFilter',
     'ShapeFilter',
+    'CustomIconFilter',
     'CanvasFilter',
     'CanvasGroupFilter',
     'CanvasNodeFilter',
@@ -60,6 +61,8 @@ class CanvasFilter(PrimaryModelFilter):
     name: StrFilterLookup[str] | None = strawberry_django.filter_field()
     site_id: ID | None = strawberry_django.filter_field()
     cluster_id: ID | None = strawberry_django.filter_field()
+    icon: StrFilterLookup[str] | None = strawberry_django.filter_field()
+    style: StrFilterLookup[str] | None = strawberry_django.filter_field()
 
 
 @strawberry_django.filter_type(models.CanvasGroup, lookups=True)
@@ -113,3 +116,9 @@ class ShapeFilter(PrimaryModelFilter):
     docker_host: StrFilterLookup[str] | None = strawberry_django.filter_field()
     compose_project: StrFilterLookup[str] | None = strawberry_django.filter_field()
     compose_service: StrFilterLookup[str] | None = strawberry_django.filter_field()
+
+
+@strawberry_django.filter_type(models.CustomIcon, lookups=True)
+class CustomIconFilter(PrimaryModelFilter):
+    name: StrFilterLookup[str] | None = strawberry_django.filter_field()
+    slug: StrFilterLookup[str] | None = strawberry_django.filter_field()

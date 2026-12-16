@@ -161,11 +161,28 @@ PLUGINS_CONFIG = {
         "graylog_max_hosts": 50,       # Graylog tab: at most this many hosts in one query
         "graylog_port_fields": [],     # Graylog fields holding a port, e.g. ["dst_port"]: narrows connection logs to it
         "exclude_statuses": [],        # device/VM statuses Add missing and the assistant never suggest, e.g. ["decommissioning"]
+        "node_colors": {},             # color per node type, see below
     },
 }
 ```
 
 Single lines can still pick their own shape in the editor.
+
+**Node colors.** `node_colors` gives each node type its own border, icon and background color, so applications,
+services, shapes and hosts are told apart at a glance, in the editor and in the preview image:
+
+```python
+"node_colors": {
+    "application": "#9c27b0",                                  # border and icon; background a light tint of it
+    "service": {"color": "#1971c2", "background": "#e7f1fb"},  # background set exactly
+    "shape": {"background": "#fff3bf"},                        # background only
+},
+```
+
+Types: `device`, `virtualmachine`, `service`, `application`, `prefix`, `vlan`, `ipaddress`, `circuit`, `cluster`,
+`canvas`, `shape`, `dnsrecord`, `endpoint`. The status bar keeps showing the object's status, an application's or
+shape's own icon color and brand logos come first, and the impact analysis colours override it while it runs. Unknown
+types and invalid colors are skipped with a warning in the log.
 
 **Automatic revisions.** With `auto_revisions`, a revision ("Automatic, before: …") is saved just before a box is
 added, removed or replaced or a connection is added or deleted, on every canvas the change affects. It works however
@@ -257,6 +274,11 @@ several canvases. If an object is deleted in NetBox, it disappears from every ca
   camera or a SaaS vendor. Pick a generic icon or one of about 3,500 brand logos
   ([Simple Icons](https://simpleicons.org), plus Microsoft, AWS, Slack and other logos from NetBox's icon font), with an
   optional color and URL. Shapes are reusable across canvases and can be connected like any other object.
+- **Custom icons**: upload your own pictures (PNG, SVG, WebP or JPEG, at most 512 KB) under *Canvas → Custom
+  Icons*, e.g. product logos that neither set carries, and use them on shapes, applications and canvas links as
+  `custom-<slug>` or from the *Custom* tab of the editor's icon picker. Square pictures with a transparent background
+  look best. Uploaded pictures keep their own colors; the preview image and draw.io/Excalidraw exports show a generic
+  icon instead.
 - **Connections** between services, devices, VMs, applications, shapes, IP addresses (e.g. load balancer VIPs) and circuits, with direction, protocol, port, a description of
   the data and status (active, planned, …).
 - **Proxy connections**: mark a connection as *Proxy* when the target is only reachable through the source, for
@@ -285,6 +307,9 @@ several canvases. If an object is deleted in NetBox, it disappears from every ca
 - **Physical layer**: the cables documented in NetBox are drawn between devices, with the interface names as label.
   Paths through patch panels count as one link. Toggle it in the toolbar. Click a cable to see its links and to bend
   it, attach its ends to other points or give it a color on this canvas; the cables themselves are edited in NetBox.
+- **Canvas links**: place another canvas on a canvas as a box that opens it; connections to its objects end at the
+  box. Each canvas sets how links to it look: an icon (generic, brand logo or custom icon), a color, and card or large
+  icon style.
 - **Search** in the toolbar: find an object by name, host, IP or port and jump to it.
 - **Node panel**: details, connections and cables of the selected object, quick edit for services and applications,
   links to the NetBox pages.
@@ -363,6 +388,8 @@ application in the same dialog.
 | New service, "runs on", quick edit | `add` / `change` on *ipam › service* |
 | Applications | `add` / `change` on *application* |
 | Shapes | `add` / `change` on *shape* |
+| Custom icons | `add` / `change` / `delete` on *custom icon* |
+| Icon and style of a linked canvas (from its box) | `change` on *canvas* |
 
 Users without change permission see the canvas in view-only mode.
 

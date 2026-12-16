@@ -889,6 +889,17 @@
 .nsc-root .nsc-node-application .nsc-node-head .mdi-apps {
   color: #9c27b0;
 }
+/* Plugin setting node_colors: background and border of the node type; the status bar keeps the status color. Not
+   while the impact analysis colours the node. */
+.nsc-root .nsc-node.nsc-node-typed:not([class*='nsc-impact-']) {
+  background: var(--nsc-type-bg, var(--nsc-card));
+  border-color: var(--nsc-type-color, var(--nsc-border));
+  border-left-color: var(--nsc-status);
+}
+.nsc-root .nsc-node.nsc-node-application.nsc-node-typed:not([class*='nsc-impact-']) {
+  border-left-color: var(--nsc-type-color, var(--nsc-border));
+  border-top-color: var(--nsc-status);
+}
 .nsc-root .nsc-node-sub a {
   color: var(--nsc-primary);
   text-decoration: none;
@@ -1470,6 +1481,24 @@
   width: 1.2em;
 }
 
+/* Uploaded custom icons: pictures sized like the font icons around them */
+.nsc-root .nsc-custom-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  object-fit: contain;
+  vertical-align: -0.125em;
+  flex: none;
+}
+.nsc-root .nsc-node-head .nsc-custom-icon {
+  width: 1.35em;
+  height: 1.35em;
+}
+.nsc-root .nsc-node-icononly .nsc-node-bigicon .nsc-custom-icon {
+  width: 1em;
+  height: 1em;
+}
+
 /* Shapes: brand logos (Simple Icons) drawn as inline SVG next to the MDI font icons */
 .nsc-root .nsc-brand-icon {
   display: inline-block;
@@ -1477,6 +1506,11 @@
   height: 1em;
   vertical-align: -0.125em;
   flex: none;
+}
+.nsc-root .nsc-icon-search {
+  flex: 1 1 8rem;
+  width: auto;
+  min-width: 8rem;
 }
 .nsc-root .nsc-shape-icon-grid {
   max-height: 220px;

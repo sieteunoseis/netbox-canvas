@@ -1,4 +1,5 @@
 from django import template
+from django.utils.html import format_html
 
 register = template.Library()
 
@@ -60,9 +61,35 @@ def placed_counts(rows):
 def card_icon(obj):
     """MDI icon class of a shape or application for server-rendered cards; brand logos (si-…) live only in the editor
     bundle and show a generic icon here."""
-    default = 'mdi-apps' if obj._meta.model_name == 'application' else 'mdi-shape-outline'
+    default = {'application': 'mdi-apps', 'canvas': 'mdi-open-in-app'}.get(obj._meta.model_name, 'mdi-shape-outline')
     if getattr(obj, 'compose_service', '') and not obj.icon:
         return 'mdi-docker'
-    if not obj.icon or obj.icon.startswith('si-'):
+    if not obj.icon or obj.icon.startswith(('si-', 'custom-')):
         return default
     return obj.icon
+
+
+@register.simple_tag(takes_context=True)
+def card_icon_html(context, obj):
+    """
+    The icon of a shape, application or canvas on a card page: an uploaded picture (custom-…), a brand logo placeholder
+    that brands.js swaps for the logo (si-…), or a Material Design icon.
+    """
+    icon = getattr(obj, 'icon', '') or ''
+    if icon.startswith('custom-'):
+        urls = context.render_context.get('nsc_custom_icon_urls')
+        if urls is None:
+            from ..custom_icons import custom_icon_urls
+
+            urls = context.render_context['nsc_custom_icon_urls'] = custom_icon_urls()
+        url = urls.get(icon[len('custom-'):])
+        if url:
+            return format_html('<img class="nsc-custom-icon" src="{}" alt="{}">', url, obj)
+    if icon.startswith('si-'):
+        color = getattr(obj, 'color', '') or ''
+        if color:
+            return format_html(
+                '<i class="mdi {}" data-nsc-brand="{}" data-nsc-color="{}"></i>', card_icon(obj), icon[3:], color
+            )
+        return format_html('<i class="mdi {}" data-nsc-brand="{}"></i>', card_icon(obj), icon[3:])
+    return format_html('<i class="mdi {}"></i>', card_icon(obj))

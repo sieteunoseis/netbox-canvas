@@ -10,6 +10,7 @@ from .types import (
     CanvasRevisionType,
     CanvasType,
     ConnectionHopType,
+    CustomIconType,
     ServiceConnectionType,
 )
 
@@ -20,6 +21,8 @@ class ServiceCanvasQuery:
     service_canvas_application_list: list[ApplicationType] = strawberry_django.field()
     service_canvas_shape: ShapeType = strawberry_django.field()
     service_canvas_shape_list: list[ShapeType] = strawberry_django.field()
+    service_canvas_custom_icon: CustomIconType = strawberry_django.field()
+    service_canvas_custom_icon_list: list[CustomIconType] = strawberry_django.field()
 
     service_canvas_connection: ServiceConnectionType = strawberry_django.field()
     service_canvas_connection_list: list[ServiceConnectionType] = strawberry_django.field()

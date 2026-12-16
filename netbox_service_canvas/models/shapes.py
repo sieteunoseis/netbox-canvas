@@ -13,11 +13,14 @@ __all__ = (
     'ShapeStyleChoices',
 )
 
-# "mdi-<name>" (Material Design Icons, bundled with NetBox) or "si-<slug>" (Simple Icons brand logos, bundled with the
-# editor)
+# "mdi-<name>" (Material Design Icons, bundled with NetBox), "si-<slug>" (Simple Icons brand logos, bundled with the
+# editor) or "custom-<slug>" (a CustomIcon uploaded by users)
 SHAPE_ICON_VALIDATOR = RegexValidator(
-    regex=r'^(mdi|si)-[a-z0-9-]+$',
-    message=_('Use "mdi-<name>" (Material Design Icons) or "si-<slug>" (Simple Icons brand logo).'),
+    regex=r'^(mdi|si|custom)-[a-z0-9-]+$',
+    message=_(
+        'Use "mdi-<name>" (Material Design Icons), "si-<slug>" (Simple Icons brand logo) or "custom-<slug>" '
+        '(uploaded custom icon).'
+    ),
 )
 
 
@@ -41,7 +44,7 @@ class Shape(PrimaryModel):
         max_length=100,
         blank=True,
         validators=(SHAPE_ICON_VALIDATOR,),
-        help_text=_('e.g. mdi-cloud-outline, mdi-desktop-classic or si-microsoftazure'),
+        help_text=_('e.g. mdi-cloud-outline, si-microsoftazure or custom-vocera'),
     )
     color = ColorField(
         verbose_name=_('color'),

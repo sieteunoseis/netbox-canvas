@@ -1,0 +1,96 @@
+{% extends 'generic/object_list.html' %}
+{% load helpers i18n service_canvas %}
+{% comment %}
+  Custom icon list as a grid of the uploaded pictures with their "custom-<slug>" reference. A toggle switches to
+  NetBox's regular table (?view=table), which keeps bulk edit, bulk delete and export. Filters work in both views.
+{% endcomment %}
+
+{% block extra_controls %}
+  <div class="btn-group" role="group" aria-label="{% trans 'View' %}">
+    <a href="{% canvas_querystring view=None page=None %}" class="btn btn-sm {% if request.GET.view != 'table' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+      <i class="mdi mdi-view-grid-outline"></i> {% trans "Cards" %}
+    </a>
+    <a href="{% canvas_querystring view='table' %}" class="btn btn-sm {% if request.GET.view == 'table' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+      <i class="mdi mdi-table"></i> {% trans "Table" %}
+    </a>
+  </div>
+{% endblock extra_controls %}
+
+{% block content %}
+  {% if request.GET.view == 'table' %}
+    {{ block.super }}
+  {% else %}
+    <style>
+      .nsc-icon-tile { display: flex; align-items: center; justify-content: center; height: 7rem;
+        background: var(--tblr-bg-surface-secondary); }
+      .nsc-icon-tile img { width: 4.5rem; height: 4.5rem; object-fit: contain; }
+    </style>
+    <div class="tab-pane show active" id="object-list" role="tabpanel" aria-labelledby="object-list-tab">
+      <div class="alert alert-info py-2">
+        <div><i class="mdi mdi-information-outline"></i>
+        {% blocktrans %}Upload product logos the built-in icon sets lack (PNG, SVG, WebP or JPEG, at most 512 KB; square with a transparent background looks best). Pick them in the editor's icon picker under <strong>Custom</strong>, or type the reference, e.g. <code>custom-vocera</code>, into a shape, application or canvas.{% endblocktrans %}</div>
+      </div>
+      <form method="get" class="mb-3" role="search">
+        {% for key, values in request.GET.lists %}
+          {% if key != 'q' and key != 'page' %}
+            {% for value in values %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+          {% endif %}
+        {% endfor %}
+        <div class="input-group" style="max-width: 32rem;">
+          <span class="input-group-text"><i class="mdi mdi-magnify"></i></span>
+          <input type="search" name="q" class="form-control" value="{{ request.GET.q }}"
+                 placeholder="{% trans 'Search custom icons' %}" aria-label="{% trans 'Search' %}"
+                 {% if not request.GET.q %}autofocus{% endif %}>
+          {% if request.GET.q %}
+            <a href="{% canvas_querystring q=None page=None %}" class="btn btn-outline-secondary" title="{% trans 'Clear search' %}"><i class="mdi mdi-close"></i></a>
+          {% endif %}
+          <button type="submit" class="btn btn-primary">{% trans "Search" %}</button>
+        </div>
+      </form>
+      {% if filter_form %}
+        {% applied_filters model filter_form request.GET %}
+      {% endif %}
+      <div class="row row-cards g-3">
+        {% for row in table.page.object_list %}
+          {% with icon=row.record %}
+            <div class="col-6 col-md-4 col-xl-3 col-xxl-2">
+              <div class="card h-100">
+                <a href="{{ icon.get_absolute_url }}" class="nsc-icon-tile rounded-top border-bottom">
+                  {% if icon.image %}<img src="{{ icon.image.url }}" alt="{{ icon.name }}" loading="lazy">{% endif %}
+                </a>
+                <div class="card-body p-2">
+                  <div class="fw-bold text-truncate"><a href="{{ icon.get_absolute_url }}">{{ icon.name }}</a></div>
+                  <code class="small user-select-all">{{ icon.reference }}</code>
+                  {% if icon.description %}<div class="text-muted small text-truncate">{{ icon.description }}</div>{% endif %}
+                </div>
+                {% if perms.netbox_service_canvas.change_customicon %}
+                  <div class="card-footer p-2">
+                    <a href="{% url 'plugins:netbox_service_canvas:customicon_edit' pk=icon.pk %}" class="btn btn-sm btn-outline-primary"><i class="mdi mdi-pencil"></i> {% trans "Edit" %}</a>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% endwith %}
+        {% empty %}
+          <div class="col-12"><div class="card card-body text-muted">{% trans "No custom icons yet." %}</div></div>
+        {% endfor %}
+      </div>
+      {% if table.page.has_other_pages %}
+        <div class="d-flex justify-content-between align-items-center mt-3">
+          <div class="text-muted small">
+            {% blocktrans with start=table.page.start_index end=table.page.end_index total=table.page.paginator.count %}{{ start }}–{{ end }} of {{ total }}{% endblocktrans %}
+          </div>
+          <div class="btn-group">
+            {% if table.page.has_previous %}<a class="btn btn-sm btn-outline-secondary" href="{% canvas_querystring page=table.page.previous_page_number %}"><i class="mdi mdi-chevron-left"></i> {% trans "Previous" %}</a>{% endif %}
+            {% if table.page.has_next %}<a class="btn btn-sm btn-outline-secondary" href="{% canvas_querystring page=table.page.next_page_number %}">{% trans "Next" %} <i class="mdi mdi-chevron-right"></i></a>{% endif %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+    {% if filter_form %}
+      <div class="tab-pane show" id="filters-form" role="tabpanel" aria-labelledby="filters-form-tab">
+        {% include 'inc/filter_list.html' %}
+      </div>
+    {% endif %}
+  {% endif %}
+{% endblock content %}

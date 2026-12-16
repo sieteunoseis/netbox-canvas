@@ -15,6 +15,7 @@ from .filters import (
     CanvasNoteFilter,
     CanvasRevisionFilter,
     ConnectionHopFilter,
+    CustomIconFilter,
     ServiceConnectionFilter,
 )
 
@@ -35,6 +36,7 @@ __all__ = (
     'CanvasRevisionType',
     'CanvasType',
     'ConnectionHopType',
+    'CustomIconType',
     'ServiceConnectionType',
 )
 
@@ -98,6 +100,7 @@ class ConnectionHopType(NetBoxObjectType):
 
 @strawberry_django.type(models.Canvas, fields='__all__', filters=CanvasFilter, pagination=True)
 class CanvasType(PrimaryObjectType):
+    color: str
     site: Annotated['SiteType', strawberry.lazy('dcim.graphql.types')] | None
     cluster: Annotated['ClusterType', strawberry.lazy('virtualization.graphql.types')] | None
     nodes: list[Annotated['CanvasNodeType', strawberry.lazy('netbox_service_canvas.graphql.types')]]
@@ -141,3 +144,8 @@ class CanvasRevisionType(ObjectType):
 @strawberry_django.type(models.Shape, fields='__all__', filters=ShapeFilter, pagination=True)
 class ShapeType(PrimaryObjectType):
     color: str
+
+
+@strawberry_django.type(models.CustomIcon, fields='__all__', filters=CustomIconFilter, pagination=True)
+class CustomIconType(PrimaryObjectType):
+    pass

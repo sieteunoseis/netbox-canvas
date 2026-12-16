@@ -11,6 +11,8 @@ urlpatterns = (
     path('applications/<int:pk>/', include(get_model_urls('netbox_service_canvas', 'application'))),
     path('shapes/', include(get_model_urls('netbox_service_canvas', 'shape', detail=False))),
     path('shapes/<int:pk>/', include(get_model_urls('netbox_service_canvas', 'shape'))),
+    path('custom-icons/', include(get_model_urls('netbox_service_canvas', 'customicon', detail=False))),
+    path('custom-icons/<int:pk>/', include(get_model_urls('netbox_service_canvas', 'customicon'))),
 
     path('canvases/', include(get_model_urls('netbox_service_canvas', 'canvas', detail=False))),
     path('canvases/<int:pk>/thumbnail.svg', views.CanvasThumbnailView.as_view(), name='canvas_thumbnail'),

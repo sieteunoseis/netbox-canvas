@@ -20,12 +20,13 @@ from ..choices import (
     ConnectionStatusChoices,
 )
 from ..constants import CONNECTION_ENDPOINT_MODELS, HOP_OBJECT_MODELS
-from ..models import Application, Canvas, ConnectionHop, ServiceConnection, Shape
+from ..models import Application, Canvas, ConnectionHop, CustomIcon, ServiceConnection, Shape
 
 __all__ = (
     'ApplicationFilterForm',
     'CanvasFilterForm',
     'ConnectionHopFilterForm',
+    'CustomIconFilterForm',
     'ServiceConnectionFilterForm',
     'ShapeFilterForm',
 )
@@ -178,5 +179,14 @@ class ShapeFilterForm(PrimaryModelFilterSetForm):
     icon = forms.CharField(
         label=_('Icon'),
         required=False,
+    )
+    tag = TagFilterField(model)
+
+
+class CustomIconFilterForm(PrimaryModelFilterSetForm):
+    model = CustomIcon
+    fieldsets = (
+        FieldSet('q', 'filter_id', 'tag'),
+        FieldSet('owner_group_id', 'owner_id', name=_('Ownership')),
     )
     tag = TagFilterField(model)

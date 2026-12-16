@@ -17,7 +17,7 @@ from ..choices import (
     ConnectionStatusChoices,
 )
 from ..constants import PORT_MAX, PORT_MIN
-from ..models import Application, Canvas, ConnectionHop, ServiceConnection, Shape
+from ..models import Application, Canvas, ConnectionHop, CustomIcon, ServiceConnection, Shape
 from ..models.shapes import SHAPE_ICON_VALIDATOR, ShapeStyleChoices
 
 __all__ = (
@@ -26,6 +26,7 @@ __all__ = (
     'ConnectionHopBulkEditForm',
     'ServiceConnectionBulkEditForm',
     'ShapeBulkEditForm',
+    'CustomIconBulkEditForm',
 )
 
 
@@ -113,13 +114,29 @@ class CanvasBulkEditForm(PrimaryModelBulkEditForm):
         max_length=40,
         required=False,
     )
+    icon = forms.CharField(
+        label=_('Link icon'),
+        max_length=100,
+        required=False,
+        validators=(SHAPE_ICON_VALIDATOR,),
+    )
+    color = ColorField(
+        label=_('Link color'),
+        required=False,
+    )
+    style = forms.ChoiceField(
+        label=_('Link style'),
+        choices=add_blank_choice(ShapeStyleChoices.choices),
+        required=False,
+    )
 
     model = Canvas
     fieldsets = (
         FieldSet('site', 'cluster', 'description'),
         FieldSet('show_footer', 'watermark', name=_('Footer')),
+        FieldSet('icon', 'color', 'style', name=_('Link appearance')),
     )
-    nullable_fields = ('site', 'cluster', 'description', 'comments', 'watermark')
+    nullable_fields = ('site', 'cluster', 'description', 'comments', 'watermark', 'icon', 'color')
 
 
 class ApplicationBulkEditForm(PrimaryModelBulkEditForm):
@@ -180,3 +197,11 @@ class ShapeBulkEditForm(PrimaryModelBulkEditForm):
         FieldSet('icon', 'color', 'style', 'description'),
     )
     nullable_fields = ('icon', 'color', 'description', 'comments')
+
+
+class CustomIconBulkEditForm(PrimaryModelBulkEditForm):
+    model = CustomIcon
+    fieldsets = (
+        FieldSet('description', name=_('Custom icon')),
+    )
+    nullable_fields = ('description', 'comments')

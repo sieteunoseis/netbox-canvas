@@ -27,6 +27,7 @@ from .models import (
     ConnectionHop,
     ServiceConnection,
     Shape,
+    CustomIcon,
 )
 
 __all__ = (
@@ -39,6 +40,7 @@ __all__ = (
     'ConnectionHopFilterSet',
     'ServiceConnectionFilterSet',
     'ShapeFilterSet',
+    'CustomIconFilterSet',
 )
 
 
@@ -172,7 +174,7 @@ class CanvasFilterSet(PrimaryModelFilterSet):
 
     class Meta:
         model = Canvas
-        fields = ('id', 'name', 'description')
+        fields = ('id', 'name', 'description', 'icon', 'color', 'style')
 
     def search(self, queryset, name, value):
         if not value.strip():
@@ -313,4 +315,20 @@ class ShapeFilterSet(PrimaryModelFilterSet):
         return queryset.filter(
             Q(name__icontains=value) | Q(description__icontains=value) | Q(icon__icontains=value)
             | Q(comments__icontains=value) | Q(compose_service__icontains=value)
+        )
+
+
+@register_filterset
+class CustomIconFilterSet(PrimaryModelFilterSet):
+
+    class Meta:
+        model = CustomIcon
+        fields = ('id', 'name', 'slug', 'description')
+
+    def search(self, queryset, name, value):
+        if not value.strip():
+            return queryset
+        return queryset.filter(
+            Q(name__icontains=value) | Q(slug__icontains=value) | Q(description__icontains=value)
+            | Q(comments__icontains=value)
         )

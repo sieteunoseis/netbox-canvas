@@ -27,6 +27,7 @@ from ..models import (
     ConnectionHop,
     ServiceConnection,
     Shape,
+    CustomIcon,
 )
 from . import serializers
 
@@ -63,6 +64,12 @@ class ShapeViewSet(NetBoxModelViewSet):
     queryset = Shape.objects.prefetch_related('tags')
     serializer_class = serializers.ShapeSerializer
     filterset_class = filtersets.ShapeFilterSet
+
+
+class CustomIconViewSet(NetBoxModelViewSet):
+    queryset = CustomIcon.objects.prefetch_related('tags')
+    serializer_class = serializers.CustomIconSerializer
+    filterset_class = filtersets.CustomIconFilterSet
 
 
 class ServiceConnectionViewSet(NetBoxModelViewSet):

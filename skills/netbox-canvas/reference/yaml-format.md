@@ -7,6 +7,10 @@ canvas:
   description: Paging path from senders to Spok Mobile
   footer: {show: true}         # optional: title block under the drawing
   watermark: CONFIDENTIAL      # optional: text repeated diagonally over the drawing and its exports (max 40)
+  link:                        # optional: how OTHER canvases draw a link to this one
+    icon: custom-vocera        # mdi-<name>, si-<slug> or custom-<slug> (uploaded custom icon); empty = link icon
+    color: ff0000              # optional icon color (not for custom-… pictures)
+    style: icon                # card (default) or icon (large icon with the name under it)
 groups:                        # dashed boxes around related boxes
   - name: Smart Suite – Oracle
     color: f76707              # hex without "#"

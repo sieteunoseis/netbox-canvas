@@ -123,11 +123,25 @@ class CanvasImportForm(PrimaryModelImportForm):
         required=False,
     )
 
+    style = CSVChoiceField(
+        label=_('Style'),
+        choices=ShapeStyleChoices.choices,
+        required=False,
+        help_text=_('Look where other canvases link to it: card (default) or icon (large icon)'),
+    )
+
     class Meta:
         model = Canvas
         fields = (
-            'name', 'site', 'cluster', 'show_footer', 'watermark', 'description', 'owner', 'comments', 'tags',
+            'name', 'site', 'cluster', 'show_footer', 'watermark', 'icon', 'color', 'style', 'description', 'owner',
+            'comments', 'tags',
         )
+
+    def clean_style(self):
+        # Optional column: a missing or empty value keeps the current style (new rows: card)
+        if self.cleaned_data.get('style'):
+            return self.cleaned_data['style']
+        return self.instance.style if self.instance.pk else ShapeStyleChoices.CARD
 
 
 class ApplicationImportForm(PrimaryModelImportForm):

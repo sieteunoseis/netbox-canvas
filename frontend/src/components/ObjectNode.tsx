@@ -26,6 +26,7 @@ export const NODE_ICONS: Record<string, string> = {
 /** Icon of a node: the application's own icon, a load balancer for VIPs, otherwise the icon of its type. */
 export function nodeIcon(desc: ObjectDescriptor): string {
   if (desc.application?.icon) return desc.application.icon;
+  if (desc.canvas_link?.icon) return desc.canvas_link.icon;
   if (desc.icon) return desc.icon;
   if (desc.ip?.role === 'vip') return 'mdi-scale-balance';
   return NODE_ICONS[desc.type] || 'mdi-shape-outline';
@@ -82,7 +83,7 @@ function CornerDots({ connectable }: { connectable: boolean }) {
 }
 
 function ObjectNodeComponent({ id, data, selected }: NodeProps<ObjectNodeType>) {
-  const { readOnly, perms, removeNode, resetNodeSize, prtgStatus } = useEditor();
+  const { readOnly, perms, removeNode, resetNodeSize, prtgStatus, nodeColors } = useEditor();
   const prtg = prtgStatus[data.key];
   const desc = data.desc;
   const removable = !readOnly && perms.edit_layout;
@@ -132,10 +133,17 @@ function ObjectNodeComponent({ id, data, selected }: NodeProps<ObjectNodeType>) 
     );
   }
 
-  // Shapes and applications can be drawn as a large icon with the name under it
-  const iconOnly = desc.shape?.style === 'icon' || (desc.type === 'application' && desc.application?.style === 'icon');
+  // Plugin setting node_colors: border, icon and background of the type (the object's own icon color comes first)
+  const typeColor = nodeColors[desc.type];
+  const typeHex = typeColor?.color ? `#${typeColor.color}` : undefined;
+  const ownColor = desc.shape?.color || desc.application?.color || desc.canvas_link?.color;
+  // Brand logos keep their brand color unless the object sets its own
+  const iconColor = ownColor || (nodeIcon(desc).startsWith('si-') ? undefined : typeColor?.color) || undefined;
+
+  // Shapes, applications and links to other canvases can be drawn as a large icon with the name under it
+  const iconOnly = desc.shape?.style === 'icon' || (desc.type === 'application' && desc.application?.style === 'icon')
+    || (desc.type === 'canvas' && desc.canvas_link?.style === 'icon');
   if (iconOnly) {
-    const iconColor = desc.shape?.color || desc.application?.color;
     return (
       <div
         className={`nsc-node nsc-node-${desc.type} nsc-node-icononly${selected ? ' selected' : ''}${data.focused ? ' focused' : ''}${impactClass}${sized ? ' nsc-node-sized' : ''}`}
@@ -164,10 +172,17 @@ function ObjectNodeComponent({ id, data, selected }: NodeProps<ObjectNodeType>) 
   const app = desc.application;
   const webUrl = app?.web_url || desc.shape?.web_url;
 
+  const typeStyle = typeColor ? {
+    ...(typeHex ? { ['--nsc-type-color' as string]: typeHex } : {}),
+    ['--nsc-type-bg' as string]: typeColor.background
+      ? `#${typeColor.background}`
+      : `color-mix(in srgb, ${typeHex} 15%, var(--nsc-card))`,
+  } : {};
+
   return (
     <div
-      className={`nsc-node nsc-node-${desc.type}${selected ? ' selected' : ''}${data.focused ? ' focused' : ''}${impactClass}${sized ? ' nsc-node-sized' : ''}`}
-      style={{ ['--nsc-status' as string]: statusColorVar(desc.status?.color) }}
+      className={`nsc-node nsc-node-${desc.type}${typeColor ? ' nsc-node-typed' : ''}${selected ? ' selected' : ''}${data.focused ? ' focused' : ''}${impactClass}${sized ? ' nsc-node-sized' : ''}`}
+      style={{ ['--nsc-status' as string]: statusColorVar(desc.status?.color), ...typeStyle }}
       title={desc.status ? t('Status: {status}. Click for details', { status: desc.status.label }) : t('Click for details')}
     >
       {toolbar}
@@ -184,7 +199,7 @@ function ObjectNodeComponent({ id, data, selected }: NodeProps<ObjectNodeType>) 
       )}
       <Handle type="target" id="left" position={Position.Left} isConnectable={connectable} />
       <div className="nsc-node-head">
-        <Icon name={nodeIcon(desc)} color={desc.shape?.color || desc.application?.color} />
+        <Icon name={nodeIcon(desc)} color={iconColor} />
         <span className="nsc-node-name" title={desc.name}>{desc.name}</span>
         <span className="nsc-node-type">{nodeTypeLabel(desc)}</span>
       </div>

@@ -52,9 +52,9 @@
                 <a href="{{ app.get_absolute_url }}" class="nsc-shape-preview rounded-top border-bottom text-reset text-decoration-none"
                    style="--nsc-shape-color: {% if app.color %}#{{ app.color }}{% else %}var(--tblr-purple, #ae3ec9){% endif %};">
                   {% if app.style == 'icon' %}
-                    <div class="nsc-shape-big"><i class="mdi {{ app|card_icon }}"{% if app.icon|slice:":3" == "si-" %} data-nsc-brand="{{ app.icon|slice:"3:" }}"{% if app.color %} data-nsc-color="{{ app.color }}"{% endif %}{% endif %}></i><span>{{ app.name }}</span></div>
+                    <div class="nsc-shape-big">{% card_icon_html app %}<span>{{ app.name }}</span></div>
                   {% else %}
-                    <div class="nsc-shape-box"><i class="mdi {{ app|card_icon }}"{% if app.icon|slice:":3" == "si-" %} data-nsc-brand="{{ app.icon|slice:"3:" }}"{% if app.color %} data-nsc-color="{{ app.color }}"{% endif %}{% endif %}></i><span>{{ app.name }}</span></div>
+                    <div class="nsc-shape-box">{% card_icon_html app %}<span>{{ app.name }}</span></div>
                   {% endif %}
                 </a>
                 <div class="card-body d-flex flex-column">

@@ -29,6 +29,9 @@ class CanvasPanel(panels.ObjectAttributesPanel):
     cluster = attrs.RelatedObjectAttr('cluster', label=_('Cluster'), linkify=True)
     show_footer = attrs.BooleanAttr('show_footer', label=_('Footer'))
     watermark = attrs.TextAttr('watermark', label=_('Watermark'))
+    icon = attrs.TextAttr('icon', label=_('Link icon'))
+    color = attrs.ColorAttr('color', label=_('Link color'))
+    style = attrs.ChoiceAttr('style', label=_('Link style'))
     description = attrs.TextAttr('description', label=_('Description'))
 
 
@@ -53,3 +56,13 @@ class ShapePanel(panels.ObjectAttributesPanel):
     docker_host = attrs.TextAttr('docker_host', label=_('Docker host'))
     compose_project = attrs.TextAttr('compose_project', label=_('Compose project'))
     compose_service = attrs.TextAttr('compose_service', label=_('Compose service'))
+
+
+class CustomIconPanel(panels.ObjectAttributesPanel):
+    image = attrs.TemplatedAttr(
+        'image', label=_('Icon'), template_name='netbox_service_canvas/inc/custom_icon_attr.html'
+    )
+    name = attrs.TextAttr('name', label=_('Name'))
+    slug = attrs.TextAttr('slug', label=_('Slug'))
+    reference = attrs.TextAttr('reference', label=_('Reference'), style='font-monospace')
+    description = attrs.TextAttr('description', label=_('Description'))

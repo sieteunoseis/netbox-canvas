@@ -520,4 +520,10 @@ export const DE: Record<string, string> = {
   "Via patch panel": "Über Patchpanel",
   "Cables come from NetBox; change them there.": "Kabel kommen aus NetBox; dort werden sie geändert.",
   "Color of cables": "Farbe der Kabel",
+  "Custom": "Eigene",
+  "No custom icons yet. Upload your own pictures (PNG, SVG, WebP, JPEG) in NetBox.": "Noch keine eigenen Icons. Eigene Bilder (PNG, SVG, WebP, JPEG) in NetBox hochladen.",
+  "Upload icon…": "Icon hochladen…",
+  "(opens a new tab; reload the editor afterwards)": "(öffnet einen neuen Tab; danach den Editor neu laden)",
+  "Every canvas that links to this one draws it like this.": "Jeder Canvas, der auf diesen verlinkt, zeigt ihn so an.",
+  "Canvas link": "Canvas-Link",
 };

@@ -9,6 +9,7 @@ router.APIRootView = views.ServiceCanvasRootView
 
 router.register('applications', views.ApplicationViewSet)
 router.register('shapes', views.ShapeViewSet)
+router.register('custom-icons', views.CustomIconViewSet)
 router.register('canvases', views.CanvasViewSet)
 router.register('canvas-groups', views.CanvasGroupViewSet)
 router.register('canvas-nodes', views.CanvasNodeViewSet)

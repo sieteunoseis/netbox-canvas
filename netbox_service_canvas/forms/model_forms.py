@@ -6,7 +6,9 @@ from django.utils.translation import gettext_lazy as _
 from dcim.models import Device, Site
 from ipam.models import Service
 from netbox.forms import NetBoxModelForm, PrimaryModelForm
-from utilities.forms.fields import ContentTypeChoiceField, DynamicModelChoiceField, DynamicModelMultipleChoiceField
+from utilities.forms.fields import (
+    ContentTypeChoiceField, DynamicModelChoiceField, DynamicModelMultipleChoiceField, SlugField,
+)
 from utilities.forms.rendering import FieldSet, InlineFields
 from utilities.forms.utils import get_field_value
 from utilities.forms.widgets import HTMXSelect
@@ -14,12 +16,13 @@ from utilities.templatetags.builtins.filters import bettertitle
 from virtualization.models import Cluster
 
 from ..constants import CONNECTION_ENDPOINT_MODELS, HOP_OBJECT_MODELS
-from ..models import Application, Canvas, ConnectionHop, ServiceConnection, Shape
+from ..models import Application, Canvas, ConnectionHop, CustomIcon, ServiceConnection, Shape
 
 __all__ = (
     'ApplicationForm',
     'CanvasForm',
     'ConnectionHopForm',
+    'CustomIconForm',
     'ServiceConnectionForm',
     'ShapeForm',
 )
@@ -180,12 +183,14 @@ class CanvasForm(PrimaryModelForm):
         FieldSet('name', 'description', 'tags', name=_('Canvas')),
         FieldSet('site', 'cluster', name=_('Scope')),
         FieldSet('show_footer', 'watermark', name=_('Footer')),
+        FieldSet('icon', 'color', 'style', name=_('Link appearance')),
     )
 
     class Meta:
         model = Canvas
         fields = (
-            'name', 'site', 'cluster', 'show_footer', 'watermark', 'description', 'owner', 'comments', 'tags',
+            'name', 'site', 'cluster', 'show_footer', 'watermark', 'icon', 'color', 'style', 'description', 'owner',
+            'comments', 'tags',
         )
 
 
@@ -226,3 +231,15 @@ class ShapeForm(PrimaryModelForm):
             'name', 'icon', 'color', 'style', 'web_url', 'description', 'docker_host', 'compose_project',
             'compose_service', 'owner', 'comments', 'tags',
         )
+
+
+class CustomIconForm(PrimaryModelForm):
+    slug = SlugField()
+
+    fieldsets = (
+        FieldSet('name', 'slug', 'image', 'description', 'tags', name=_('Custom icon')),
+    )
+
+    class Meta:
+        model = CustomIcon
+        fields = ('name', 'slug', 'image', 'description', 'owner', 'comments', 'tags')

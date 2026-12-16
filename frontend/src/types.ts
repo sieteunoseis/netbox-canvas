@@ -103,7 +103,8 @@ export interface ObjectDescriptor {
   /** Devices: manufacturer of the device type. */
   manufacturer?: string;
   /** Links to other canvases: their detail page and how many nodes they hold. */
-  canvas_link?: { detail_url: string; node_count: number | null };
+  /** Links to other canvases; icon/color/style (how the linked canvas is drawn here) come from backends ≥ 0.23. */
+  canvas_link?: { detail_url: string; node_count: number | null; icon?: string; color?: string; style?: string };
   /** DNS records (netbox-vitalqip): record type, target host/address and the IP addresses the name resolves to. */
   dns_record?: { rr_type: string; target: string; ip_keys: string[] };
   /** Endpoints (netbox-endpoints): MAC address, wired/wireless and the switch port of a wired one. */
@@ -208,6 +209,9 @@ export interface EdgeStyle {
 }
 
 export type EdgeStyles = Record<string, EdgeStyle>;
+
+/** Plugin setting `node_colors`: border/icon color and background per node type ("application", "service", …). */
+export type NodeColors = Record<string, { color: string | null; background: string | null }>;
 
 export interface RunsOn {
   id: string;
@@ -332,6 +336,9 @@ export interface Perms {
   edit_notes: boolean;
   /** Save the canvas as a revision (change on the canvas + add on revisions); older configs lack it */
   add_revision?: boolean;
+  /** Change icon, color and style of linked canvases (backends ≥ 0.23). */
+  change_linked_canvas?: boolean;
+  add_customicon?: boolean;
 }
 
 /** Title block below the drawing (Canvas.footer()); empty strings = not set. */
@@ -354,10 +361,16 @@ export interface EditorConfig {
     /** Text repeated diagonally over the drawing; empty/absent = none. Older backends do not send it. */
     watermark?: string;
   };
-  urls: { api: string; plugin_api: string; canvas: string; editor?: string };
+  urls: {
+    api: string; plugin_api: string; canvas: string; editor?: string; custom_icon_add?: string; custom_icon_list?: string;
+  };
   grid_size: number;
+  /** Uploaded icons ("custom-<slug>"). Older backends do not send it. */
+  custom_icons?: Array<{ slug: string; name: string; url: string }>;
   /** Default shape of connection lines (plugin setting). Older configs may not have it. */
   edge_line_style?: LineShape;
+  /** Color per node type (plugin setting `node_colors`); hex without "#", background null = a tint of the color. */
+  node_colors?: NodeColors;
   /** Connection protocols [value, label], including FIELD_CHOICES extensions. Older backends do not send it. */
   protocols?: Array<[string, string]>;
   /** Read-only preview on the canvas detail page: no toolbar, sidebar or panels. */
