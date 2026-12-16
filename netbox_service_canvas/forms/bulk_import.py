@@ -22,6 +22,7 @@ from ..choices import (
 )
 from ..constants import CONNECTION_ENDPOINT_MODELS, HOP_OBJECT_MODELS
 from ..models import Application, Canvas, ConnectionHop, ServiceConnection, Shape
+from ..models.shapes import ShapeStyleChoices
 
 __all__ = (
     'ApplicationImportForm',
@@ -142,6 +143,12 @@ class ApplicationImportForm(PrimaryModelImportForm):
         required=False,
         help_text=_('Icon name, e.g. mdi-database or si-cisco'),
     )
+    style = CSVChoiceField(
+        label=_('Style'),
+        choices=ShapeStyleChoices.choices,
+        required=False,
+        help_text=_('card (default) or icon (large icon)'),
+    )
     services = CSVModelMultipleChoiceField(
         label=_('Services (IDs)'),
         queryset=Service.objects.all(),
@@ -159,6 +166,12 @@ class ApplicationImportForm(PrimaryModelImportForm):
 
     def clean_status(self):
         return self.cleaned_data.get('status') or ApplicationStatusChoices.STATUS_ACTIVE
+
+    def clean_style(self):
+        # Optional column: a missing or empty value keeps the current style (new rows: card)
+        if self.cleaned_data.get('style'):
+            return self.cleaned_data['style']
+        return self.instance.style if self.instance.pk else ShapeStyleChoices.CARD
 
 
 class ShapeImportForm(PrimaryModelImportForm):
