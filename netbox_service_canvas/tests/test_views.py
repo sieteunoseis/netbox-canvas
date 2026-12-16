@@ -163,6 +163,7 @@ class ApplicationViewTest(PluginURLMixin, ViewTestCases.PrimaryObjectViewTestCas
             'name': 'Home Assistant',
             'status': 'planned',
             'version': '2026.11',
+            'style': 'icon',
             'web_url': 'https://ha.example.com',
             'services': [o['speedtest'].pk, o['traefik'].pk],
             'description': 'Smart home',
