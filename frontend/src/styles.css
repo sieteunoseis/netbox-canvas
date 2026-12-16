@@ -1481,6 +1481,24 @@
   width: 1.2em;
 }
 
+/* Uploaded custom icons: pictures sized like the font icons around them */
+.nsc-root .nsc-custom-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  object-fit: contain;
+  vertical-align: -0.125em;
+  flex: none;
+}
+.nsc-root .nsc-node-head .nsc-custom-icon {
+  width: 1.35em;
+  height: 1.35em;
+}
+.nsc-root .nsc-node-icononly .nsc-node-bigicon .nsc-custom-icon {
+  width: 1em;
+  height: 1em;
+}
+
 /* Shapes: brand logos (Simple Icons) drawn as inline SVG next to the MDI font icons */
 .nsc-root .nsc-brand-icon {
   display: inline-block;

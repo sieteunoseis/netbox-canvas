@@ -26,6 +26,7 @@ export const NODE_ICONS: Record<string, string> = {
 /** Icon of a node: the application's own icon, a load balancer for VIPs, otherwise the icon of its type. */
 export function nodeIcon(desc: ObjectDescriptor): string {
   if (desc.application?.icon) return desc.application.icon;
+  if (desc.canvas_link?.icon) return desc.canvas_link.icon;
   if (desc.icon) return desc.icon;
   if (desc.ip?.role === 'vip') return 'mdi-scale-balance';
   return NODE_ICONS[desc.type] || 'mdi-shape-outline';
@@ -135,12 +136,13 @@ function ObjectNodeComponent({ id, data, selected }: NodeProps<ObjectNodeType>) 
   // Plugin setting node_colors: border, icon and background of the type (the object's own icon color comes first)
   const typeColor = nodeColors[desc.type];
   const typeHex = typeColor?.color ? `#${typeColor.color}` : undefined;
-  const ownColor = desc.shape?.color || desc.application?.color;
+  const ownColor = desc.shape?.color || desc.application?.color || desc.canvas_link?.color;
   // Brand logos keep their brand color unless the object sets its own
   const iconColor = ownColor || (nodeIcon(desc).startsWith('si-') ? undefined : typeColor?.color) || undefined;
 
-  // Shapes and applications can be drawn as a large icon with the name under it
-  const iconOnly = desc.shape?.style === 'icon' || (desc.type === 'application' && desc.application?.style === 'icon');
+  // Shapes, applications and links to other canvases can be drawn as a large icon with the name under it
+  const iconOnly = desc.shape?.style === 'icon' || (desc.type === 'application' && desc.application?.style === 'icon')
+    || (desc.type === 'canvas' && desc.canvas_link?.style === 'icon');
   if (iconOnly) {
     return (
       <div

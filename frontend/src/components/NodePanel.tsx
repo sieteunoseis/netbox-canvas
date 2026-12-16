@@ -13,6 +13,7 @@ import { ShapeIconPicker } from './ShapeIconPicker';
 import { Icon } from './Icon';
 import { ShapeFields, StyleToggle, cleanShape, dockerValid, shapeUrlValid } from './ShapeModal';
 import { t } from '../i18n';
+import { GENERIC_SHAPE_ICONS } from '../shapeIcons';
 
 interface Props {
   desc: ObjectDescriptor;
@@ -181,6 +182,71 @@ function ShapeEditor({ desc, onChanged }: { desc: ObjectDescriptor; onChanged: (
   );
 }
 
+/** Icons offered for canvas links: the generic link icon (the default), then the shape icons. */
+const CANVAS_LINK_ICONS: Array<[string, string]> = [['mdi-open-in-app', 'Canvas link'], ...GENERIC_SHAPE_ICONS];
+
+/** Icon, color and style of a linked canvas: how every canvas that links to it draws its box. */
+function CanvasLinkEditor({ desc, onChanged }: { desc: ObjectDescriptor; onChanged: () => void }) {
+  const { api } = useEditor();
+  const initial = {
+    icon: desc.canvas_link?.icon ?? '',
+    color: desc.canvas_link?.color ?? '',
+    style: desc.canvas_link?.style || 'card',
+  };
+  const [form, setForm] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const set = (patch: Partial<typeof form>) => { setForm({ ...form, ...patch }); setSaved(false); };
+
+  const save = async () => {
+    setBusy(true);
+    setError(null);
+    setSaved(false);
+    try {
+      await api.updateCanvasLink(desc.id, form);
+      setSaved(true);
+      onChanged();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="nsc-shape-editor">
+      <div className="form-text mb-3">{t('Every canvas that links to this one draws it like this.')}</div>
+      <div className="mb-3">
+        <span className="form-label d-block">{t('Icon')}</span>
+        <ShapeIconPicker
+          value={form.icon}
+          color={form.color}
+          disabled={busy}
+          generic={CANVAS_LINK_ICONS}
+          defaultIcon="mdi-open-in-app"
+          onChange={(icon) => set({ icon })}
+        />
+      </div>
+      <div className="mb-3">
+        <span className="form-label d-block">{t('Style')}</span>
+        <StyleToggle value={form.style} disabled={busy} onChange={(style) => set({ style })} />
+      </div>
+      <div className="mb-3">
+        <span className="form-label d-block">{t('Color')} <span className="text-muted">({t('optional')})</span></span>
+        <ColorInput value={form.color} disabled={busy} onChange={(color) => set({ color })} />
+      </div>
+      {error && <div className="alert alert-danger py-2 mt-2 mb-0 small">{error}</div>}
+      <div className="d-flex gap-2 align-items-center mt-3">
+        <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={save}>
+          <i className="mdi mdi-content-save" /> {busy ? t('Saving…') : t('Save')}
+        </button>
+        {saved && <span className="text-success small"><i className="mdi mdi-check" /> {t('Saved')}</span>}
+      </div>
+    </div>
+  );
+}
+
 function ApplicationEditor({ desc, onChanged }: { desc: ObjectDescriptor; onChanged: () => void }) {
   const { api, notify } = useEditor();
   const [form, setForm] = useState<{
@@ -316,6 +382,7 @@ export function NodePanel({
     (desc.type === 'service' && perms.change_service)
     || (desc.type === 'application' && perms.change_application)
     || (desc.type === 'shape' && !!perms.change_shape)
+    || (desc.type === 'canvas' && !!perms.change_linked_canvas)
   );
   const isHost = desc.type === 'device' || desc.type === 'virtualmachine';
 
@@ -355,7 +422,7 @@ export function NodePanel({
   return (
     <aside className="nsc-panel" aria-label={t('Details of {name}', { name: desc.name })}>
       <div className="nsc-panel-head nsc-node-panel-head" style={{ ['--nsc-status' as string]: statusColorVar(desc.status?.color) }}>
-        <span className="nsc-panel-icon"><Icon name={nodeIcon(desc)} color={desc.shape?.color} /></span>
+        <span className="nsc-panel-icon"><Icon name={nodeIcon(desc)} color={desc.shape?.color || desc.canvas_link?.color} /></span>
         <div className="flex-grow-1 min-w-0">
           <div className="small text-muted text-uppercase" title={t(TYPE_HINTS[desc.type])}>{nodeTypeLabel(desc)}</div>
           <h6 className="mb-0 text-truncate" title={desc.name}>{desc.name}</h6>
@@ -378,7 +445,9 @@ export function NodePanel({
             ? <ServiceEditor desc={desc} onChanged={onChanged} />
             : desc.type === 'shape'
               ? <ShapeEditor desc={desc} onChanged={onChanged} />
-              : <ApplicationEditor desc={desc} onChanged={onChanged} />
+              : desc.type === 'canvas'
+                ? <CanvasLinkEditor desc={desc} onChanged={onChanged} />
+                : <ApplicationEditor desc={desc} onChanged={onChanged} />
         ) : (
           <>
             <div className="nsc-type-hint">{t(TYPE_HINTS[desc.type])}</div>

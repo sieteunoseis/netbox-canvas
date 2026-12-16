@@ -251,6 +251,11 @@ export class Api {
     return request<{ id: number }>('PATCH', `${this.plugin}shapes/${id}/`, data);
   }
 
+  /** Icon, color and style a canvas is drawn with where other canvases link to it. */
+  updateCanvasLink(id: number, data: { icon: string; color: string; style: string }) {
+    return request<{ id: number }>('PATCH', `${this.plugin}canvases/${id}/`, data);
+  }
+
   createApplication(data: ApplicationData) {
     return request<{ id: number }>('POST', `${this.plugin}applications/`, data);
   }
