@@ -65,7 +65,7 @@ export function ShapeIconPicker({
 
   return (
     <div className="nsc-shape-icon-picker">
-      <div className="d-flex align-items-center gap-2 mb-2">
+      <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
         <span className="nsc-shape-icon-current" title={current}><Icon name={current} color={color} /></span>
         <div className="btn-group btn-group-sm" role="tablist">
           <button type="button" className={`btn btn-outline-secondary${tab === 'generic' ? ' active' : ''}`} onClick={() => setTab('generic')}>
@@ -80,7 +80,7 @@ export function ShapeIconPicker({
         </div>
         <input
           type="search"
-          className="form-control form-control-sm"
+          className="form-control form-control-sm nsc-icon-search"
           placeholder={tab === 'brands' ? t('Search brands, e.g. cisco') : t('Search…')}
           value={q}
           disabled={disabled}

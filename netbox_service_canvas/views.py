@@ -14,6 +14,7 @@ from django.views import View
 from extras.ui.panels import CustomFieldsPanel, TagsPanel
 from ipam.models import Service
 from ipam.tables import ServiceTable
+from netbox.object_actions import AddObject, BulkDelete, BulkEdit, BulkExport
 from netbox.plugins import get_plugin_config
 from netbox.ui import actions, layout
 from netbox.ui.panels import CommentsPanel, ObjectsTablePanel
@@ -328,6 +329,8 @@ class CustomIconListView(generic.ObjectListView):
     filterset_form = forms.CustomIconFilterForm
     table = tables.CustomIconTable
     template_name = "netbox_service_canvas/customicon_list.html"
+    # Pictures are uploaded one by one: no CSV import
+    actions = (AddObject, BulkExport, BulkEdit, BulkDelete)
 
 
 @register_model_view(CustomIcon)

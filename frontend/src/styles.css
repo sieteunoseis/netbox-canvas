@@ -1507,6 +1507,11 @@
   vertical-align: -0.125em;
   flex: none;
 }
+.nsc-root .nsc-icon-search {
+  flex: 1 1 8rem;
+  width: auto;
+  min-width: 8rem;
+}
 .nsc-root .nsc-shape-icon-grid {
   max-height: 220px;
   overflow-y: auto;

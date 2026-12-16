@@ -27,8 +27,8 @@
     </style>
     <div class="tab-pane show active" id="object-list" role="tabpanel" aria-labelledby="object-list-tab">
       <div class="alert alert-info py-2">
-        <i class="mdi mdi-information-outline"></i>
-        {% blocktrans %}Upload product logos the built-in icon sets lack (PNG, SVG, WebP or JPEG, at most 512 KB; square with a transparent background looks best). Pick them in the editor's icon picker under <strong>Custom</strong>, or type the reference, e.g. <code>custom-vocera</code>, into a shape, application or canvas.{% endblocktrans %}
+        <div><i class="mdi mdi-information-outline"></i>
+        {% blocktrans %}Upload product logos the built-in icon sets lack (PNG, SVG, WebP or JPEG, at most 512 KB; square with a transparent background looks best). Pick them in the editor's icon picker under <strong>Custom</strong>, or type the reference, e.g. <code>custom-vocera</code>, into a shape, application or canvas.{% endblocktrans %}</div>
       </div>
       <form method="get" class="mb-3" role="search">
         {% for key, values in request.GET.lists %}
