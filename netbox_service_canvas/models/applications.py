@@ -47,7 +47,7 @@ class Application(PrimaryModel):
         max_length=100,
         blank=True,
         validators=(SHAPE_ICON_VALIDATOR,),
-        help_text=_('e.g. mdi-database, mdi-web or si-cisco'),
+        help_text=_('e.g. mdi-database, si-cisco or custom-vocera'),
     )
     # db_default: netbox-dev and prod share one database; prod on an older release inserts applications without it
     color = ColorField(

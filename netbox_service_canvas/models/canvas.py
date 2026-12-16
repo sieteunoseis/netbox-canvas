@@ -11,6 +11,7 @@ from utilities.fields import ColorField
 
 from ..constants import CANVAS_NODE_MODELS
 from .connections import _validate_object_type
+from .shapes import SHAPE_ICON_VALIDATOR, ShapeStyleChoices
 
 # Canvases being deleted right now: their boxes go with them, which is no reason for an automatic revision
 CANVASES_BEING_DELETED = ContextVar("netbox_service_canvas_deleting", default=frozenset())
@@ -95,6 +96,33 @@ class Canvas(PrimaryModel):
         default="",
         db_default="",
         help_text=_('Text repeated diagonally across the drawing and its exports, e.g. "CONFIDENTIAL"'),
+    )
+    # How the canvas looks where another canvas links to it: icon (empty = the generic link icon), its color, and card
+    # or large icon like shapes and applications. db_default keeps older plugin versions on a shared database able to
+    # create canvases.
+    icon = models.CharField(
+        verbose_name=_("icon"),
+        max_length=100,
+        blank=True,
+        default="",
+        db_default="",
+        validators=(SHAPE_ICON_VALIDATOR,),
+        help_text=_("Icon where other canvases link to this one, e.g. mdi-phone-voip, si-cisco or custom-vocera"),
+    )
+    color = ColorField(
+        verbose_name=_("color"),
+        blank=True,
+        default="",
+        db_default="",
+        help_text=_("Icon color; empty uses the brand color or the theme color"),
+    )
+    style = models.CharField(
+        verbose_name=_("style"),
+        max_length=10,
+        choices=ShapeStyleChoices.choices,
+        default=ShapeStyleChoices.CARD,
+        db_default=ShapeStyleChoices.CARD,
+        help_text=_("Where other canvases link to this one. Card: a box. Large icon: a big icon, name under it."),
     )
     share_key = models.CharField(
         verbose_name=_("share key"),
