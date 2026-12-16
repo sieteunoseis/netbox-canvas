@@ -28,6 +28,7 @@ from . import filtersets, forms, graph, graylog, nodes, prtg_status, revisions, 
 from .choices import ConnectionDirectionChoices, ConnectionProtocolChoices
 from .compat import TitledTemplatePanel
 from .constants import EDGE_LINE_STYLES
+from .node_colors import node_colors
 from .models import (Application, Shape, Canvas, CanvasRevision, ConnectionHop,
                      ServiceConnection)
 from .ui import panels
@@ -852,6 +853,8 @@ def editor_config(request, instance, preview=False):
         # Active NetBox UI language (user preference); the editor ships English and German texts
         'language': get_language() or 'en',
         'edge_line_style': _edge_line_style(),
+        # Plugin setting node_colors: {type: {"color": "rrggbb", "background": "rrggbb" or null}}
+        'node_colors': node_colors(),
         # Connection protocols including FIELD_CHOICES extensions from the NetBox configuration
         "protocols": [
             [value, str(label)] for value, label in ConnectionProtocolChoices

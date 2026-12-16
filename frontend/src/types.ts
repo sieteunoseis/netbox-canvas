@@ -209,6 +209,9 @@ export interface EdgeStyle {
 
 export type EdgeStyles = Record<string, EdgeStyle>;
 
+/** Plugin setting `node_colors`: border/icon color and background per node type ("application", "service", …). */
+export type NodeColors = Record<string, { color: string | null; background: string | null }>;
+
 export interface RunsOn {
   id: string;
   source: string; // service key, or VM key for a VM pinned to a device
@@ -358,6 +361,8 @@ export interface EditorConfig {
   grid_size: number;
   /** Default shape of connection lines (plugin setting). Older configs may not have it. */
   edge_line_style?: LineShape;
+  /** Color per node type (plugin setting `node_colors`); hex without "#", background null = a tint of the color. */
+  node_colors?: NodeColors;
   /** Connection protocols [value, label], including FIELD_CHOICES extensions. Older backends do not send it. */
   protocols?: Array<[string, string]>;
   /** Read-only preview on the canvas detail page: no toolbar, sidebar or panels. */

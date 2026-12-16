@@ -1,6 +1,6 @@
 from netbox.plugins import PluginConfig
 
-__version__ = '0.22.0'
+__version__ = '0.23.0'
 
 
 class ServiceCanvasConfig(PluginConfig):
@@ -38,6 +38,9 @@ class ServiceCanvasConfig(PluginConfig):
         # Device/VM statuses never suggested by "Add missing" and the canvas assistant, e.g. ["decommissioning",
         # "offline"]. Boxes already on a canvas are not affected.
         "exclude_statuses": [],
+        # Color per node type for border, icon and background (a light tint of the color unless set), e.g.
+        # {"application": "#9c27b0", "service": {"color": "#1971c2", "background": "#e7f1fb"}}. See node_colors.py.
+        "node_colors": {},
     }
 
     def ready(self):

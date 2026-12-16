@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 import type { Api } from './api';
 import type { PrtgEntry } from './prtg';
-import type { EdgeStyle, Integrations, LineShape, Perms } from './types';
+import type { EdgeStyle, Integrations, LineShape, NodeColors, Perms } from './types';
 
 export interface GroupUpdate {
   name?: string;
@@ -33,6 +33,8 @@ export interface EditorContextValue {
   edgesEditable: boolean;
   /** Shape of connection lines that do not set their own (plugin setting `edge_line_style`). */
   defaultLine: LineShape;
+  /** Color per node type (plugin setting `node_colors`). */
+  nodeColors: NodeColors;
   /** Connection protocols offered in the editor ([value, label]). */
   protocols: Array<[string, string]>;
   /** Optional integrations with other installed plugins (Graylog tab link, PRTG overlay). */

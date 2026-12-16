@@ -100,7 +100,8 @@ import { autoLayout } from './layout';
 import { undoKey, useUndoHistory } from './history';
 import { LINE_SHAPES, PROTOCOLS } from './choices';
 import type {
-  CanvasFooter, EdgeStyle, EdgeStyles, EditorConfig, GraphResponse, LayoutPayload, LineShape, ObjectDescriptor, Snapshot,
+  CanvasFooter, EdgeStyle, EdgeStyles, EditorConfig, GraphResponse, LayoutPayload, LineShape, NodeColors, ObjectDescriptor,
+  Snapshot,
 } from './types';
 import { NO_CONNECTION_TYPES } from './types';
 import { downloadDataUrl, inlineSvgPaint, safeHref, slugify } from './util';
@@ -114,6 +115,7 @@ const EMPTY_PAYLOAD: LayoutPayload = {
   groups: [], nodes: [], notes: [], deleted_nodes: [], deleted_groups: [], deleted_notes: [],
 };
 const AUTOSAVE_DELAY = 800;
+const EMPTY_NODE_COLORS: NodeColors = {};
 
 interface Toast {
   id: number;
@@ -1322,7 +1324,8 @@ function Editor({ config }: { config: EditorConfig }) {
     api, perms, readOnly, grid, netboxBase, updateGroup, deleteGroup, updateNote, deleteNote, removeNode: removeFromCanvas,
     resetNodeSize, notify, edgesEditable: layoutEditable && canSaveLayout, setEdgeStyle, defaultLine, protocols,
     stepCount, playing, renumberMarker, deleteMarker, integrations: config.integrations ?? {}, prtgStatus,
-  }), [config.integrations, prtgStatus, stepCount, playing, api, perms, readOnly, grid, netboxBase, updateGroup, deleteGroup, updateNote, deleteNote, removeFromCanvas, resetNodeSize, notify,
+    nodeColors: config.node_colors ?? EMPTY_NODE_COLORS,
+  }), [config.integrations, config.node_colors, prtgStatus, stepCount, playing, api, perms, readOnly, grid, netboxBase, updateGroup, deleteGroup, updateNote, deleteNote, removeFromCanvas, resetNodeSize, notify,
     layoutEditable, canSaveLayout, setEdgeStyle, defaultLine, protocols, renumberMarker, deleteMarker]);
 
   if (loadError) {

@@ -5,6 +5,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.23.0] – 2026-12-16
+
+### Added
+- Plugin setting `node_colors`: a color per node type (application, service, shape, device, …) for its border, icon
+  and background, in the editor and the preview image. A plain color also tints the background lightly;
+  `{"color": …, "background": …}` sets the background exactly. Status bars, own icon colors, brand logos and the
+  impact analysis keep precedence.
+
 ## [0.22.0] – 2026-12-16
 
 ### Added

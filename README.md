@@ -161,11 +161,28 @@ PLUGINS_CONFIG = {
         "graylog_max_hosts": 50,       # Graylog tab: at most this many hosts in one query
         "graylog_port_fields": [],     # Graylog fields holding a port, e.g. ["dst_port"]: narrows connection logs to it
         "exclude_statuses": [],        # device/VM statuses Add missing and the assistant never suggest, e.g. ["decommissioning"]
+        "node_colors": {},             # color per node type, see below
     },
 }
 ```
 
 Single lines can still pick their own shape in the editor.
+
+**Node colors.** `node_colors` gives each node type its own border, icon and background color, so applications,
+services, shapes and hosts are told apart at a glance, in the editor and in the preview image:
+
+```python
+"node_colors": {
+    "application": "#9c27b0",                                  # border and icon; background a light tint of it
+    "service": {"color": "#1971c2", "background": "#e7f1fb"},  # background set exactly
+    "shape": {"background": "#fff3bf"},                        # background only
+},
+```
+
+Types: `device`, `virtualmachine`, `service`, `application`, `prefix`, `vlan`, `ipaddress`, `circuit`, `cluster`,
+`canvas`, `shape`, `dnsrecord`, `endpoint`. The status bar keeps showing the object's status, an application's or
+shape's own icon color and brand logos come first, and the impact analysis colours override it while it runs. Unknown
+types and invalid colors are skipped with a warning in the log.
 
 **Automatic revisions.** With `auto_revisions`, a revision ("Automatic, before: …") is saved just before a box is
 added, removed or replaced or a connection is added or deleted, on every canvas the change affects. It works however
