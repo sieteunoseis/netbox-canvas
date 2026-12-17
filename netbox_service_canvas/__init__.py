@@ -1,6 +1,6 @@
 from netbox.plugins import PluginConfig
 
-__version__ = '0.23.0'
+__version__ = '0.23.1'
 
 
 class ServiceCanvasConfig(PluginConfig):
@@ -11,6 +11,7 @@ class ServiceCanvasConfig(PluginConfig):
     )
     version = __version__
     author = "sieteunoseis (fork of netbox-service-canvas by Jasper Claus)"
+    author_email = "jeremy.worden@gmail.com"
     base_url = "service-canvas"
     graphql_schema = "graphql.schema.schema"
     min_version = "4.7.6"

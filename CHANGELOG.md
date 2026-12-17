@@ -5,7 +5,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.23.0] – 2026-12-16
+## [0.23.1] - 2026-12-17
+
+### Added
+- `COMPATIBILITY.md`: supported NetBox versions per release
+- Audit workflow: every push to `main` runs the newest [netbox-plugin-audit](https://github.com/sieteunoseis/netbox-plugin-audit) release and updates the "Plugin audit: main" issue (open while it reports errors)
+
+### Changed
+- `author_email` in the plugin config; Documentation URL and a `dev` extra (ruff, build, twine) in `pyproject.toml`
+- CHANGELOG headings use `-` between version and date (Keep a Changelog format)
+
+## [0.23.0] - 2026-12-16
 
 ### Added
 - Plugin setting `node_colors`: a color per node type (application, service, shape, device, …) for its border, icon
@@ -24,7 +34,7 @@ All notable changes to this project are documented here. The format follows
   database). Set them in the canvas form, bulk edit, CSV import, REST API, YAML (`canvas.link`) or from the link box's
   panel in the editor; the preview image draws them too.
 
-## [0.22.0] – 2026-12-16
+## [0.22.0] - 2026-12-16
 
 ### Added
 - Cable lines can be selected ([#5](https://github.com/sieteunoseis/netbox-canvas/issues/5)): click one to open its
@@ -49,7 +59,7 @@ All notable changes to this project are documented here. The format follows
   for the Simple Icons logo, sharing the editor's icon chunk, which only loads on pages with a brand icon. Without an
   own color the card's accent takes the brand color.
 
-## [0.21.0] – 2026-12-09
+## [0.21.0] - 2026-12-09
 
 ### Changed
 - Application icons are no longer limited to a fixed list; the icon filter takes any value.
@@ -65,7 +75,7 @@ All notable changes to this project are documented here. The format follows
   picked in the editor from the application icons, brands or a typed `mdi-…` name. New optional icon *color*
   (migration 0019, with a database default for the shared database), shown on the canvas and in the preview image.
 
-## [0.20.1] – 2026-12-09
+## [0.20.1] - 2026-12-09
 
 ### Changed
 - Renamed to *Canvas* in the UI: sidebar menu, plugin name, REST API root and the "NetBox Canvas" footer of
@@ -73,14 +83,14 @@ All notable changes to this project are documented here. The format follows
 - Sidebar menu: two groups instead of three, *Drawing* (Canvases, Applications, Shapes) and *Connections*, so no
   heading repeats the item below it.
 
-## [0.20.0] – 2026-12-09
+## [0.20.0] - 2026-12-09
 
 ### Added
 - Setting `exclude_statuses` (default empty): device and VM statuses that *Add missing* and the canvas assistant never
   suggest, e.g. `["decommissioning", "offline"]` to keep retired VMs of a cluster off the canvas. Boxes already on a
   canvas are not affected.
 
-## [0.19.1] – 2026-12-09
+## [0.19.1] - 2026-12-09
 
 ### Changed
 - *Add missing* opens a dialog instead of adding everything at once (or asking with a browser prompt above 40
@@ -91,7 +101,7 @@ All notable changes to this project are documented here. The format follows
 ### Added
 - *Add missing* offers the VMs and hosts of clusters on the canvas, including VMs without a fixed host.
 
-## [0.19.0] – 2026-12-09
+## [0.19.0] - 2026-12-09
 
 ### Added
 - Virtualization clusters as a node type (sidebar, replace, YAML `cluster`, preview image, canvas assistant), ported
@@ -107,7 +117,7 @@ All notable changes to this project are documented here. The format follows
 - Migration 0018: `CanvasGroup.collapsed` (with a database default, so older releases on a shared database keep
   working) and clusters added to the node types (limit_choices_to only).
 
-## [0.18.0] – 2026-12-06
+## [0.18.0] - 2026-12-06
 
 ### Added
 - Watermark: a canvas setting (e.g. `CONFIDENTIAL`, up to 40 characters) repeated diagonally across the drawing in
@@ -127,7 +137,7 @@ All notable changes to this project are documented here. The format follows
 - AI agent skill `skills/netbox-canvas` (skills.sh): how to draw a canvas as YAML from NetBox objects and import it
   with a dry run first, with a format reference and examples.
 
-## [0.17.0] – 2026-12-04
+## [0.17.0] - 2026-12-04
 
 ### Added
 - Automatic revisions (plugin setting `auto_revisions`, off by default): a revision is saved just before a box is
@@ -148,7 +158,7 @@ All notable changes to this project are documented here. The format follows
 - A rebuilt editor bundle is picked up without restarting NetBox (the cache-busting stamp no longer caches the file
   time).
 
-## [0.16.0] – 2026-12-04
+## [0.16.0] - 2026-12-04
 
 ### Added
 - Search box on the canvas list (tiles view); the search also matches comments and the site name.
@@ -179,12 +189,12 @@ All notable changes to this project are documented here. The format follows
 - Derived lines (runs on, part of, member of, cables) no longer react to the mouse. They come from NetBox data and
   could look selectable although nothing could be done with them.
 
-## [0.15.1] – 2026-12-04
+## [0.15.1] - 2026-12-04
 
 ### Added
 - Spotlight also for a selected connection: its line(s) and its two ends stay lit, everything else dims.
 
-## [0.15.0] – 2026-12-04
+## [0.15.0] - 2026-12-04
 
 ### Added
 - Spotlight in view-only mode and in the canvas preview: selecting a node or a group keeps it, its direct neighbours
@@ -193,7 +203,7 @@ All notable changes to this project are documented here. The format follows
 - Shape style "Large icon": a big icon with a small label under it instead of a card (shape form, node panel, bulk
   edit, API field `style`). Migration 0014.
 
-## [0.14.0] – 2026-12-04
+## [0.14.0] - 2026-12-04
 
 ### Added
 - Shapes: a new object for boxes that are not in NetBox (internet, cloud, PCs, camera, SaaS vendor). Name, icon, color,
@@ -205,7 +215,7 @@ All notable changes to this project are documented here. The format follows
 - Shapes list, detail, import, bulk edit, REST API (`/api/plugins/service-canvas/shapes/`), GraphQL and global
   search. Migration 0013.
 
-## [0.13.0] – 2026-12-04
+## [0.13.0] - 2026-12-04
 
 Merges [NetBox Service Canvas](https://github.com/Jasper-Claus/netbox-service-canvas) 0.8.0 by Jasper Claus.
 
@@ -221,13 +231,13 @@ Merges [NetBox Service Canvas](https://github.com/Jasper-Claus/netbox-service-ca
   and a data check with one-click fixes.
 - German editor UI, following the NetBox language setting.
 
-## [0.12.1] – 2026-12-04
+## [0.12.1] - 2026-12-04
 
 ### Fixed
 - "Edit all fields" on a canvas-link box opened `…/canvases/<id>/editor/edit/` (page not found); it now opens the
   linked canvas's edit form.
 
-## [0.12.0] – 2026-12-03
+## [0.12.0] - 2026-12-03
 
 ### Added
 - Six attachment points per box: two on the top and bottom edge (a quarter and three quarters of the width), one on
@@ -247,18 +257,18 @@ Merges [NetBox Service Canvas](https://github.com/Jasper-Claus/netbox-service-ca
 - Bend-point handles of a selected line sit above all other lines and boxes, so a crossing line or its label no
   longer takes the click.
 
-## [0.11.1] – 2026-12-03
+## [0.11.1] - 2026-12-03
 
 ### Fixed
 - Release of 0.11.0 failed: `__version__` was double-quoted, which the CI/release version check does not read. 0.11.0 was never published; 0.11.1 contains the same changes.
 
-## [0.11.0] – 2026-12-02
+## [0.11.0] - 2026-12-02
 
 ### Added
 - **DNS records** (with [netbox-vitalqip](https://github.com/sieteunoseis/netbox-vitalqip) 0.3.0 or later, which syncs them from VitalQIP): a "DNS records" sidebar tab places a record (e.g. a CNAME) as its own box. It is linked to the IP addresses (VIPs) it resolves to, and impact analysis marks it unreachable only once all of them are down (GSLB: one VIP per site). **Add missing** adds the IPs of a record and the records of an IP. Shown in exports, the share image and YAML (`dnsrecord:`, `@TYPE` when a name has several records). Without netbox-vitalqip the type is not offered; record boxes already on a canvas show as "not available".
 - **Endpoints** (with [netbox-endpoints](https://github.com/sieteunoseis/netbox-endpoints)): an "Endpoints" sidebar tab places badges, phones or PCs as boxes, and they can be the source or target of a connection. A wired endpoint gets a "runs on" line to the switch it is plugged into and fails with it in impact analysis. **Add missing** adds the switch of an endpoint and the wired endpoints of a switch. YAML kind `endpoint:` (name, or MAC address for unnamed ones). Without netbox-endpoints the type is not offered and new connections to endpoints are refused. Migration 0012 (state only).
 
-## [0.10.0] – 2026-12-02
+## [0.10.0] - 2026-12-02
 
 ### Added
 - **Revisions.** **Save revision** (editor toolbar, or the new Revisions panel on the canvas page) stores the canvas as its next numbered revision, with your name, the date and an optional note. The panel lists all revisions, with **Download** (YAML), **Restore** (puts that layout back, like a YAML import) and **Delete**. REST API `canvas-revisions/` (POST `{"canvas": id, "note": "..."}`, plus `export/` and `restore/` actions) and GraphQL. Permissions: `add_canvasrevision` plus `change` on the canvas.
@@ -275,12 +285,12 @@ Merges [NetBox Service Canvas](https://github.com/Jasper-Claus/netbox-service-ca
 ### Fixed
 - Exports and the server-drawn picture now include line bend points that lie outside the boxes, so those lines are no longer cut off.
 
-## [0.9.0] – 2026-12-02
+## [0.9.0] - 2026-12-02
 
 ### Added
 - **Dashboard widget** "Canvas": pick a canvas and the NetBox home page shows its live picture (follows light/dark, animated lines and message path play); click opens the editor. Respects view permission.
 
-## [0.8.0] – 2026-12-02
+## [0.8.0] - 2026-12-02
 
 ### Added
 - **Undo / redo** in the editor: toolbar buttons and Ctrl+Z / Ctrl+Shift+Z (Ctrl+Y). Covers moves, resizes, removed boxes, groups, notes and line styles (up to 100 steps); a removed box comes back on the next save.
@@ -292,7 +302,7 @@ Merges [NetBox Service Canvas](https://github.com/Jasper-Claus/netbox-service-ca
 - Lines attach to the side of each box that faces the other box (or the nearest bend point) instead of always right → left, in the editor, the Excalidraw export and the server picture. Several lines between the same two boxes are drawn side by side with their labels spread out. Connect dots show only on hover or selection.
 - Connection lines (and lines to linked canvases) are drawn in front of the boxes, so arrowheads are never hidden behind a node.
 
-## [0.7.0] – 2026-12-01
+## [0.7.0] - 2026-12-01
 
 ### Added
 - **Canvas tiles**: the canvas list shows tiles (picture of the canvas, name, description, site, node count, last update,
@@ -330,7 +340,7 @@ Merges [NetBox Service Canvas](https://github.com/Jasper-Claus/netbox-service-ca
   measured size was taken for a stored one), so the editor, exports and the share image disagreed. Nodes are 220 px
   again unless resized, and a resize is saved.
 
-## [0.6.0] – 2026-12-01
+## [0.6.0] - 2026-12-01
 
 First release of **NetBox Canvas** (`netbox-canvas` on PyPI), a fork of
 [NetBox Service Canvas](https://github.com/Jasper-Claus/netbox-service-canvas) 0.5.1 by Jasper Claus. The Python
@@ -401,7 +411,7 @@ switch packages and run `migrate`.
   boxes. The computed stroke/fill of every SVG shape is now copied inline for the export, and `html-to-image` is
   pinned to 1.11.11 (later versions drop React Flow edges, see React Flow's "download image" example).
 
-## [0.5.1] – 2026-11-28
+## [0.5.1] - 2026-11-28
 
 ### Fixed
 - The plugin reported version 0.4.0 in NetBox (*Admin → Plugins*) although 0.5.0 was installed. CI now checks that
@@ -413,7 +423,7 @@ switch packages and run `migrate`.
   versions get fixes more clearly; wiki pages no longer say "NetBox 4.5 only"; the issue form no longer links to the
   disabled Discussions.
 
-## [0.5.0] – 2026-11-27
+## [0.5.0] - 2026-11-27
 
 ### Added
 - **NetBox 4.6 and 4.7 support** ([#10](https://github.com/Jasper-Claus/netbox-service-canvas/issues/10),
@@ -433,7 +443,7 @@ switch packages and run `migrate`.
 - On NetBox 4.7 every canvas containing a service failed to load (`get_protocol_display` no longer exists on
   services).
 
-## [0.4.0] – 2026-11-27
+## [0.4.0] - 2026-11-27
 
 Shaped by the feedback on the 0.3.0 announcement: the plugin stays a documentation tool (impact assessment, design,
 security review) and does not become a monitoring tool. New features use data that is already in NetBox where
@@ -476,7 +486,7 @@ possible, and the test suite is fully green again.
   packaging.
 - `dev/test_scenario.py`: a ready-made test lab (reverse proxy chain, hops, switch with cables, app icons).
 
-## [0.3.0] – 2026-11-25
+## [0.3.0] - 2026-11-25
 
 ### Added
 - **English user interface.** The editor follows the NetBox language setting: German when NetBox is set to German,
@@ -495,7 +505,7 @@ possible, and the test suite is fully green again.
 - CI also runs the Django tests against NetBox v4.5.7 and the newest 4.5 release (non-blocking for now, see
   CONTRIBUTING.md).
 
-## [0.2.0] – 2026-11-25
+## [0.2.0] - 2026-11-25
 
 ### Added
 - **Applications** (e.g. Grafana, Paperless): status, version, URL and member services. Full NetBox UI, REST API,
@@ -519,7 +529,7 @@ possible, and the test suite is fully green again.
 - Change log and journal tabs failed with `TemplateDoesNotExist`.
 - PNG/SVG/PDF export was zoomed out to a tiny diagram.
 
-## [0.1.0] – 2026-11-24
+## [0.1.0] - 2026-11-24
 
 ### Added
 - Initial release: `ServiceConnection`, `ConnectionHop`, canvases with groups and nodes, interactive editor (drag &
